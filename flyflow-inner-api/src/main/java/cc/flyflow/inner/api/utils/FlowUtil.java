@@ -73,7 +73,7 @@ public class FlowUtil {
 
 
                 if (CharSequenceUtil.isNotBlank(result)) {
-                    return JsonUtil.parseObject(result, new JsonUtil.TypeReference<R<Object>>() {
+                    return JsonUtil.parseObject(result, new JsonUtil.TypeReference<>() {
                     });
                 } else {
                     return R.fail("网络连接异常");

@@ -8,6 +8,7 @@ import cc.flyflow.inner.api.utils.FlowUtil;
 import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.outer.api.dto.FlowSettingDto;
 import cc.flyflow.outer.api.dto.ProcessInstanceRecordParamDto;
+import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.outer.api.dto.processinstance.BuildDataTitleParamDto;
@@ -171,8 +172,8 @@ public class ProcessStartedEventListener implements EventListenerStrategy, Initi
 
 
                     if (CharSequenceUtil.isNotBlank(result)) {
-                        Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<Map<String, Object>>() {
-                        });
+                        Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<R<Map<String, Object>>>() {
+                        }).checkOk();
                         List<HttpSettingData> resultSetting = frontNotify.getResult();
                         for (HttpSettingData httpSettingData : resultSetting) {
 

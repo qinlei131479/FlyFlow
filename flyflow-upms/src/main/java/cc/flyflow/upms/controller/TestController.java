@@ -229,6 +229,11 @@ public class TestController {
         log.info("收到前置检查：{} {}", s, b);
         return R.success();
     }
+    @PostMapping("initForm")
+    public Object initForm(@RequestBody String s, @RequestHeader(required = false) String b) {
+        log.info("收到前置检查：{} {}", s, b);
+        return R.success(Dict.create().set("aa", DateUtil.formatDateTime(new Date())));
+    }
 
 
     @PostMapping("notify")

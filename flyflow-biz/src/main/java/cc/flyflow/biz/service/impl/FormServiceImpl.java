@@ -21,6 +21,7 @@ import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
+import cc.flyflow.outer.api.dto.FlowSettingDto;
 import cc.flyflow.outer.api.dto.FormChangeRecordDto;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.TaskResultDto;
@@ -45,6 +46,7 @@ import cn.hutool.core.lang.tree.TreeNodeConfig;
 import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
@@ -860,6 +862,33 @@ public class FormServiceImpl implements IFormService {
         if (CharSequenceUtil.isNotBlank(processInstanceId)) {
             Map<String, Object> data = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
             processParamMap.putAll(data);
+        }else{
+            //仅限默认发起流程初始化表单
+
+            FlowSettingDto settings = oaForms.getSettings();
+            HttpSetting startInitForm = settings.getStartInitForm();
+            if (startInitForm != null&&startInitForm.getEnable()) {
+
+                String resp = HttpUtil.flowExtensionHttpRequest(
+                        new HttpUtil.ExtensionHttpRequestParams(startInitForm, processParamMap, flowId, processInstanceId, null, null, TenantUtil.get(), null, null, oaForms.getUniqueId(), null, null));
+
+                if(StrUtil.isBlank(resp)){
+                    throw new BusinessException("初始化表单请求失败");
+                }
+                Map<String, Object> map = JsonUtil.parseObject(resp, new JsonUtil.TypeReference<R<Map<String, Object>>>() {
+                }).checkOk();
+                List<HttpSettingData> resultSetting = startInitForm.getResult();
+                for (HttpSettingData httpSettingData : resultSetting) {
+                    String value = httpSettingData.getValue();
+
+                    BeanPath beanPath = new BeanPath(httpSettingData.getField());
+                    Object o = beanPath.get(map);
+                    processParamMap.put(value, o);
+
+                }
+
+
+            }
         }
 
         for (FormItemVO formItemVO : t) {

@@ -7,6 +7,7 @@ import cc.flyflow.inner.api.utils.HttpUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.FlowSettingDto;
 import cc.flyflow.outer.api.dto.ProcessInstanceNodeRecordParamDto;
+import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.outer.api.utils.JsonUtil;
@@ -107,8 +108,8 @@ public interface EventListenerStrategy {
                         new HttpUtil.ExtensionHttpRequestParams(backNodeNotify, variables, flowId, processInstanceId, null, extraMap, tenantId, activityId, MapUtil.getInt(variables, FlyFlowConstant.VariableKey.NODE_TYPE), FlowUtil.getBizDefineUniqueId(variables), null, nodeUniqueId));
 
                 if (CharSequenceUtil.isNotBlank(result)) {
-                    Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<Map<String, Object>>() {
-                    });
+                    Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<R<Map<String, Object>>>() {
+                    }).checkOk();
                     List<HttpSettingData> resultSetting = backNodeNotify.getResult();
                     for (HttpSettingData httpSettingData : resultSetting) {
 
@@ -157,8 +158,10 @@ public interface EventListenerStrategy {
                         new HttpUtil.ExtensionHttpRequestParams(frontNodeNotify, processVariables, saveNodeStartEventParam.flowId(), saveNodeStartEventParam.processInstanceId(), null, extraMap, saveNodeStartEventParam.tenantId(), saveNodeStartEventParam.activityId(), saveNodeStartEventParam.nodeType(), FlowUtil.getBizDefineUniqueId(processVariables), null, saveNodeStartEventParam.nodeUniqueId()));
 
                 if (CharSequenceUtil.isNotBlank(result)) {
-                    Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<Map<String, Object>>() {
-                    });
+
+                    Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<R<Map<String, Object>>>() {
+                    }).checkOk();
+
                     List<HttpSettingData> resultSetting = frontNodeNotify.getResult();
                     for (HttpSettingData httpSettingData : resultSetting) {
 
