@@ -358,9 +358,20 @@ public class FlowServiceImpl implements FlowApi {
     public R<PageResultDto<TaskDto>> queryCompletedTask(QueryFinishedTaskParamDto taskQueryParamDto) {
         HistoricTaskInstanceQuery historicTaskInstanceQuery = historyService.createHistoricTaskInstanceQuery()
                 .taskVariableValueEquals(TASK_TENANT_ID, TenantUtil.get())
-                .taskAssignee(taskQueryParamDto.getCurrentUserId())
+
                 .taskWithoutDeleteReason()
-                .finished();
+                .customFlyFlowWhereSql(
+                     StrUtil.format(   "(" +
+                             "( RES.ASSIGNEE_ = '{}' AND RES.END_TIME_ IS NOT NULL )  " +
+                             "OR ( " +
+                             "( " +
+                             "EXISTS ( SELECT LINK.ID_ FROM ACT_HI_IDENTITYLINK LINK WHERE LINK.USER_ID_ = '{}' AND  LINK.TYPE_ !='assignee' AND LINK.TASK_ID_ = RES.ID_ )  " +
+
+                             ")  " +
+                             "))",taskQueryParamDto.getCurrentUserId(),taskQueryParamDto.getCurrentUserId(),taskQueryParamDto.getCurrentUserId(),taskQueryParamDto.getCurrentUserId())
+
+                )
+                ;
 
         if (CharSequenceUtil.isNotBlank(taskQueryParamDto.getFlowName())) {
             historicTaskInstanceQuery = historicTaskInstanceQuery.processDefinitionNameLike(CharSequenceUtil.format("%{}%", taskQueryParamDto.getFlowName()));
@@ -396,9 +407,10 @@ public class FlowServiceImpl implements FlowApi {
             historicTaskInstanceQuery = historicTaskInstanceQuery.processVariableValueEquals(STARTER_USER_ID, userIdList.get(0));
         }
 
+
         List<HistoricTaskInstance> list = historicTaskInstanceQuery
 
-                .orderByHistoricTaskInstanceEndTime().desc()
+                .orderByHistoricTaskInstanceStartTime().desc()
                 .listPage((taskQueryParamDto.getPageNum() - 1) * taskQueryParamDto.getPageSize(),
                         taskQueryParamDto.getPageSize());
 

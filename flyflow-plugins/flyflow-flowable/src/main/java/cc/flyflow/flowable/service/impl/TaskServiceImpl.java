@@ -7,6 +7,7 @@ import cc.flyflow.flowable.utils.FlowableUtils;
 import cc.flyflow.inner.api.api.core.TaskApi;
 import cc.flyflow.outer.api.constants.ApproveAttachmentTypeEnum;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.FlyFlowTaskIdentityLinkEnum;
 import cc.flyflow.outer.api.constants.TaskTypeEnum;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.form.NodeUser;
@@ -490,11 +491,15 @@ public class TaskServiceImpl implements TaskApi {
 //        taskService.setVariables(taskParamDto.getTaskId(), taskParamDto.getParamMap());
 
         taskService.delegateTask(taskParamDto.getTaskId(), taskParamDto.getTargetUserId());
+
+        //添加参与信息 便于查询已办任务
+        taskService.addUserIdentityLink(task.getId(),task.getAssignee(), FlyFlowTaskIdentityLinkEnum.DELEGATE_TASK.getValue());
+
         return R.success();
     }
 
     /**
-     * 加签任务完成
+     * 完成委派任务
      *
      * @param taskParamDto
      * @return
@@ -513,10 +518,16 @@ public class TaskServiceImpl implements TaskApi {
         taskService.setVariableLocal(task.getId(), FlyFlowConstant.VariableKey.TASK_TYPE,
                 TaskTypeEnum.RESOLVE.getValue()
         );
-        //不能搞 因为涉及多实例
-        // taskService.setVariable(task.getId(), FLOW_UNIQUE_ID, IdUtil.fastSimpleUUID());
 
         taskService.resolveTask(taskParamDto.getTaskId(), taskParamDto.getParamMap());
+
+        //委派任务
+        //添加参与信息 便于查询已办任务
+        taskService.addUserIdentityLink(task.getId(), task.getAssignee(), FlyFlowTaskIdentityLinkEnum.COMPLETE_DELEGATE_TASK.getValue());
+
+
+
+
         return R.success();
     }
 
@@ -553,8 +564,9 @@ public class TaskServiceImpl implements TaskApi {
 
 
         //设置变量
-//        taskService.setVariables(taskParamDto.getTaskId(), taskParamDto.getParamMap());
         taskService.setAssignee(taskParamDto.getTaskId(), taskParamDto.getTargetUserId());
+        //添加参与信息 便于查询已办任务
+        taskService.addUserIdentityLink(task.getId(),task.getAssignee(), FlyFlowTaskIdentityLinkEnum.TRANSFER_TASK.getValue());
 
         return R.success();
     }
