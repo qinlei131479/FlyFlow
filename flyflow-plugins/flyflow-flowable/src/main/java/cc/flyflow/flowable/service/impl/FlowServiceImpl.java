@@ -359,13 +359,12 @@ public class FlowServiceImpl implements FlowApi {
         HistoricTaskInstanceQuery historicTaskInstanceQuery = historyService.createHistoricTaskInstanceQuery()
                 .taskVariableValueEquals(TASK_TENANT_ID, TenantUtil.get())
 
-                .taskWithoutDeleteReason()
                 .customFlyFlowWhereSql(
                      StrUtil.format(   "(" +
                              "( RES.ASSIGNEE_ = '{}' AND RES.END_TIME_ IS NOT NULL )  " +
                              "OR ( " +
                              "( " +
-                             "EXISTS ( SELECT LINK.ID_ FROM ACT_HI_IDENTITYLINK LINK WHERE LINK.USER_ID_ = '{}' AND  LINK.TYPE_ !='assignee' AND LINK.TASK_ID_ = RES.ID_ )  " +
+                             "EXISTS ( SELECT LINK.ID_ FROM ACT_HI_IDENTITYLINK LINK WHERE LINK.USER_ID_ = '{}' AND  LINK.TYPE_ !='assignee' AND  LINK.TYPE_ !='candidate' AND LINK.TASK_ID_ = RES.ID_ )  " +
 
                              ")  " +
                              "))",taskQueryParamDto.getCurrentUserId(),taskQueryParamDto.getCurrentUserId(),taskQueryParamDto.getCurrentUserId(),taskQueryParamDto.getCurrentUserId())
