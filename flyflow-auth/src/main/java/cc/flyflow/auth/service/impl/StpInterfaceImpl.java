@@ -32,7 +32,7 @@ public class StpInterfaceImpl implements StpInterface {
      */
     @Override
     public List<String> getPermissionList(Object loginId, String loginType) {
-        if (rolePermissionConfigVO.getAllPermission().booleanValue()) {
+        if (rolePermissionConfigVO.getAllPermission()) {
             return ApiStrategyFactory.getStrategy().loadAllPermissionIdList();
 
         }
