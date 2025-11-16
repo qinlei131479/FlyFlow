@@ -512,6 +512,8 @@ public class FlyFlowConstant {
         public static final String READ = "R";
         //编辑
         public static final String EDIT = "E";
+        //必填
+        public static final String REQUIRED = "M";
         //，默认权限
         public static final String DEFAULT = "D";
     }

@@ -501,7 +501,7 @@ public class CardLayoutFormStrategyImpl implements InitializingBean, FormStrateg
         Object oriForm = formItemVOProps.getOriForm();
 
         List<FormItemVO> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
-                new JsonUtil.TypeReference<List<FormItemVO>>() {
+                new JsonUtil.TypeReference<>() {
                 });
 
         for (FormItemVO itemVO : list) {

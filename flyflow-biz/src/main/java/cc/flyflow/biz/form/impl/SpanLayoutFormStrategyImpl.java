@@ -539,7 +539,7 @@ public class SpanLayoutFormStrategyImpl implements InitializingBean, FormStrateg
         Object oriForm = formItemVOProps.getOriForm();
 
         List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
-                new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                new JsonUtil.TypeReference<>() {
                 });
         for (List<FormItemVO> formItemVOS : list) {
             for (FormItemVO itemVO : formItemVOS) {
@@ -593,7 +593,7 @@ public class SpanLayoutFormStrategyImpl implements InitializingBean, FormStrateg
         Object oriForm = formItemVOProps.getOriForm();
 
         List<List<FormItemVO>> list = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
-                new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
+                new JsonUtil.TypeReference<>() {
                 });
 
 

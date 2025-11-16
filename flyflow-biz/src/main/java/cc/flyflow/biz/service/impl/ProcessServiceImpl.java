@@ -446,7 +446,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
             processForm.setFormType(formItemVO.getType());
             processForm.setContent(formItemVO);
             processForm.setTenantId(p.getTenantId());
-            processForm.setRequired(formItemVO.getRequired());
+
             processForm.setSortIndex(++index);
             processFormService.save(processForm);
         }

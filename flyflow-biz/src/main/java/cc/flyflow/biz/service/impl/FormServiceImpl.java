@@ -409,7 +409,7 @@ public class FormServiceImpl implements IFormService {
                 for (FormItemVO formItemVO : formList) {
                     //全部置为可编辑
                     FormStrategyFactory.getStrategy(formItemVO.getType()).handFormPerm(formItemVO, new HashMap<>(),
-                            FlyFlowConstant.FormPermClass.EDIT, FlyFlowConstant.FormPermClass.EDIT);
+                            FlyFlowConstant.FormPermClass.REQUIRED, FlyFlowConstant.FormPermClass.REQUIRED);
                 }
                 set.put("voteFormList", formList);
 

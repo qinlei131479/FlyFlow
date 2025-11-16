@@ -1710,3 +1710,5 @@ ALTER TABLE  `flyflow_process_instance_node_record`
 
 
 
+ALTER TABLE  `flyflow_process_form`
+DROP COLUMN `required_col`;

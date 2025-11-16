@@ -23,3 +23,8 @@ ALTER TABLE  `flyflow_process_instance_oper_record`
 
 ALTER TABLE  `flyflow_process_instance_node_record`
     ADD COLUMN `approve_result_col` int NULL COMMENT '审批结果 1通过2拒绝' AFTER `main_node_unique_id_col`;
+
+
+
+ALTER TABLE  `flyflow_process_form`
+DROP COLUMN `required_col`;

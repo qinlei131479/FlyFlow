@@ -80,12 +80,7 @@ public class FormItemVO {
     @Schema(description = "表单类型 {@link FormTypeEnum}")
     private String type;
 
-    /**
-     * 是否必须
-     */
 
-    @Schema(description = "是否必须")
-    private Boolean required;
     /**
      * 是否可以打印
      */
