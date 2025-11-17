@@ -327,7 +327,6 @@ public class FlowServiceImpl implements FlowApi {
             taskDto.setFlowId(flowId);
             taskDto.setTaskCreateTime(task.getCreateTime());
             taskDto.setNodeId(taskDefinitionKey);
-//            taskDto.setParamMap(taskServiceVariables);
             taskDto.setProcessInstanceId(processInstanceId);
             taskDto.setTaskId(taskId);
             taskDto.setAssign(task.getAssignee());

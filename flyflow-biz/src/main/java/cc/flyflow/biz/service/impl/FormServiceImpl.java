@@ -46,6 +46,7 @@ import cn.hutool.core.lang.tree.TreeNodeConfig;
 import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
@@ -348,6 +349,7 @@ public class FormServiceImpl implements IFormService {
                 .set("dynamicFormRelatedFormIdList", dynamicFormRelatedFormIdList)
                 .set("processInstanceId", processInstanceId)
                 .set("nodeId", taskResultDto == null ? null : taskResultDto.getNodeId())
+                .set("mainNodeId", taskResultDto == null ? null : taskResultDto.getMainNodeId())
                 .set("nodeUniqueId", taskResultDto == null ? null : taskResultDto.getNodeUniqueId())
                 .set("formList", formItemVOList)
                 .set("dynamic", dynamic)
@@ -437,7 +439,7 @@ public class FormServiceImpl implements IFormService {
         String ccId = queryFormListParamVo.getCcId();
         String randomId = queryFormListParamVo.getRandomId();
         String userId = UserUtil.getCurrentUserId();
-        String nodeId = queryFormListParamVo.getNodeId();
+        String mainNodeId = queryFormListParamVo.getMainNodeId();
 
         if (CharSequenceUtil.isBlank(flowId) && CharSequenceUtil.isNotBlank(processInstanceId)) {
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId);
@@ -475,20 +477,19 @@ public class FormServiceImpl implements IFormService {
         log.info("动态表单当前变化的值的顺序索引：{}", JsonUtil.toJSONString(diffFormValueIndex));
 
 
-        //当前节点配置的默认权限
-        Map<String, String> formPerms = null;
 
 
         Node node =
                 paramDataService.getNode(flowId,
-                        CharSequenceUtil.blankToDefault(nodeId, FlyFlowConstant.VariableKey.START_NODE)).getData();
-        if (node instanceof RootNode rootNode) {
-            formPerms = rootNode.getFormPerms();
-        }
+                        CharSequenceUtil.blankToDefault(mainNodeId, FlyFlowConstant.VariableKey.START_NODE)).getData();
 
-        if (node instanceof SuperUserNode rootNode) {
-            formPerms = rootNode.getFormPerms();
-        }
+        //当前节点配置的默认权限
+        Map<String, String> formPerms = (Map<String, String>)(ReflectUtil.getFieldValue(node,"formPerms"));
+
+
+
+
+
 
         //表单列表
         List<FormItemVO> formItemVOList = process.getFormItemsPc();
@@ -544,7 +545,6 @@ public class FormServiceImpl implements IFormService {
                                    int afterFormIndex, Integer layoutFormIndex,
                                    String randomId, Map<String, String> formPerms, Dict resultDict) {
 
-//        Node node = JsonUtil.parseObject(process, Node.class);
 
         RootNode rootNode = (RootNode) node;
 

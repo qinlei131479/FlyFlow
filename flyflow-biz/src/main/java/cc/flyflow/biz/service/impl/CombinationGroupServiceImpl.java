@@ -11,7 +11,6 @@ import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
 import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.parent.SuperUserRootNode;
 import cc.flyflow.inner.api.entity.BaseEntity;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.inner.api.utils.UserUtil;
@@ -34,6 +33,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
@@ -653,7 +653,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     .in(ProcessForm::getFlowId, flowIdSet)
                     .in(ProcessForm::getTenantId, tenantIdSet)
                     .le(ProcessForm::getSortIndex, 5)
-                    .orderBy(ProcessForm::getRequired, false)
+//                    .orderBy(ProcessForm::getRequired, false)
                     .orderBy(ProcessForm::getSortIndex, true)
                     .list());
 
@@ -725,7 +725,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         .map(ProcessForm::getContent).collect(Collectors.toList());
                 if (CollUtil.isNotEmpty(collect)) {
                     Map<String, Object> paramMap = CoreHttpUtil.queryProcessInstanceVariables(taskDto.getProcessInstanceId()).checkOk();
-                    List<Dict> formValueShowList = getFormValueShowList(collect, taskDto.getFlowId(), taskDto.getNodeId(), paramMap, processForm.getTenantId());
+                    List<Dict> formValueShowList = getFormValueShowList(collect, taskDto.getFlowId(), taskDto.getMainNodeId(), paramMap, processForm.getTenantId());
 
                     taskDto.setFormValueShowList(formValueShowList);
                 }
@@ -788,7 +788,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                             .in(ProcessForm::getFlowId, flowIdSet)
                             .in(ProcessForm::getTenantId, processInstanceTenantIdSet)
                             .le(ProcessForm::getSortIndex, 5)
-                            .orderBy(ProcessForm::getRequired, false)
+//                            .orderBy(ProcessForm::getRequired, false)
                             .orderBy(ProcessForm::getSortIndex, true)
                             .list());
 
@@ -851,7 +851,7 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                     List<FormItemVO> collect = processFormList.stream().filter(w -> CharSequenceUtil.equals(w.getFlowId(), taskDto1.getFlowId()))
                             .map(ProcessForm::getContent).collect(Collectors.toList());
                     if (CollUtil.isNotEmpty(collect)) {
-                        List<Dict> formValueShowList = getFormValueShowList(collect, taskDto1.getFlowId(), taskDto1.getNodeId(), paramMap, processForm.getTenantId());
+                        List<Dict> formValueShowList = getFormValueShowList(collect, taskDto1.getFlowId(), taskDto1.getMainNodeId(), paramMap, processForm.getTenantId());
                         taskDto1.setFormValueShowList(formValueShowList);
                     }
 
@@ -921,7 +921,6 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
 
                     .in(ProcessForm::getFlowId, flowIdSet)
                     .le(ProcessForm::getSortIndex, 5)
-                    .orderBy(ProcessForm::getRequired, false)
                     .orderBy(ProcessForm::getSortIndex, true)
                     .list();
 
@@ -1073,7 +1072,6 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
                         .select(PROCESS_FORM.ALL_COLUMNS)
                         .in(ProcessForm::getFlowId, flowIdSet)
                         .le(ProcessForm::getSortIndex, 5)
-                        .orderBy(ProcessForm::getRequired, false)
                         .orderBy(ProcessForm::getSortIndex, true)
                         .list();
 
@@ -1143,22 +1141,21 @@ public class CombinationGroupServiceImpl implements ICombinationGroupService {
      *
      * @param formItemVOList
      * @param flowId
-     * @param nodeId
+     * @param mainNodeId
      * @param paramMap
      * @param processTenantId
      * @return
      */
-    private List<Dict> getFormValueShowList(List<FormItemVO> formItemVOList, String flowId, String nodeId, Map<String, Object> paramMap, String processTenantId) {
+    private List<Dict> getFormValueShowList(List<FormItemVO> formItemVOList, String flowId, String mainNodeId, Map<String, Object> paramMap, String processTenantId) {
         if (CollUtil.isEmpty(formItemVOList)) {
             return new ArrayList<>();
         }
 
         Map<String, String> formPermMap = new HashMap<>();
 
-        if (CharSequenceUtil.isNotBlank(nodeId)) {
-            Node node = processNodeDataService.getNode(flowId, nodeId, processTenantId).getData();
-            SuperUserRootNode superUserRootNode = (SuperUserRootNode) node;
-            Map<String, String> map = superUserRootNode.getFormPerms();
+        if (CharSequenceUtil.isNotBlank(mainNodeId)) {
+            Node node = processNodeDataService.getNode(flowId, mainNodeId, processTenantId).getData();
+            Map<String, String> map = (Map<String, String>)ReflectUtil.getFieldValue(node, "formPerms");
             formPermMap.putAll(map);
         } else {
             for (FormItemVO formItemVO : formItemVOList) {
