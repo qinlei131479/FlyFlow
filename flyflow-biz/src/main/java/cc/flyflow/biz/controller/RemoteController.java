@@ -9,6 +9,7 @@ import cc.flyflow.outer.api.dto.processinstance.StartProcessInstanceParam;
 import cc.flyflow.outer.api.dto.processinstance.StartProcessInstanceParamByRemote;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.lock.annotation.Lock4j;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -77,6 +78,7 @@ public class RemoteController {
     @ApiLogAnno(title = "异步触发器", desc = "'收到回调:'+#processInstanceParamDto.uniqueId",nodeId= "#processNotifyReceiveTaskDto.triggerNodeId", processInstanceId =
             "#processNotifyReceiveTaskDto.processInstanceId")
     @Operation(summary = "消息通知事件", description = "消息通知事件")
+    @Lock4j(name = "AsyncTriggerNotify", keys = "#p0.processInstanceId", expire = 30000, acquireTimeout = 60000)
     @PostMapping("notifyReceiveTask")
     public R<Object> notifyReceiveTask(@Validated @RequestBody ProcessNotifyReceiveTaskDto processNotifyReceiveTaskDto) {
         return processInstanceService.notifyReceiveTask(processNotifyReceiveTaskDto);
