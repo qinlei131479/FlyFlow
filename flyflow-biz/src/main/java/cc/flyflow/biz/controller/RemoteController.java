@@ -75,9 +75,9 @@ public class RemoteController {
      * @param processNotifyReceiveTaskDto
      * @return
      */
-    @ApiLogAnno(title = "异步触发器", desc = "'收到回调:'+#processInstanceParamDto.uniqueId",nodeId= "#processNotifyReceiveTaskDto.triggerNodeId", processInstanceId =
+    @Operation(summary = "换新接收任务--异步触发器", description = "换新接收任务--异步触发器")
+    @ApiLogAnno(title = "异步触发器", desc = "'收到回调:'+#processInstanceParamDto.processInstanceId",nodeId= "#processNotifyReceiveTaskDto.triggerNodeId", processInstanceId =
             "#processNotifyReceiveTaskDto.processInstanceId")
-    @Operation(summary = "消息通知事件", description = "消息通知事件")
     @Lock4j(name = "AsyncTriggerNotify", keys = "#p0.processInstanceId", expire = 30000, acquireTimeout = 60000)
     @PostMapping("notifyReceiveTask")
     public R<Object> notifyReceiveTask(@Validated @RequestBody ProcessNotifyReceiveTaskDto processNotifyReceiveTaskDto) {
