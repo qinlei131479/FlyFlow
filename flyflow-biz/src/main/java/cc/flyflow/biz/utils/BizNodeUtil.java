@@ -70,7 +70,7 @@ public class BizNodeUtil {
      * 节点跳转之后处理子级
      *
      * @param rootNode              根节点  被驳回节点
-     * @param parentMainNodeId          上级节点id
+     * @param parentMainNodeId      上级节点id
      * @param parentExecutionId
      * @param currentNode           当前节点  要驳回的节点
      * @param revoked               是否撤回
@@ -673,7 +673,7 @@ public class BizNodeUtil {
     /**
      * 找出来跳转节点之前的实际赋值的节点id  比如跳出分支 那分支实际是赋值的节点
      *
-     * @param rootNode     原始root节点
+     * @param rootNode         原始root节点
      * @param mainNodeId       跳转前的节点id
      * @param targetMainNodeId 跳转后的节点id
      * @return 网关的执行id
@@ -749,9 +749,8 @@ public class BizNodeUtil {
             return;
         }
 
-        if ((!Convert.toBool(node.isRemarkedAtNodeShow(), false)) && (((CharSequenceUtil.contains(mainNodeId, node.getId()) && CharSequenceUtil.startWith(mainNodeId,
-                FlyFlowConstant.VariableKey.START_NODE)) ||
-                (CharSequenceUtil.equals(mainNodeId, node.getId()))) && CharSequenceUtil.isBlank(node.getMainNodeUniqueId()))) {
+        if ((!Convert.toBool(node.isRemarkedAtNodeShow(), false)) &&
+                (CharSequenceUtil.equals(mainNodeId, node.getId())) && CharSequenceUtil.isBlank(node.getMainNodeUniqueId())) {
             node.setMainNodeUniqueId(mainNodeUniqueId);
             return;
         }
@@ -759,7 +758,7 @@ public class BizNodeUtil {
 
         Integer type = node.getType();
 
-        if (NodeTypeEnum.getByValue(type).getBranch().booleanValue()) {
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
 
             GatewayNode gatewayNode = (GatewayNode) node;
 
@@ -1026,6 +1025,7 @@ public class BizNodeUtil {
 
     /**
      * 处理分组审批任务节点
+     *
      * @param node
      * @param formItemVOList
      */

@@ -80,21 +80,25 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
             //是否是flyflow的开始节点
             String mainNodeUniqueId = null;
             String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY, null);
-            if (Convert.toBool(isStartNode, false)) {
+            //判断是否是root节点
+            if (StrUtil.equals(activityId, FlyFlowConstant.VariableKey.START_NODE)) {
                 mainNodeUniqueId = IdUtil.fastSimpleUUID();
-
                 //存储
-
-                execution.setVariable(StrUtil.format("{}_{}",MAIN_NODE_UNIQUE_ID,currentNodeId),mainNodeUniqueId);
-
+                execution.setVariable(StrUtil.format("{}_{}", MAIN_NODE_UNIQUE_ID, currentNodeId), mainNodeUniqueId);
+                //存储临时变量  告知已经设置了节点唯一id了
+                execution.setTransientVariable("setRootMainNodeUniqueId",true);
+            } else  if (Convert.toBool(isStartNode, false)) {
+                mainNodeUniqueId = IdUtil.fastSimpleUUID();
+                //存储
+                execution.setVariable(StrUtil.format("{}_{}", MAIN_NODE_UNIQUE_ID, currentNodeId), mainNodeUniqueId);
             } else {
                 //要去获取主节点的唯一id
-                mainNodeUniqueId =Convert.toStr(   execution.getVariable(StrUtil.format("{}_{}",MAIN_NODE_UNIQUE_ID,currentNodeId)));
+                mainNodeUniqueId = Convert.toStr(execution.getVariable(StrUtil.format("{}_{}", MAIN_NODE_UNIQUE_ID, currentNodeId)));
             }
             execution.setVariableLocal(MAIN_NODE_UNIQUE_ID, mainNodeUniqueId);
 
             saveNodeStartEventContent(
-                    new SaveNodeStartEventParam(flowId, processInstanceId, activityId, activityName, execution.getId(), tenantId, execution.getParentId(), oriNode == null ? null : oriNode.getType(), false, currentNodeId, nodeUniqueId,mainNodeUniqueId));
+                    new SaveNodeStartEventParam(flowId, processInstanceId, activityId, activityName, execution.getId(), tenantId, execution.getParentId(), oriNode == null ? null : oriNode.getType(), false, currentNodeId, nodeUniqueId, mainNodeUniqueId));
         }
 
 

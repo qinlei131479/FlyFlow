@@ -13,7 +13,6 @@ import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.SignContractNode;
 import cc.flyflow.inner.api.dto.request.contract.SaveNodeFileRecordAfterNodeStartedEvent;
 import cc.flyflow.inner.api.utils.NodeUtil;
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.dto.ProcessInstanceNodeRecordParamDto;
 import cc.flyflow.outer.api.dto.R;
@@ -180,7 +179,7 @@ public class ProcessInstanceNodeRecordServiceImpl extends ServiceImpl<ProcessIns
             }
 
             //设置executionId
-            if (!FlyFlowConstant.VariableKey.START_NODE.equals(mainNodeId)) {
+            {
                 //不是发起节点  即不是root节点 才设置执行id
                 BizNodeUtil.handleNodeAddExecutionId(currentProcessRootNode,
                         mainNodeId,

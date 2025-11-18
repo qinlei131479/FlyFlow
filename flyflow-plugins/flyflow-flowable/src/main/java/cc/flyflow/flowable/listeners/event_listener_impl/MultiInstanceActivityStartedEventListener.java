@@ -67,21 +67,34 @@ public class MultiInstanceActivityStartedEventListener implements EventListenerS
         //是否是flyflow的开始节点
         String mainNodeUniqueId = null;
         String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY, null);
-        if (Convert.toBool(isStartNode, false)) {
+        if (StrUtil.equals(activityId, FlyFlowConstant.VariableKey.START_NODE_USER_TASK)) {
+            Object setRootMainNodeUniqueId = execution.getTransientVariable("setRootMainNodeUniqueId");
+            if (setRootMainNodeUniqueId == null) {
+                mainNodeUniqueId = IdUtil.fastSimpleUUID();
+                //存储
+                execution.setVariable(StrUtil.format("{}_{}", MAIN_NODE_UNIQUE_ID, currentNodeId), mainNodeUniqueId);
+            }else{
+                execution.removeTransientVariable("setRootMainNodeUniqueId");
+
+                mainNodeUniqueId = Convert.toStr(execution.getVariable(StrUtil.format("{}_{}", MAIN_NODE_UNIQUE_ID, currentNodeId)));
+
+            }
+
+        } else if (Convert.toBool(isStartNode, false)) {
             mainNodeUniqueId = IdUtil.fastSimpleUUID();
 
 
-            execution.setVariable(StrUtil.format("{}_{}",MAIN_NODE_UNIQUE_ID,currentNodeId),mainNodeUniqueId);
+            execution.setVariable(StrUtil.format("{}_{}", MAIN_NODE_UNIQUE_ID, currentNodeId), mainNodeUniqueId);
 
         } else {
             //要去获取主节点的唯一id
-            mainNodeUniqueId =Convert.toStr(   execution.getVariable(StrUtil.format("{}_{}",MAIN_NODE_UNIQUE_ID,currentNodeId)));
+            mainNodeUniqueId = Convert.toStr(execution.getVariable(StrUtil.format("{}_{}", MAIN_NODE_UNIQUE_ID, currentNodeId)));
         }
         execution.setVariableLocal(MAIN_NODE_UNIQUE_ID, mainNodeUniqueId);
 
         saveNodeStartEventContent(
                 new SaveNodeStartEventParam(flowId, processInstanceId, activityId, activityName, flowableActivityEvent.getExecutionId(), tenantId, execution.getParentId(), node == null ? null :
-                        node.getType(), true, currentNodeId, nodeUniqueId,mainNodeUniqueId));
+                        node.getType(), true, currentNodeId, nodeUniqueId, mainNodeUniqueId));
 
     }
 
