@@ -9,7 +9,7 @@ import lombok.experimental.Accessors;
  *
  * 用户签署合同任务参数
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-07-06
  */
 @Schema(description = "用户签署合同任务参数")

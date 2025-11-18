@@ -8,7 +8,7 @@ import java.util.Map;
 /**
  * 投票结果
  *
- * @author Huijun Zhao
+ * @author xiaoge
  * @description
  * @date 2023-09-04 16:37
  */

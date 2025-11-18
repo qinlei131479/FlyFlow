@@ -1,12 +1,13 @@
 package cc.flyflow.inner.api.api.core;
 
+import cc.flyflow.inner.api.dto.process_instance.StartProcessInstanceParamOfInner;
 import cc.flyflow.inner.api.dto.request.process.CreateFlowDto;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.task.QueryFinishedTaskParamDto;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
 
 /**
- * @author Huijun Zhao
+ * @author xiaoge
  * @description
  * @date 2023-08-04 16:40
  */
@@ -26,7 +27,7 @@ public interface FlowApi {
      * @param processInstanceParamDto
      * @return
      */
-    R<String> start(ProcessInstanceParamDto processInstanceParamDto);
+    R<String> start(StartProcessInstanceParamOfInner processInstanceParamDto);
 
     /**
      * 消息唤醒异步触发器

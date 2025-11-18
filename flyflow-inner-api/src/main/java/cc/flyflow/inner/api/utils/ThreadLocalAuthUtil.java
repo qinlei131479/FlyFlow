@@ -5,6 +5,9 @@ import cn.hutool.core.convert.Convert;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
+/**
+ * @author xiaoge
+ */
 @NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
 public class ThreadLocalAuthUtil {
 

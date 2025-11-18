@@ -8,7 +8,7 @@ import com.mybatisflex.core.BaseMapper;
  * 角色和菜单关联表 Mapper 接口
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-06-10
  */
 public interface RoleMenuMapper extends BaseMapper<RoleMenu> {

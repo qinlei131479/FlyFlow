@@ -8,7 +8,7 @@ import com.mybatisflex.core.BaseMapper;
  * 流程主表
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-06-10
  */
 public interface ProcessMainMapper extends BaseMapper<ProcessMain> {

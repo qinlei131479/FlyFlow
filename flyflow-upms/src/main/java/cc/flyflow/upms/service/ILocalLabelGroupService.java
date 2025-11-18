@@ -12,7 +12,7 @@ import com.mybatisflex.core.service.IService;
  * 角色 服务类
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-06-08
  */
 public interface ILocalLabelGroupService extends IService<LabelGroup> {

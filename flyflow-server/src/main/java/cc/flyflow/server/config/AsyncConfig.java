@@ -15,7 +15,7 @@ import java.util.concurrent.Executor;
 /**
  * 自定义线程池配置
  *
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2024/7/6 8:19
  */

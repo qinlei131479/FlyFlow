@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 /**
  * 多实例节点结束了
  *
- * @author Huijun Zhao
+ * @author xiaoge
  * @description
  * @date 2023-10-10 10:12
  */

@@ -35,7 +35,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_INSTANCE_RECORD;
 
 /**
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2024/7/6 8:57
  */

@@ -6,7 +6,7 @@ import lombok.Getter;
 /**
  * 登录失效
  *
- * @author : vincent
+ * @author xiaoge
  * @date : 2023/5/11
  */
 @Getter

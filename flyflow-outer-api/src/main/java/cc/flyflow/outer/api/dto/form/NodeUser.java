@@ -12,7 +12,7 @@ import java.io.Serializable;
 /**
  * 节点用户对象
  *
- * @author zhj
+ * @author xiaoge
  */
 @Schema(description = "节点用户对象")
 @NoArgsConstructor

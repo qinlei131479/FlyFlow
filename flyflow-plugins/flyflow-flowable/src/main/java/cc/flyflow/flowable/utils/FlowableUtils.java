@@ -46,7 +46,7 @@ import java.util.Map;
 import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.STARTER_USER;
 
 /**
- * @author huiju
+ * @author xiaoge
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

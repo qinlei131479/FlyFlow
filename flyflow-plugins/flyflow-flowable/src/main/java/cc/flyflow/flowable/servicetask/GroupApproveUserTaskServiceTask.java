@@ -23,7 +23,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.APPROVE
 /**
  * 分组审批每个用户任务后面的任务处理器--java服务任务
  *
- * @author huiju
+ * @author xiaoge
  */
 @Slf4j
 public class GroupApproveUserTaskServiceTask extends ManualServiceTask {

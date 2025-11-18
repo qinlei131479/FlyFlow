@@ -24,7 +24,7 @@ import java.util.List;
 import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.ASSIGNEE_LIST;
 
 /**
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2024/9/9 20:59
  */

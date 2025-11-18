@@ -8,7 +8,7 @@ import lombok.experimental.Accessors;
 /**
  * 执行人异常记录
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-07-06
  */
 @Schema(description = "执行人异常记录")

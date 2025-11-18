@@ -15,7 +15,7 @@ import java.util.Date;
  *
  * 个人签章证书
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-07-06
  */
 

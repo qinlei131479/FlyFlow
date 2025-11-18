@@ -49,7 +49,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.MERGE_GATEWAY_FLAG;
 import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.*;
 
 /**
- * @author Huijun Zhao
+ * @author xiaoge
  * @description
  * @date 2023-10-16 16:59
  */

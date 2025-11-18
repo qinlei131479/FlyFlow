@@ -10,6 +10,7 @@ import java.util.Map;
 
 /**
  * 流程实例参数对象
+ * @author xiaoge
  */
 
 @Schema(description = "流程实例参数对象")

@@ -44,7 +44,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.CROSS_ASSIGNEE_SPLI
 /**
  * 节点策略
  *
- * @author huiju
+ * @author xiaoge
  */
 public interface NodeStrategy {
 

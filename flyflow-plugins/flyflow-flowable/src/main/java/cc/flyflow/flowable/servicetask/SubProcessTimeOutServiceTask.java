@@ -28,7 +28,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.NODE_JU
 
 /**
  * 子流程节点  过期了  先跳转到这里 然后跳转到指定节点--java服务任务
- * @author huiju
+ * @author xiaoge
  */
 @Slf4j
 public class SubProcessTimeOutServiceTask implements JavaDelegate {

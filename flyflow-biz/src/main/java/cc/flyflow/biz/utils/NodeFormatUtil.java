@@ -37,7 +37,7 @@ import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_
 /**
  * 节点格式化显示工具
  *
- * @author zhj
+ * @author xiaoge
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

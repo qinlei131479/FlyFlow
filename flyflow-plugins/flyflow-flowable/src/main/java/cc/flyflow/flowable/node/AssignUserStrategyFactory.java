@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 import java.util.Map;
 /**
- * @author huiju
+ * @author xiaoge
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class AssignUserStrategyFactory {

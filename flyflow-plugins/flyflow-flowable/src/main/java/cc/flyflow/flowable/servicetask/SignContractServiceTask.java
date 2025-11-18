@@ -9,7 +9,7 @@ import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
 
 /**
  * 审批任务处理器--java服务任务
- * @author huiju
+ * @author xiaoge
  */
 @Slf4j
 public class SignContractServiceTask extends ManualServiceTask {

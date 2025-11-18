@@ -3,7 +3,7 @@ package cc.flyflow.auth.enums;
 /**
  * EasyCaptcha 验证码类型枚举
  *
- * @author haoxr
+ * @author xiaoge
  * @since 2023/03/24
  */
 public enum CaptchaTypeEnum {

@@ -12,7 +12,7 @@ import com.mybatisflex.core.service.IService;
  * api日志 服务类
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-05-07
  */
 public interface IApiLogService extends IService<ApiLog> {

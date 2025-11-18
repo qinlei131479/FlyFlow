@@ -27,7 +27,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.*;
 
 /**
  * 审批任务处理器--java服务任务
- * @author huiju
+ * @author xiaoge
  */
 @Slf4j
 public class ApproveServiceTask extends ManualServiceTask {

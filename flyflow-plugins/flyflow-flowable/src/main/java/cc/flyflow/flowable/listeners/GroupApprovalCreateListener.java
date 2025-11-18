@@ -30,7 +30,7 @@ import java.util.Map;
 /**
  * 审批节点
  *
- * @author huiju
+ * @author xiaoge
  */
 @Slf4j
 public class GroupApprovalCreateListener implements TaskListener {

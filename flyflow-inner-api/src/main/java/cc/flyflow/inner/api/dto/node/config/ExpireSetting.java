@@ -6,7 +6,7 @@ import lombok.Data;
 /**
  * 过期设置
  *
- * @author huiju
+ * @author xiaoge
  */
 @Schema(description = "过期设置")
 @Data

@@ -15,7 +15,7 @@ import lombok.experimental.Accessors;
  * 流程抄送数据--用户和实例唯一值
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-10-26
  */
 @Schema(description = "<p> 流程抄送数据--用户和实例唯一值 </p>")

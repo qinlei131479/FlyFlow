@@ -6,6 +6,7 @@ import cc.flyflow.inner.api.api.core.ProcessInstanceApi;
 import cc.flyflow.inner.api.api.core.TaskApi;
 import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
 import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.process_instance.StartProcessInstanceParamOfInner;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.task.QueryFinishedTaskParamDto;
 import cc.flyflow.outer.api.dto.task.QueryTaskAssigneeDto;
@@ -195,7 +196,7 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static R<String> startProcess(ProcessInstanceParamDto jsonObject) {
+    public static R<String> startProcess(StartProcessInstanceParamOfInner jsonObject) {
 
         FlowApi service = SpringUtil.getBean(FlowApi.class);
 

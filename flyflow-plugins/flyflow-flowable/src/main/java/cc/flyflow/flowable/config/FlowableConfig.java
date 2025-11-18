@@ -16,7 +16,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2024/5/19 20:05
  */

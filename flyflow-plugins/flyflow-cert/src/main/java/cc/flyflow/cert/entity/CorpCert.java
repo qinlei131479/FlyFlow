@@ -18,7 +18,7 @@ import java.util.List;
  *
  * 企业签章
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-07-06
  */
 

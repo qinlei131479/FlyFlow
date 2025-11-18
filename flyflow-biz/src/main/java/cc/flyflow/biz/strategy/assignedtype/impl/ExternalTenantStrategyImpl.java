@@ -20,7 +20,7 @@ import java.util.Map;
 import static cc.flyflow.outer.api.constants.FlyFlowConstant.CROSS_ASSIGNEE_SPLIT_SYMBOL;
 
 /**
- * @author zhj
+ * @author xiaoge
  */
 @Component
 @Slf4j

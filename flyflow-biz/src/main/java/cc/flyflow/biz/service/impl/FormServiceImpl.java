@@ -551,7 +551,7 @@ public class FormServiceImpl implements IFormService {
         assert rootNode != null;
         HttpSetting dynamicFormConfig = rootNode.getDynamicFormConfig();
         if (dynamicFormConfig == null || dynamicFormConfig.getEnable() == null ||
-                !dynamicFormConfig.getEnable().booleanValue() || CharSequenceUtil.isBlank(dynamicFormConfig.getUrl())) {
+                !dynamicFormConfig.getEnable() || CharSequenceUtil.isBlank(dynamicFormConfig.getUrl())) {
 
 
             //查看本地是否配置了
@@ -574,7 +574,7 @@ public class FormServiceImpl implements IFormService {
 
             TaskResultDto taskResultDto = r.getData();
 
-            if (!taskResultDto.getCurrentTask().booleanValue()) {
+            if (!taskResultDto.getCurrentTask()) {
                 return;
             }
 

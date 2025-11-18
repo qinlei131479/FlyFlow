@@ -8,7 +8,7 @@ import com.mybatisflex.core.BaseMapper;
  * 角色 Mapper 接口
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-06-08
  */
 public interface RoleMapper extends BaseMapper<Role> {

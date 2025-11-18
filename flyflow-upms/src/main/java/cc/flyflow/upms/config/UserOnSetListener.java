@@ -4,7 +4,7 @@ import cn.hutool.core.text.CharSequenceUtil;
 import com.mybatisflex.annotation.SetListener;
 
 /**
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2024/11/6 9:24
  */

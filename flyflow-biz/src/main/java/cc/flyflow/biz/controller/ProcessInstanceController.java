@@ -9,6 +9,7 @@ import cc.flyflow.biz.vo.node.NodeImageVO;
 import cc.flyflow.inner.api.config.log.ApiLogAnno;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.processinstance.StartProcessInstanceParam;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
@@ -24,6 +25,7 @@ import java.util.List;
 
 /**
  * 流程实例接口
+ * @author xiaoge
  */
 
 @Tag(name = "流程实例接口", description = "流程实例接口")
@@ -37,19 +39,6 @@ public class ProcessInstanceController {
     @Resource
     private IProcessInstanceUserCopyService processInstanceUserCopyService;
 
-    /**
-     *   换新接收任务--异步触发器
-     *
-     * @param processNotifyReceiveTaskDto
-     * @return
-     */
-
-
-    @Operation(summary = "消息通知事件", description = "消息通知事件")
-    @PostMapping("notifyReceiveTask")
-    public R<Object> notifyReceiveTask(@Validated @RequestBody ProcessNotifyReceiveTaskDto processNotifyReceiveTaskDto) {
-        return processInstanceService.notifyReceiveTask(processNotifyReceiveTaskDto);
-    }
 
     /**
      * 启动流程
@@ -67,7 +56,7 @@ public class ProcessInstanceController {
                     ".flowId", uniqueId =
             "#processInstanceParamDto" +
                     ".uniqueId")
-    public R<Object> startProcessInstance(@RequestBody ProcessInstanceParamDto processInstanceParamDto) {
+    public R<Object> startProcessInstance(@Validated @RequestBody StartProcessInstanceParam processInstanceParamDto) {
         return processInstanceService.startProcessInstance(processInstanceParamDto);
     }
 

@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * 撤回任务参数对象
  *
- * @author huiju
+ * @author xiaoge
  */
 
 @Schema(description = "撤回任务参数对象")

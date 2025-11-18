@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * 组织架构接口
  *
- * @author huiju
+ * @author xiaoge
  */
 
 

@@ -6,7 +6,7 @@ import org.flowable.engine.delegate.DelegateExecution;
 
 /**
  * 办理任务处理器--java服务任务
- * @author huiju
+ * @author xiaoge
  */
 @Slf4j
 public class HandleServiceTask extends ManualServiceTask {

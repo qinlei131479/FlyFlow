@@ -13,7 +13,7 @@ import lombok.experimental.Accessors;
 /**
  * 参数数据
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-07-06
  */
 @Schema(description = "参数数据")

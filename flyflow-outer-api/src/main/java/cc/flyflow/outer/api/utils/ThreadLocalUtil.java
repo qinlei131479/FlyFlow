@@ -8,7 +8,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * @author huiju
+ * @author xiaoge
  */
 @NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
 public class ThreadLocalUtil {

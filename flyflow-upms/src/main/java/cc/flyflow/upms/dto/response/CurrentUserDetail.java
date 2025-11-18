@@ -11,7 +11,7 @@ import java.util.Set;
  * UserDtoExtension类扩展了UserDto，提供了额外的用户信息字段
  * 包含部门名称、角色、权限等扩展属性，用于用户信息的完整传输
  *
- * @author huiju
+ * @author xiaoge
  */
 @Getter
 @Setter

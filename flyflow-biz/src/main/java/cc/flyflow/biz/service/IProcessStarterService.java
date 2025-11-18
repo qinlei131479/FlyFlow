@@ -8,7 +8,7 @@ import com.mybatisflex.core.service.IService;
  * 流程发起人 服务类
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-05-30
  */
 public interface IProcessStarterService extends IService<ProcessStarter> {

@@ -12,7 +12,7 @@ import java.util.Set;
  * 角色和菜单关联表 服务类
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-06-10
  */
 public interface IRoleMenuService extends IService<RoleMenu> {

@@ -38,7 +38,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.UserTaskNobodyStrat
 /**
  * 节点格式化显示工具
  *
- * @author huiju
+ * @author xiaoge
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

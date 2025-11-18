@@ -4,6 +4,7 @@ import cc.flyflow.flowable.utils.BizHttpUtil;
 import cc.flyflow.flowable.utils.FlowableUtils;
 import cc.flyflow.flowable.utils.ModelUtil;
 import cc.flyflow.inner.api.api.core.FlowApi;
+import cc.flyflow.inner.api.dto.process_instance.StartProcessInstanceParamOfInner;
 import cc.flyflow.inner.api.dto.request.process.CreateFlowDto;
 import cc.flyflow.inner.api.utils.FlowUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
@@ -48,7 +49,7 @@ import java.util.stream.Collectors;
 import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.*;
 
 /**
- * @author Huijun Zhao
+ * @author xiaoge
  * @description
  * @date 2023-08-04 16:40
  */
@@ -109,7 +110,7 @@ public class FlowServiceImpl implements FlowApi {
      */
     @Transactional
     @Override
-    public R<String> start(ProcessInstanceParamDto processInstanceParamDto) {
+    public R<String> start(StartProcessInstanceParamOfInner processInstanceParamDto) {
         String flowId = processInstanceParamDto.getFlowId();
         R<String> r = checkBizParamBeforeStartProcess(processInstanceParamDto, flowId);
         if (!r.isOk()) {
@@ -128,7 +129,7 @@ public class FlowServiceImpl implements FlowApi {
         return R.success(processInstanceId);
     }
 
-    private static R<String> checkBizParamBeforeStartProcess(ProcessInstanceParamDto processInstanceParamDto, String flowId) {
+    private static R<String> checkBizParamBeforeStartProcess(StartProcessInstanceParamOfInner processInstanceParamDto, String flowId) {
         //前置检查
 
         FlowSettingDto flowSettingDto = BizHttpUtil.queryProcessSetting(flowId, StrUtil.blankToDefault(processInstanceParamDto.getTenantId(),TenantUtil.get())).getData();

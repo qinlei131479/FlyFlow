@@ -1,22 +1,29 @@
 package cc.flyflow.biz.controller;
 
-import cc.flyflow.inner.api.api.biz.BizApi;
-import cc.flyflow.outer.api.dto.*;
-import cc.flyflow.outer.api.dto.third.DeptDto;
-import cc.flyflow.outer.api.dto.third.MessageDto;
-import cc.flyflow.outer.api.dto.third.UserFieldDto;
+import cc.flyflow.biz.service.IProcessInstanceService;
+import cc.flyflow.inner.api.config.log.ApiLogAnno;
+import cc.flyflow.inner.api.utils.ThreadLocalAuthUtil;
+import cc.flyflow.outer.api.dto.ProcessNotifyReceiveTaskDto;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.dto.processinstance.StartProcessInstanceParam;
+import cc.flyflow.outer.api.dto.processinstance.StartProcessInstanceParamByRemote;
 import cc.flyflow.outer.api.utils.TenantUtil;
+import cn.hutool.core.util.StrUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.Map;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 远程请求控制器
+ *
+ * @author xiaoge
  */
 
 @Tag(name = "远程请求控制器", description = "远程请求控制器")
@@ -24,335 +31,55 @@ import java.util.Map;
 @RequestMapping("remote")
 @RequiredArgsConstructor
 public class RemoteController {
-    private final BizApi bizApi;
 
-
-    /**
-     * 根据用户id查询角色id集合
-     *
-     * @param userId
-     * @return
-     */
-
-    @Operation(summary = "根据用户id查询角色id集合", description = "根据用户id查询角色id集合")
-    @GetMapping("loadRoleIdListByUserId")
-    public R<List<String>> loadRoleIdListByUserId(String userId) {
-        return bizApi.loadRoleIdListByUserId(userId);
-    }
+    @Resource
+    private IProcessInstanceService processInstanceService;
 
     /**
-     * 根据部门id获取部门列表
-     *
-     * @param deptIdList
-     * @return
-     */
-
-
-    @Operation(summary = "根据部门id获取部门列表", description = "根据部门id获取部门列表")
-    @PostMapping("queryDeptList")
-    public R<List<DeptDto>> queryDeptList(@RequestBody List<String> deptIdList) {
-        return bizApi.queryDeptList(deptIdList);
-    }
-
-    /**
-     * 保存待办任务
-     *
-     * @param messageDto
-     * @return
-     */
-
-
-    @Operation(summary = "保存待办任务", description = "保存待办任务")
-    @PostMapping("sendMessage")
-    public R<Object> sendMessage(@RequestBody MessageDto messageDto) {
-        return bizApi.sendMessage(messageDto);
-    }
-
-
-
-
-    /**
-     * 检查是否是所有的父级
-     *
-     * @param checkParentDto
-     * @return
-     */
-
-
-    @Operation(summary = "检查是否是所有的父级", description = "检查是否是所有的父级")
-    @PostMapping("checkIsAllParent")
-    public R<Boolean> checkIsAllParent(@RequestBody CheckParentDto checkParentDto) {
-        return bizApi.checkIsAllParent(checkParentDto);
-    }
-
-
-    /**
-     * 检查是否是所有的子级
-     *
-     * @param checkChildDto
-     * @return
-     */
-
-
-    @Operation(summary = "检查是否是所有的子级", description = "检查是否是所有的子级")
-    @PostMapping("checkIsAllChild")
-    public R<Boolean> checkIsAllChild(@RequestBody CheckChildDto checkChildDto) {
-        return bizApi.checkIsAllChild(checkChildDto);
-    }
-
-    /**
-     * 获取用户的信息-包括扩展字段
-     *
-     * @param userId
-     * @return
-     */
-
-    @Operation(summary = "获取用户的信息-包括扩展字段", description = "获取用户的信息-包括扩展字段")
-    @GetMapping("queryUserAllInfo")
-    public R<Map<String, Object>> queryUserAllInfo(String userId) {
-        return bizApi.queryUserAllInfo(userId);
-    }
-
-
-
-    /**
-     * 查询用户属性配置
-     *
-     * @return
-     */
-
-    @Operation(summary = "查询用户属性配置", description = "查询用户属性配置")
-    @GetMapping("queryUseField")
-    public R<List<UserFieldDto>> queryUseField() {
-        return bizApi.queryUseField();
-    }
-
-
-    /**
-     * 查询上级部门
-     *
-     * @param deptId
-     * @return
-     */
-
-    @Operation(summary = "查询上级部门", description = "查询上级部门")
-    @SneakyThrows
-    @GetMapping("queryParentDeptList")
-    public R<List<DeptDto>> queryParentDeptList(String deptId) {
-
-        return bizApi.queryParentDeptList(deptId);
-    }
-
-
-    /**
-     * 批量获取部门的下级部门
-     *
-     * @param deptIdList 部门id集合
-     * @return
-     */
-
-
-    @Operation(summary = "批量获取部门的下级部门", description = "批量获取部门的下级部门")
-    @PostMapping("batchQueryChildDeptList")
-    public R<Map<String, List<DeptDto>>> batchQueryChildDeptList(@RequestBody List<String> deptIdList) {
-        return bizApi.batchQueryChildDeptList(deptIdList);
-    }
-
-    /**
-     * 开始节点事件
-     *
-     * @param recordParamDto
-     * @return
-     */
-
-
-    @Operation(summary = "开始节点事件", description = "开始节点事件")
-    @PostMapping("startNodeEvent")
-    public R<Object> startNodeEvent(@RequestBody ProcessInstanceNodeRecordParamDto recordParamDto) {
-        return bizApi.startNodeEvent(recordParamDto);
-    }
-
-
-    /**
-     * 流程创建了
-     *
-     * @param processInstanceRecordParamDto
-     * @return
-     */
-
-
-    @Operation(summary = "流程创建了", description = "流程创建了")
-    @PostMapping("processStartEvent")
-    public R<Object> processStartEvent(@RequestBody ProcessInstanceRecordParamDto processInstanceRecordParamDto) {
-        return bizApi.processStartEvent(processInstanceRecordParamDto);
-    }
-
-    /**
-     * 结束节点事件
-     *
-     * @param recordParamDto
-     * @return
-     */
-
-
-    @Operation(summary = "结束节点事件", description = "结束节点事件")
-    @PostMapping("endNodeEvent")
-    public R<Object> endNodeEvent(@RequestBody ProcessInstanceNodeRecordParamDto recordParamDto) {
-        return bizApi.endNodeEvent(recordParamDto);
-    }
-
-    /**
-     * 取消节点事件
-     *
-     * @param recordParamDto
-     * @return
-     */
-
-
-    @Operation(summary = "取消节点事件", description = "取消节点事件")
-    @PostMapping("cancelNodeEvent")
-    public R<Object> cancelNodeEvent(@RequestBody ProcessInstanceNodeRecordParamDto recordParamDto) {
-        return bizApi.cancelNodeEvent(recordParamDto);
-    }
-
-    /**
-     * 开始设置执行人
-     *
-     * @param processInstanceAssignUserRecordParamDto
-     * @return
-     */
-
-
-    @Operation(summary = "开始设置执行人", description = "开始设置执行人")
-    @PostMapping("createTaskEvent")
-    public R<Object> createTaskEvent(@RequestBody ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
-        return bizApi.createTaskEvent(processInstanceAssignUserRecordParamDto);
-    }
-
-    /**
-     * 任务结束事件
-     *
-     * @param processInstanceAssignUserRecordParamDto
-     * @return
-     */
-
-
-    @Operation(summary = "任务结束事件", description = "任务结束事件")
-    @PostMapping("taskCompletedEvent")
-    public R<Object> taskCompletedEvent(@RequestBody ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
-        return bizApi.taskCompletedEvent(processInstanceAssignUserRecordParamDto);
-    }
-
-    /**
-     * 任务结束
-     *
-     * @param processInstanceAssignUserRecordParamDto
-     * @return
-     */
-
-
-    @Operation(summary = "任务结束", description = "任务结束")
-    @PostMapping("taskEndEvent")
-    public R<Object> taskEndEvent(@RequestBody ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto) {
-        return bizApi.taskEndEvent(processInstanceAssignUserRecordParamDto);
-    }
-
-
-    /**
-     * 实例结束
+     * 接口调用启动流程
+     * 建议限制IP地址等方式 防止被恶意调用
      *
      * @param processInstanceParamDto
      * @return
      */
+    @Operation(summary = "接口调用启动流程", description = "启动流程")
+    @SneakyThrows
+    @PostMapping("startProcessInstance")
+    @ApiLogAnno(title = "发起流程", desc = "'通过接口发起了一个流程实例:'+#processInstanceParamDto.uniqueId", uniqueId =
+            "#processInstanceParamDto" +
+                    ".uniqueId")
+    public R<Object> startProcessInstance(@Validated @RequestBody StartProcessInstanceParamByRemote processInstanceParamDto) {
+        String tenantId = StrUtil.blankToDefault(processInstanceParamDto.getTenantId(), TenantUtil.getDefaultTenantId());
+        return TenantUtil.setAndReverse(tenantId, () -> {
+            String startUserId = processInstanceParamDto.getStartUserId();
+            //将发起人存入线程 即当前登录用户
+            ThreadLocalAuthUtil.putUserId(startUserId);
+            //构建发起流程变量
+            StartProcessInstanceParam startProcessInstanceParam = new StartProcessInstanceParam();
+            startProcessInstanceParam.setUniqueId(processInstanceParamDto.getUniqueId());
+            startProcessInstanceParam.setParamMap(processInstanceParamDto.getParamMap());
+            startProcessInstanceParam.setIsFromRemote(true);
 
+            return processInstanceService.startProcessInstance(startProcessInstanceParam);
 
-    @Operation(summary = "实例结束", description = "实例结束")
-    @PostMapping("processEndEvent")
-    public R<Object> processEndEvent(@RequestBody ProcessInstanceParamDto processInstanceParamDto) {
-        return bizApi.processEndEvent(processInstanceParamDto);
+        });
+
     }
 
-    /**
-     * 变量修改了事件
-     *
-     * @param processInstanceVariableDto 流程实例变量对象
-     * @return
-     */
-
-
-    @Operation(summary = "变量修改了事件", description = "变量修改了事件")
-    @PostMapping("variableUpdatedEvent")
-    public R<Object> variableUpdatedEvent(@RequestBody ProcessInstanceVariableDto processInstanceVariableDto) {
-        return bizApi.variableUpdatedEvent(processInstanceVariableDto);
-    }
-
-    /**
-     * 查询流程管理员
-     *
-     * @param flowId
-     * @return
-     */
-
-    @Operation(summary = "查询流程管理员", description = "查询流程管理员")
-    @GetMapping("queryProcessAdmin")
-    public R<String> queryProcessAdmin(String flowId) {
-        return bizApi.queryProcessAdmin(flowId);
-    }
-
-    /**
-     * 查询流程设置
-     *
-     * @param flowId
-     * @return
-     */
-
-    @Operation(summary = "查询流程设置", description = "查询流程设置")
-    @GetMapping("queryProcessSetting")
-    public R<FlowSettingDto> queryProcessSetting(String flowId, String tenantId) {
-        return bizApi.queryProcessSetting(flowId, tenantId);
-    }
-
-    /**
-     * 查询流程数据
-     *
-     * @param flowId
-     * @return
-     */
-
-    @Operation(summary = "查询流程数据", description = "查询流程数据")
-    @GetMapping("queryProcess")
-    public R<ProcessDto> queryProcess(String flowId) {
-        return bizApi.queryProcess(flowId);
-    }
-
-    /**
-     * 保存节点数据
-     *
-     * @param paramDataDto
-     * @return
-     */
-
-
-    @Operation(summary = "保存节点数据", description = "保存节点数据")
-    @PostMapping("saveNodeData")
-    public R<Object> saveNodeData(@RequestBody ParamDataDto paramDataDto) {
-        return bizApi.saveParamData(paramDataDto);
-    }
 
 
     /**
-     * 获取节点数据
+     *   换新接收任务--异步触发器
      *
-     * @param flowId 流程id
-     * @param nodeId 节点id
+     * @param processNotifyReceiveTaskDto
      * @return
      */
-
-    @Operation(summary = "获取节点数据", description = "获取节点数据")
-    @GetMapping("getNodeData")
-    public R<String> getNodeData(String flowId, String nodeId) {
-        return bizApi.getParamValue(flowId, nodeId, TenantUtil.get());
+    @ApiLogAnno(title = "异步触发器", desc = "'收到回调:'+#processInstanceParamDto.uniqueId",nodeId= "#processNotifyReceiveTaskDto.triggerNodeId", processInstanceId =
+            "#processNotifyReceiveTaskDto.processInstanceId")
+    @Operation(summary = "消息通知事件", description = "消息通知事件")
+    @PostMapping("notifyReceiveTask")
+    public R<Object> notifyReceiveTask(@Validated @RequestBody ProcessNotifyReceiveTaskDto processNotifyReceiveTaskDto) {
+        return processInstanceService.notifyReceiveTask(processNotifyReceiveTaskDto);
     }
-
 
 }

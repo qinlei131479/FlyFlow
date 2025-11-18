@@ -42,7 +42,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.CROSS_ASSIGNEE_SPLI
 /**
  * 任务被设置执行人了
  *
- * @author Huijun Zhao
+ * @author xiaoge
  * @description
  * @date 2023-10-10 10:12
  */

@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 部门接口控制器
  *
- * @author huiju
+ * @author xiaoge
  */
 @RestController
 @RequestMapping(value = {"dept"})

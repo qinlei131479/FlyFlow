@@ -9,10 +9,10 @@ import cc.flyflow.inner.api.api.core.FlowApi;
 import cc.flyflow.inner.api.dto.node.AsyncSubProcessNode;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.config.FormMappingData;
+import cc.flyflow.inner.api.dto.process_instance.StartProcessInstanceParamOfInner;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
 import cc.flyflow.outer.api.dto.ProcessDto;
-import cc.flyflow.outer.api.dto.ProcessInstanceParamDto;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
@@ -276,7 +276,7 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
 
         FlowApi flowService = SpringUtil.getBean(FlowApi.class);
 
-        ProcessInstanceParamDto processInstanceParamDto = new ProcessInstanceParamDto();
+        StartProcessInstanceParamOfInner processInstanceParamDto = new StartProcessInstanceParamOfInner();
         processInstanceParamDto.setFlowId(subFlowId);
         processInstanceParamDto.setBizKey(process.getUniqueId());
         processInstanceParamDto.setParamMap(paramMap);

@@ -9,7 +9,7 @@ import lombok.Data;
  * 统一返回值
  *
  * @param <T> 数据对象
- * @author zhj
+ * @author xiaoge
  */
 @Data
 public class R<T> {

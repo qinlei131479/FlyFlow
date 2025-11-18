@@ -13,7 +13,7 @@ import lombok.Setter;
  *
  * 签署合同节点下的文件记录
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-07-06
  */
 @Schema(description = "签署合同节点下的文件记录")

@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * @author huiju
+ * @author xiaoge
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ReportStrategyFactory {
