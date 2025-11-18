@@ -8,6 +8,7 @@ import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.processinstance.StartProcessInstanceParam;
 import cc.flyflow.outer.api.dto.processinstance.StartProcessInstanceParamByRemote;
 import cc.flyflow.outer.api.utils.TenantUtil;
+import cc.flyflow.outer.api.utils.ThreadLocalUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.lock.annotation.Lock4j;
 import io.swagger.v3.oas.annotations.Operation;
@@ -50,6 +51,14 @@ public class RemoteController {
             "#processInstanceParamDto" +
                     ".uniqueId")
     public R<Object> startProcessInstance(@Validated @RequestBody StartProcessInstanceParamByRemote processInstanceParamDto) {
+
+        //ip地址
+        String clientIp = ThreadLocalUtil.getClientIp();
+
+//        if(!StrUtil.equals(clientIp,"127.0.0.1")){
+//            return R.fail("无权访问");
+//        }
+
         String tenantId = StrUtil.blankToDefault(processInstanceParamDto.getTenantId(), TenantUtil.getDefaultTenantId());
         return TenantUtil.setAndReverse(tenantId, () -> {
             String startUserId = processInstanceParamDto.getStartUserId();
