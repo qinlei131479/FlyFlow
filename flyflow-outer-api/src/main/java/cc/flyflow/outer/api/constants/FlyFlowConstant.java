@@ -402,7 +402,6 @@ public class FlyFlowConstant {
         public static final String STARTER_USER_ID = "rootUserId";
         //发起人节点
         public static final String START_NODE = "root";
-        public static final String START_NODE_USER_TASK = "root_user_task";
         //流程编号
         public static final String PROCESS_INSTANCE_CODE = "processInstanceCode";
         //结束

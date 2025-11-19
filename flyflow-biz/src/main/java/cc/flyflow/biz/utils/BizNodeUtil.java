@@ -359,9 +359,9 @@ public class BizNodeUtil {
      * @param node
      * @return
      */
-    private static List<String> selectIdByType(Node node, int tp) {
+    private static List<SubProcessNode> selectSubprocessSubFlowIdByType(Node node, int tp) {
 
-        List<String> list = new ArrayList<>();
+        List<SubProcessNode> list = new ArrayList<>();
 
         if (!NodeUtil.isNode(node)) {
             return list;
@@ -374,23 +374,24 @@ public class BizNodeUtil {
 
             SubProcessNode subProcessNode = (SubProcessNode) node;
 
-            list.add(subProcessNode.getSubFlowId());
+            list.add(subProcessNode);
         }
 
-        if (NodeTypeEnum.getByValue(type).getBranch().booleanValue()) {
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
 
+            assert node instanceof GatewayNode;
             GatewayNode gatewayNode = (GatewayNode) node;
 
             //条件分支
             List<Node> branchs = gatewayNode.getConditionNodes();
             for (Node branch : branchs) {
                 Node children = branch.getChildNode();
-                List<String> strings = selectSubProcessId(children);
+                List<SubProcessNode> strings = selectSubProcessId(children);
                 list.addAll(strings);
             }
         }
 
-        List<String> next = selectSubProcessId(node.getChildNode());
+        List<SubProcessNode> next = selectSubProcessId(node.getChildNode());
         list.addAll(next);
         return list;
     }
@@ -416,8 +417,8 @@ public class BizNodeUtil {
      * @param node
      * @return
      */
-    public static List<String> selectSubProcessId(Node node) {
-        return selectIdByType(node, NodeTypeEnum.SUB_PROCESS.getValue().intValue());
+    public static List<SubProcessNode> selectSubProcessId(Node node) {
+        return selectSubprocessSubFlowIdByType(node, NodeTypeEnum.SUB_PROCESS.getValue());
     }
 
     /**
@@ -775,21 +776,7 @@ public class BizNodeUtil {
         handleNodeAddExecutionId(node.getChildNode(), mainNodeId, mainNodeUniqueId);
     }
 
-    /**
-     * 根据nodeid 获取最终的nodeid列表
-     * 主要是考虑发起节点
-     *
-     * @param nodeId 节点id
-     * @return
-     */
-    public static List<String> getFinalNodeIdList(String nodeId) {
-        if (CharSequenceUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
-            return CollUtil.newArrayList(FlyFlowConstant.VariableKey.START_NODE, CharSequenceUtil.format("{}_user_task",
-                    FlyFlowConstant.VariableKey.START_NODE));
 
-        }
-        return CollUtil.newArrayList(nodeId);
-    }
 
 
     /**
@@ -1204,7 +1191,7 @@ public class BizNodeUtil {
                 .list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
                         .in(
                                 ProcessInstanceNodeRecord::getParentNodeId,
-                                getFinalNodeIdList(mainNodeId)
+                                mainNodeId
                         )
                         .ge(ProcessInstanceNodeRecord::getStartTime, startTime));
         if (CollUtil.isEmpty(list)) {

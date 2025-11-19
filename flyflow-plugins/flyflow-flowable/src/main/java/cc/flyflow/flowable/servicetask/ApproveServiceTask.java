@@ -126,7 +126,6 @@ public class ApproveServiceTask extends ManualServiceTask {
                 }
                 //发起人节点
                 if (CharSequenceUtil.equals(targetKey, START_NODE)) {
-                    targetKey = CharSequenceUtil.format("{}_user_task", targetKey);
                     runtimeService.setVariable(execution.getId(),
                             FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
                 }

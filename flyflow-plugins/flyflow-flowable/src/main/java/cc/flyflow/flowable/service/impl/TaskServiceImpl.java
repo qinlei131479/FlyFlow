@@ -5,10 +5,7 @@ import cc.flyflow.flowable.cmd.InjectRevokeGatewayCmd;
 import cc.flyflow.flowable.utils.ExecutionUtil;
 import cc.flyflow.flowable.utils.FlowableUtils;
 import cc.flyflow.inner.api.api.core.TaskApi;
-import cc.flyflow.outer.api.constants.ApproveAttachmentTypeEnum;
-import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.outer.api.constants.FlyFlowTaskIdentityLinkEnum;
-import cc.flyflow.outer.api.constants.TaskTypeEnum;
+import cc.flyflow.outer.api.constants.*;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.form.UploadValue;
@@ -747,7 +744,6 @@ public class TaskServiceImpl implements TaskApi {
         String targetKey = taskParamDto.getTargetNodeId();
 
         if (CharSequenceUtil.equals(targetKey, FlyFlowConstant.VariableKey.START_NODE)) {
-            targetKey = CharSequenceUtil.format("{}_user_task", targetKey);
             runtimeService.setVariable(executionId,
                     FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
         }
@@ -817,7 +813,6 @@ public class TaskServiceImpl implements TaskApi {
         // 当前任务 task
 
         if (CharSequenceUtil.equals(currentTaskMainNodeId, FlyFlowConstant.VariableKey.START_NODE)) {
-            currentTaskMainNodeId = CharSequenceUtil.format("{}_user_task", currentTaskMainNodeId);
             runtimeService.setVariable(processInstanceId,
                     FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
         }

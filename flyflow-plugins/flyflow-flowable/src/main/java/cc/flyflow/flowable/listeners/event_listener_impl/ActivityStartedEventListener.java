@@ -63,7 +63,6 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
         FlowElement flowNode = FlowableUtils.getFlowNode(processInstanceId, activityId);
         String currentNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
         Node oriNode = ParamDataStoreFactory.getInstance().getNode(flowId, currentNodeId, tenantId);
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
         if (oriNode != null) {
             //每个节点设置本地变量的节点类型
             execution.setVariableLocal(FlyFlowConstant.VariableKey.NODE_TYPE, oriNode.getType());
@@ -81,7 +80,7 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
             String mainNodeUniqueId = null;
             String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY, null);
             //判断是否是root节点
-            if (StrUtil.equals(activityId, FlyFlowConstant.VariableKey.START_NODE)) {
+            if (StrUtil.equals(activityId, "root_start")) {
                 mainNodeUniqueId = IdUtil.fastSimpleUUID();
                 //存储
                 execution.setVariable(StrUtil.format("{}_{}", MAIN_NODE_UNIQUE_ID, currentNodeId), mainNodeUniqueId);

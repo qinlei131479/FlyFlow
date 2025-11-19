@@ -113,7 +113,7 @@ public class ModelUtil {
         }
 
 
-        List<FlowElement> flowElementList = buildNode(nodeDto, flowId, process, bpmnModel, tenantId);
+        List<FlowElement> flowElementList = buildNode(nodeDto, flowId, bpmnModel, tenantId);
         for (FlowElement flowElement : flowElementList) {
             if (process.getFlowElement(flowElement.getId()) == null) {
                 process.addFlowElement(flowElement);
@@ -309,12 +309,11 @@ public class ModelUtil {
      *
      * @param node      前端传输节点
      * @param flowId
-     * @param process
      * @param bpmnModel
      * @param tenantId
      * @return
      */
-    private static List<FlowElement> buildNode(Node node, String flowId, Process process, BpmnModel bpmnModel,
+    private static List<FlowElement> buildNode(Node node, String flowId, BpmnModel bpmnModel,
                                                String tenantId) {
         List<FlowElement> flowElementList = new ArrayList<>();
         if (!NodeUtil.isNode(node)) {
@@ -477,6 +476,7 @@ public class ModelUtil {
      */
     private static List<FlowElement> buildStartNode(Node node) {
 
+        node.setHeadId(CharSequenceUtil.format("{}_start", node.getId()));
         node.setTailId(CharSequenceUtil.format("{}_service_task", node.getId()));
 
 
@@ -484,8 +484,8 @@ public class ModelUtil {
 
 
         StartEvent startEvent = new StartEvent();
-        startEvent.setId(node.getId());
-        startEvent.setName(node.getNodeName());
+        startEvent.setId(node.getHeadId());
+        startEvent.setName(StrUtil.format("{}_开始", node.getNodeName()));
 
         startEvent.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
                 CollUtil.newArrayList(
@@ -496,7 +496,6 @@ public class ModelUtil {
 
         flowElementList.add(startEvent);
 
-        String userTaskId = CharSequenceUtil.format("{}_user_task", node.getId());
         {
             //建立审批--服务任务
 
@@ -521,18 +520,16 @@ public class ModelUtil {
 
         {
 
+
             FlowableListener createListener = new FlowableListener();
             createListener.setImplementation(StarterUserTaskCreateListener.class.getCanonicalName());
             createListener.setImplementationType("class");
             createListener.setEvent("create");
 
 
-            Node rootUserTask = new Node();
-            rootUserTask.setId(userTaskId);
-            rootUserTask.setNodeName("发起人");
 
 
-            UserTask userTask = buildUserTask(rootUserTask, node.getId(), createListener);
+            UserTask userTask = buildUserTask(node.getId(),node.getNodeName(), node.getId(), createListener);
             String exp = CharSequenceUtil.format("expressionHandler.skipRootNode(execution)");
 
             userTask.setSkipExpression(CharSequenceUtil.format("${{}}", exp));
@@ -553,10 +550,10 @@ public class ModelUtil {
                 MultiInstanceLoopCharacteristics loopCharacteristics = new MultiInstanceLoopCharacteristics();
                 loopCharacteristics.setSequential(isSequential);
                 loopCharacteristics.setInputDataItem(inputDataItem);
-                loopCharacteristics.setElementVariable(CharSequenceUtil.format("{}_assignee_temp", userTaskId));
+                loopCharacteristics.setElementVariable(CharSequenceUtil.format("{}_assignee_temp", node.getId()));
                 loopCharacteristics.setCompletionCondition("${multiInstanceHandler.completionConditionAtRoot(execution)}");
                 userTask.setLoopCharacteristics(loopCharacteristics);
-                String format = CharSequenceUtil.format("${{}_assignee_temp}", userTaskId);
+                String format = CharSequenceUtil.format("${{}_assignee_temp}", node.getId());
                 userTask.setAssignee(format);
             }
             userTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
@@ -576,12 +573,13 @@ public class ModelUtil {
 
     /**
      * 构建分组审批节点
+     *
      * @param node
      * @return
      */
     private static List<FlowElement> buildGroupApproveNode(Node node) {
 
-        GroupApproveNode groupApproveNode= (GroupApproveNode) node;
+        GroupApproveNode groupApproveNode = (GroupApproveNode) node;
 
         List<FlowElement> flowElementList = new ArrayList<>();
 
@@ -610,7 +608,6 @@ public class ModelUtil {
         flowElementList.add(headServiceTask);
 
 
-
         ParallelGateway inclusiveGateway = new ParallelGateway();
         inclusiveGateway.setId(CharSequenceUtil.format("{}_head_gateway", node.getId()));
         inclusiveGateway.setName(CharSequenceUtil.format("{}_并行网关", node.getNodeName()));
@@ -621,7 +618,7 @@ public class ModelUtil {
         ));
         flowElementList.add(inclusiveGateway);
         //审批节点
-        int uIdex =-1;
+        int uIdex = -1;
         for (SuperUserNode baseApproveConfig : groupApproveNode.getGroupUserList()) {
 
             uIdex++;
@@ -635,7 +632,7 @@ public class ModelUtil {
             createListener.setEvent("create");
 
 
-            UserTask userTask = buildUserTask(baseApproveConfig.getId(),StrUtil.format("{}_{}",node.getNodeName(),uIdex+1), node.getId(), createListener);
+            UserTask userTask = buildUserTask(baseApproveConfig.getId(), StrUtil.format("{}_{}", node.getNodeName(), uIdex + 1), node.getId(), createListener);
             //设置过期时间
             ExpireSetting expireSetting = groupApproveNode.getExpireSetting();
             if (expireSetting != null && expireSetting.getEnable()) {
@@ -652,7 +649,7 @@ public class ModelUtil {
                 //定时器边界事件
 
                 BoundaryEvent boundaryEvent = new BoundaryEvent();
-                boundaryEvent.setId(CharSequenceUtil.format("id_boundary_{}_{}", node.getId(),uIdex));
+                boundaryEvent.setId(CharSequenceUtil.format("id_boundary_{}_{}", node.getId(), uIdex));
                 //不中断任务
                 boundaryEvent.setCancelActivity(false);
                 boundaryEvent.setAttachedToRef(userTask);
@@ -677,7 +674,6 @@ public class ModelUtil {
                 boundaryEvent.addEventDefinition(eventDefinition);
 
 
-
                 boundaryEvent.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
                         CollUtil.newArrayList(
                                 FlowableUtils.generateFlowNodeIdExtension(node.getId()),
@@ -698,13 +694,12 @@ public class ModelUtil {
             ));
 
 
-
             {
 
 
                 //执行人处理
 
-                String inputDataItem =StrUtil.format( "${multiInstanceHandler.resolveGroupAssignee(execution,{})}",uIdex);
+                String inputDataItem = StrUtil.format("${multiInstanceHandler.resolveGroupAssignee(execution,{})}", uIdex);
 
 
                 //默认并行
@@ -731,12 +726,12 @@ public class ModelUtil {
                 loopCharacteristics.setSequential(isSequential);
 
                 loopCharacteristics.setInputDataItem(inputDataItem);
-                loopCharacteristics.setElementVariable(CharSequenceUtil.format("{}_{}_assignee_temp", node.getId(),uIdex));
+                loopCharacteristics.setElementVariable(CharSequenceUtil.format("{}_{}_assignee_temp", node.getId(), uIdex));
 
-                loopCharacteristics.setCompletionCondition(StrUtil.format("${multiInstanceHandler.completionConditionOfGroupApproval(execution,{})}",uIdex));
+                loopCharacteristics.setCompletionCondition(StrUtil.format("${multiInstanceHandler.completionConditionOfGroupApproval(execution,{})}", uIdex));
 
                 userTask.setLoopCharacteristics(loopCharacteristics);
-                String format = CharSequenceUtil.format("${{}_{}_assignee_temp}", node.getId(),uIdex);
+                String format = CharSequenceUtil.format("${{}_{}_assignee_temp}", node.getId(), uIdex);
                 userTask.setAssignee(format);
 
             }
@@ -744,9 +739,9 @@ public class ModelUtil {
 
 
             //跟着一个serviceTask
-                ServiceTask tailServiceTask = new ServiceTask();
-            tailServiceTask.setId(StrUtil.format("{}_service_task",baseApproveConfig.getId()));
-            tailServiceTask.setName(CharSequenceUtil.format("{}_子服务任务_{}", node.getNodeName(),uIdex+1));
+            ServiceTask tailServiceTask = new ServiceTask();
+            tailServiceTask.setId(StrUtil.format("{}_service_task", baseApproveConfig.getId()));
+            tailServiceTask.setName(CharSequenceUtil.format("{}_子服务任务_{}", node.getNodeName(), uIdex + 1));
             tailServiceTask.setImplementationType("class");
             tailServiceTask.setImplementation(GroupApproveUserTaskServiceTask.class.getCanonicalName());
             tailServiceTask.setAsynchronous(false);
@@ -762,7 +757,6 @@ public class ModelUtil {
             ));
             flowElementList.add(tailServiceTask);
         }
-
 
 
         //合并网关
@@ -865,11 +859,10 @@ public class ModelUtil {
             boundaryEvent.addEventDefinition(eventDefinition);
 
 
-
             boundaryEvent.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
-                    CollUtil.newArrayList(
-                            FlowableUtils.generateFlowNodeIdExtension(node.getId()),
-                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.GROUP_APPROVAL_CHILD_NODE_ID, node.getId()))
+                            CollUtil.newArrayList(
+                                    FlowableUtils.generateFlowNodeIdExtension(node.getId()),
+                                    FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.GROUP_APPROVAL_CHILD_NODE_ID, node.getId()))
 
                     )
             );
@@ -1588,10 +1581,11 @@ public class ModelUtil {
      * @return
      */
     private static UserTask buildUserTask(Node node, String oriNodeId, FlowableListener... flowableListeners) {
-       return  buildUserTask(node.getId(),node.getNodeName(),oriNodeId,flowableListeners);
+        return buildUserTask(node.getId(), node.getNodeName(), oriNodeId, flowableListeners);
 
     }
-    private static UserTask buildUserTask(String taskId,String taskname, String oriNodeId, FlowableListener... flowableListeners) {
+
+    private static UserTask buildUserTask(String taskId, String taskname, String oriNodeId, FlowableListener... flowableListeners) {
         UserTask userTask = new UserTask();
         userTask.setId(taskId);
         userTask.setName(taskname);
@@ -1926,10 +1920,9 @@ public class ModelUtil {
     private static List<FlowElement> buildAsyncTriggerNode(Node node, BpmnModel bpmnModel) {
 
 
-        node.setTailId(StrUtil.format("{}_receive_task",node.getId()));
+        node.setTailId(StrUtil.format("{}_receive_task", node.getId()));
 
         List<FlowElement> flowElementList = new ArrayList<>();
-
 
 
         {
@@ -1963,10 +1956,9 @@ public class ModelUtil {
         }
         {
 
-            ReceiveTask receiveTask=new ReceiveTask();
+            ReceiveTask receiveTask = new ReceiveTask();
             receiveTask.setId(node.getTailId());
             receiveTask.setName(node.getNodeName());
-
 
 
             receiveTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
@@ -1978,87 +1970,6 @@ public class ModelUtil {
             ));
 
             flowElementList.add(receiveTask);
-        }
-
-
-        return flowElementList;
-    }
-    private static List<FlowElement> buildAsyncTriggerNode1(Node node, BpmnModel bpmnModel) {
-        node.setHeadId(CharSequenceUtil.format("asyn_trigger_service_task_{}", node.getId()));
-
-
-        List<FlowElement> flowElementList = new ArrayList<>();
-
-        String messageId = CharSequenceUtil.format("message_notify_{}", node.getId());
-
-        Message message = new Message();
-        message.setId(messageId);
-        message.setName(messageId);
-        bpmnModel.addMessage(message);
-
-        {
-            ServiceTask serviceTask = new ServiceTask();
-            serviceTask.setId(CharSequenceUtil.format("asyn_trigger_service_task_{}", node.getId()));
-            serviceTask.setName(CharSequenceUtil.format("{}_请求", node.getNodeName()));
-            serviceTask.setImplementationType("class");
-            serviceTask.setImplementation(AsynTriggerServiceTask.class.getCanonicalName());
-            serviceTask.setAsynchronous(false);
-
-            ExtensionElement e = new ExtensionElement();
-            {
-
-
-                e.setName("flowable:failedJobRetryTimeCycle");
-                //上面的例子会让作业执行器重试5次，并在每次重试前等待30秒。
-                e.setElementText("R5/PT30S");
-
-            }
-//            serviceTask.addExtensionElement(e);
-
-            serviceTask.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
-                    CollUtil.newArrayList(
-                            FlowableUtils.generateFlowNodeIdExtension(node.getId()),
-                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_START_KEY, "true"),
-                            e
-                    )
-            ));
-
-            flowElementList.add(serviceTask);
-
-        }
-        {
-            IntermediateCatchEvent intermediateCatchEvent = new IntermediateCatchEvent();
-            intermediateCatchEvent.setId(node.getId());
-            intermediateCatchEvent.setName(CharSequenceUtil.format("{}_消息捕获", node.getNodeName()));
-            ExtensionElement e = new ExtensionElement();
-            {
-
-                HashMap<String, List<ExtensionAttribute>> attributes = new HashMap<>();
-
-                ArrayList<ExtensionAttribute> value1 = new ArrayList<>();
-                {
-                    ExtensionAttribute e1 = new ExtensionAttribute();
-                    e1.setName("messageRef");
-                    e1.setValue(messageId);
-                    value1.add(e1);
-                }
-
-                attributes.put(IdUtil.fastSimpleUUID(), value1);
-                e.setName("flowable:messageEventDefinition");
-
-                e.setAttributes(attributes);
-
-            }
-//            intermediateCatchEvent.addExtensionElement(e);
-            intermediateCatchEvent.setExtensionElements(FlowableUtils.generateFlowExtensionMap(
-                    CollUtil.newArrayList(
-                            FlowableUtils.generateFlowNodeIdExtension(node.getId()),
-                            FlowableUtils.generateFlowExtension(FlyFlowConstant.VariableKey.IS_NODE_END_KEY, "true"),
-                            e
-                    )
-            ));
-
-            flowElementList.add(intermediateCatchEvent);
         }
 
 
@@ -2126,7 +2037,7 @@ public class ModelUtil {
 
 
         CallActivity callActivity = new CallActivity();
-        callActivity.setId(StrUtil.format("{}_call_activity",subProcessNode.getId()));
+        callActivity.setId(StrUtil.format("{}_call_activity", subProcessNode.getId()));
         callActivity.setName(subProcessNode.getNodeName());
         callActivity.setCalledElement(subProcessNode.getSubFlowId());
         ProcessDto processDto = BizHttpUtil.queryProcess(subProcessNode.getSubFlowId(), TenantUtil.get()).getData();
@@ -2586,7 +2497,7 @@ public class ModelUtil {
         if (node.getType() == NodeTypeEnum.GROUP_APPROVAL.getValue().intValue()) {
 
             //分组审批
-            GroupApproveNode groupApproveNode= (GroupApproveNode) node;
+            GroupApproveNode groupApproveNode = (GroupApproveNode) node;
 
             String headId = CharSequenceUtil.format("{}_head_gateway", node.getId());
 
@@ -2643,7 +2554,8 @@ public class ModelUtil {
             {
                 SequenceFlow sequenceFlow = buildSingleSequenceFlow(callActivityId, serviceId, "${12==12}", null, null, null);
                 sequenceFlowList.add(sequenceFlow);
-            }   {
+            }
+            {
                 SequenceFlow sequenceFlow = buildSingleSequenceFlow(nodeId, callActivityId, "${12==12}", null, null, null);
                 sequenceFlowList.add(sequenceFlow);
             }
@@ -2743,10 +2655,10 @@ public class ModelUtil {
         if (node.getType() == NodeTypeEnum.ROOT.getValue().intValue()) {
 
 
-            SequenceFlow sequenceFlow1 = buildSingleSequenceFlow(node.getId(), CharSequenceUtil.format("{}_user_task",
-                    node.getId()), "${12==12}", null, null, null);
+            SequenceFlow sequenceFlow1 = buildSingleSequenceFlow( CharSequenceUtil.format("{}_start",
+                    node.getId()),node.getId(), "${12==12}", null, null, null);
             sequenceFlowList.add(sequenceFlow1);
-            SequenceFlow sequenceFlow2 = buildSingleSequenceFlow(CharSequenceUtil.format("{}_user_task",
+            SequenceFlow sequenceFlow2 = buildSingleSequenceFlow(CharSequenceUtil.format("{}",
                     node.getId()), CharSequenceUtil.format("{}_service_task",
                     node.getId()), "${12==12}", null, null, null);
             sequenceFlowList.add(sequenceFlow2);
@@ -2759,7 +2671,6 @@ public class ModelUtil {
             SequenceFlow sequenceFlow1 = buildSingleSequenceFlow(node.getId(), CharSequenceUtil.format("{}_receive_task",
                     node.getId()), "${12==12}", null, null, null);
             sequenceFlowList.add(sequenceFlow1);
-
 
 
         }

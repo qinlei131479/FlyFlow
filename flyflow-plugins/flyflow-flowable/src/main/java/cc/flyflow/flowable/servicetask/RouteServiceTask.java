@@ -62,7 +62,6 @@ public class RouteServiceTask implements JavaDelegate {
                 //判断发起人
                 String targetKey = routeNode.getNodeId();
                 if (CharSequenceUtil.equals(targetKey, FlyFlowConstant.VariableKey.START_NODE)) {
-                    targetKey = CharSequenceUtil.format("{}_user_task", targetKey);
                     runtimeService.setVariable(execution.getId(),
                             FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
                 }

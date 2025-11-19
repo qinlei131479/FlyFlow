@@ -2,9 +2,7 @@ package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
-import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.IParamDataService;
-import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.strategy.node.NodeStrategyFactory;
 import cc.flyflow.biz.vo.node.NodeShowVo;
@@ -12,17 +10,14 @@ import cc.flyflow.inner.api.api.core.BaseApi;
 import cc.flyflow.inner.api.convert.MatchConditionConvert;
 import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
 import cc.flyflow.inner.api.dto.node.*;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.inner.api.utils.NodeUtil;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.dto.ProcessInstanceNodeRecordParamDto;
-import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.DateUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import com.mybatisflex.core.query.QueryWrapper;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,8 +26,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
-import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_INSTANCE_RECORD;
 
 /**
  * 节点格式化显示工具
@@ -264,13 +257,12 @@ public class NodeFormatUtil {
                 assert processInstanceNodeRecordList != null;
                 List<ProcessInstanceNodeRecord> processNodeRecordList = processInstanceNodeRecordList.stream()
                         .filter(w -> CharSequenceUtil.equals(w.getMainNodeUniqueId(), mainNodeUniqueId))
-                        .filter(w -> BizNodeUtil.getFinalNodeIdList(node.getId()).contains(w.getMainNodeId()))
+                        .filter(w -> node.getId().equals(w.getMainNodeId()))
                         .toList();
 
                 if (CollUtil.isNotEmpty(processNodeRecordList)) {
                     processNodeRecord = processNodeRecordList.get(0);
                     nodeShowVo.setStatus(processNodeRecord.getStatus());
-//                    nodeShowVo.setNodeUniqueId(processNodeRecord.getNodeUniqueId());
 
                 }
 
@@ -311,35 +303,6 @@ public class NodeFormatUtil {
 
         }
 
-
-        //处理子流程
-        if (node.getType().intValue() == NodeTypeEnum.SUB_PROCESS.getValue()) {
-            //子流程
-            ArrayList<NodeShowVo.SubProcessShowVo> subProcessShowVoList = new ArrayList<>();
-
-            if (CharSequenceUtil.isAllNotBlank(processInstanceId, node.getMainNodeUniqueId())) {
-                IProcessInstanceRecordService processInstanceRecordService = SpringUtil.getBean(IProcessInstanceRecordService.class);
-                //查询当前节点的子流程
-                List<ProcessInstanceRecord> subProcessList = processInstanceRecordService
-                        .list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS).eq(ProcessInstanceRecord::getParentProcessNodeUniqueId,
-                                node.getMainNodeUniqueId()));
-
-                for (ProcessInstanceRecord processInstanceRecord : subProcessList) {
-
-                    UserDto user = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId(), null);
-
-                    NodeShowVo.SubProcessShowVo v = new NodeShowVo.SubProcessShowVo();
-                    v.setProcessInstanceId(processInstanceRecord.getProcessInstanceId());
-                    v.setStartUserId(processInstanceRecord.getUserId());
-                    v.setStartUserName(user.getName());
-                    v.setProcessName(processInstanceRecord.getName());
-                    v.setProcessStatus(processInstanceRecord.getStatus());
-                    subProcessShowVoList.add(v);
-                }
-            }
-            nodeShowVo.setSubProcessShowVoList(subProcessShowVoList);
-
-        }
 
 
         List<NodeShowVo> branchShowList = new ArrayList<>();

@@ -3,7 +3,6 @@ package cc.flyflow.biz.strategy.node.impl;
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
 import cc.flyflow.biz.strategy.node.NodeStrategy;
-import cc.flyflow.biz.utils.BizNodeUtil;
 import cc.flyflow.biz.utils.ThreadLocalBizUtil;
 import cc.flyflow.biz.vo.node.NodeFormatUserCombineVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
@@ -55,7 +54,7 @@ public class GroupApprovalNodeStrategy implements NodeStrategy, InitializingBean
 
             List<ProcessInstanceNodeRecord> processNodeRecordList = processInstanceNodeRecordList.stream()
                     .filter(w -> CharSequenceUtil.equals(w.getMainNodeUniqueId(), mainNodeUniqueId))
-                    .filter(w -> BizNodeUtil.getFinalNodeIdList(node.getId()).contains(w.getMainNodeId()))
+                    .filter(w ->node.getId().equals(w.getMainNodeId()))
                     .toList();
 
             ProcessInstanceNodeRecord processInstanceNodeRecordOfEnd = processNodeRecordList.stream()

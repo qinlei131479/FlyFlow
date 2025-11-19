@@ -67,7 +67,7 @@ public class MultiInstanceActivityStartedEventListener implements EventListenerS
         //是否是flyflow的开始节点
         String mainNodeUniqueId = null;
         String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY, null);
-        if (StrUtil.equals(activityId, FlyFlowConstant.VariableKey.START_NODE_USER_TASK)) {
+        if (StrUtil.equals(activityId, FlyFlowConstant.VariableKey.START_NODE)) {
             Object setRootMainNodeUniqueId = execution.getTransientVariable("setRootMainNodeUniqueId");
             if (setRootMainNodeUniqueId == null) {
                 mainNodeUniqueId = IdUtil.fastSimpleUUID();

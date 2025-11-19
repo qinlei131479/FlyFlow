@@ -57,7 +57,6 @@ public class SubProcessTimeOutServiceTask implements JavaDelegate {
         //判断发起人
         String targetKey = timeoutSetting.getTargetNodeId();
         if (CharSequenceUtil.equals(targetKey, FlyFlowConstant.VariableKey.START_NODE)) {
-            targetKey = CharSequenceUtil.format("{}_user_task", targetKey);
             runtimeService.setVariable(execution.getId(),
                     FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
         }
