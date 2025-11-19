@@ -1712,3 +1712,30 @@ ALTER TABLE  `flyflow_process_instance_node_record`
 
 ALTER TABLE  `flyflow_process_form`
 DROP COLUMN `required_col`;
+
+
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758122596761600', 0, '2025-11-19 22:21:16.043', '2025-11-19 22:21:16.043', '2026-01-01', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758179639296000', 0, '2025-11-19 22:21:29.639', '2025-11-19 22:21:29.639', '2026-01-02', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679296', 0, '2025-11-19 22:21:53.413', '2025-11-19 22:21:53.413', '2026-01-04', 1, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679297', 0, '2025-11-19 22:23:40.000', '2025-11-19 22:23:40.000', '2026-02-14', 1, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679298', 0, '2025-11-19 22:25:50.000', '2025-11-19 22:25:50.000', '2026-02-16', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679299', 0, '2025-11-19 22:25:50.000', '2025-11-19 22:25:50.000', '2026-02-17', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679300', 0, '2025-11-19 22:25:50.000', '2025-11-19 22:25:50.000', '2026-02-18', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679301', 0, '2025-11-19 22:25:50.000', '2025-11-19 22:25:50.000', '2026-02-19', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679302', 0, '2025-11-19 22:25:50.000', '2025-11-19 22:25:50.000', '2026-02-20', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679303', 0, '2025-11-19 22:25:50.000', '2025-11-19 22:25:50.000', '2026-02-23', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679304', 0, '2025-11-19 22:26:30.000', '2025-11-19 22:26:30.000', '2026-02-28', 1, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679305', 0, '2025-11-19 22:27:14.000', '2025-11-19 22:27:14.000', '2026-04-06', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679306', 0, '2025-11-19 22:28:27.000', '2025-11-19 22:28:27.000', '2026-05-01', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679307', 0, '2025-11-19 22:28:27.000', '2025-11-19 22:28:27.000', '2026-05-04', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679308', 0, '2025-11-19 22:28:27.000', '2025-11-19 22:28:27.000', '2026-05-05', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679309', 0, '2025-11-19 22:28:27.000', '2025-11-19 22:28:27.000', '2026-05-09', 1, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679310', 0, '2025-11-19 22:29:35.000', '2025-11-19 22:29:35.000', '2026-06-19', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679311', 0, '2025-11-19 22:30:04.000', '2025-11-19 22:30:04.000', '2026-09-20', 1, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679312', 0, '2025-11-19 22:30:32.000', '2025-11-19 22:30:32.000', '2026-09-25', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679313', 0, '2025-11-19 22:31:47.000', '2025-11-19 22:31:47.000', '2026-10-01', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679314', 0, '2025-11-19 22:31:47.000', '2025-11-19 22:31:47.000', '2026-10-02', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679315', 0, '2025-11-19 22:31:47.000', '2025-11-19 22:31:47.000', '2026-10-05', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679316', 0, '2025-11-19 22:31:47.000', '2025-11-19 22:31:47.000', '2026-10-06', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679317', 0, '2025-11-19 22:31:47.000', '2025-11-19 22:31:47.000', '2026-10-07', 2, '1');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('348758279354679318', 0, '2025-11-19 22:32:08.000', '2025-11-19 22:32:08.000', '2026-10-10', 1, '1');
