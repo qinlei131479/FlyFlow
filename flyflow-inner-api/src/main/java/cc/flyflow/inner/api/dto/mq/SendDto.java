@@ -13,16 +13,10 @@ import lombok.Data;
 public class SendDto<T> {
 
     private T data;
-    /**
-     * 延迟多少秒发送
-     */
-    private Integer delayLevel;
+
     /**
      * 发送主题
      */
     private String topic;
-    /**
-     * 消息id
-     */
-    private String messageId;
+
 }

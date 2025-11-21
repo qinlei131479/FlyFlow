@@ -1,7 +1,7 @@
 package cc.flyflow.plugins.mq.consumer;
 
 import cc.flyflow.inner.api.api.mq.MqListenerApi;
-import cc.flyflow.inner.api.dto.mq.SendDto;
+import cc.flyflow.plugins.mq.dto.MqSendDto;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.Setter;
@@ -39,7 +39,7 @@ public class FlyFlowMessageListener implements MessageListener {
         RedisTemplate redisTemplate = SpringUtil.getBean(RedisTemplate.class);
         //序列化对象（特别注意：发布的时候需要设置序列化；订阅方也需要设置序列化）
         byte[] body = message.getBody();
-        SendDto deserialize = (SendDto)redisTemplate.getValueSerializer().deserialize(body);
+        MqSendDto deserialize = (MqSendDto)redisTemplate.getValueSerializer().deserialize(body);
 
         String messageId = deserialize.getMessageId();
         Boolean b = redisTemplate.opsForValue().setIfAbsent(StrUtil.format(REDIS_KEY_MQ_UNIQUE_ID,messageId), messageId, Duration.ofHours(2));

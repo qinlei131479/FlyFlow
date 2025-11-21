@@ -48,7 +48,6 @@ public class VariableUpdatedEventListener implements EventListenerStrategy, Init
         Object variableValue = flowableVariableEvent.getVariableValue();
         String processInstanceId = flowableVariableEvent.getProcessInstanceId();
         String taskId = flowableVariableEvent.getTaskId();
-        String processDefinitionId = flowableVariableEvent.getProcessDefinitionId();
 
 
 
@@ -74,10 +73,8 @@ public class VariableUpdatedEventListener implements EventListenerStrategy, Init
                     @Override
                     public void afterCompletion(int status) {
                         if (status == STATUS_COMMITTED) {
-                            log.info("事务已提交");
                             SendDto<Object> sendDto = new SendDto<>();
                             sendDto.setData(processInstanceVariableDto);
-                            sendDto.setDelayLevel(3);
                             sendDto.setTopic(MqProducerApi.FLOW_VARIABLE_TOPIC);
                             mqProducerApi.send(sendDto);
                         }
@@ -87,7 +84,6 @@ public class VariableUpdatedEventListener implements EventListenerStrategy, Init
 
                 SendDto<Object> sendDto = new SendDto<>();
                 sendDto.setData(processInstanceVariableDto);
-                sendDto.setDelayLevel(3);
                 sendDto.setTopic(MqProducerApi.FLOW_VARIABLE_TOPIC);
 
                 mqProducerApi.send(sendDto);

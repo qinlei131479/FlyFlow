@@ -2,6 +2,8 @@ package cc.flyflow.plugins.mq.producer;
 
 import cc.flyflow.inner.api.api.mq.MqProducerApi;
 import cc.flyflow.inner.api.dto.mq.SendDto;
+import cc.flyflow.plugins.mq.convert.MqSendDtoConvert;
+import cc.flyflow.plugins.mq.dto.MqSendDto;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.Setter;
@@ -25,9 +27,10 @@ public class ProducerServiceImpl implements MqProducerApi {
      */
     @Override
     public <T> void send(SendDto<T> sendDto) {
+        MqSendDto mqSendDto = MqSendDtoConvert.IINSTANCE.sendDtoToMqSendDto(sendDto);
         RedisTemplate redisTemplate = SpringUtil.getBean(RedisTemplate.class);
-        sendDto.setMessageId(IdUtil.fastSimpleUUID());
-        redisTemplate.convertAndSend(sendDto.getTopic(),sendDto);
+        mqSendDto.setMessageId(IdUtil.fastSimpleUUID());
+        redisTemplate.convertAndSend(mqSendDto.getTopic(),mqSendDto);
 
     }
 

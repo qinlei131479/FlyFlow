@@ -72,7 +72,6 @@ public class MessageAsyncHandler {
                 SendDto<Object> sendDto = new SendDto<>();
                 sendDto.setData(messageDto);
                 sendDto.setTopic(MqProducerApi.MESSAGE_TOPIC);
-                sendDto.setDelayLevel(3);
                 mqProducerApi.send(sendDto);
             }
         }
