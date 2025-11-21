@@ -42,7 +42,9 @@ public class FlyFlowMessageListener implements MessageListener {
         MqSendDto deserialize = (MqSendDto)redisTemplate.getValueSerializer().deserialize(body);
 
         String messageId = deserialize.getMessageId();
+
         Boolean b = redisTemplate.opsForValue().setIfAbsent(StrUtil.format(REDIS_KEY_MQ_UNIQUE_ID,messageId), messageId, Duration.ofHours(2));
+      log.info("消息id：{} 是否存在：{}",messageId,b);
         if(!b){
             return;
         }
