@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * @author xiaoge
+ * @author: xiaoge
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ReportStrategyFactory {
@@ -102,7 +102,7 @@ public class ReportStrategyFactory {
                                     Map<String, Object> paramMap) {
         String key = SpringUtil.getProperty("report.enable");
         Boolean bool = Convert.toBool(key, true);
-        if (!bool.booleanValue()) {
+        if (!bool) {
             return;
         }
         getStrategy().saveDataToDb(formItemVOList, processInstanceRecord, uniqueId, paramMap);
@@ -112,27 +112,24 @@ public class ReportStrategyFactory {
      * 修改报表数据
      *
      * @param formItemVOList
-     * @param flowId
      * @param processInstanceId
      * @param uniqueId
      * @param paramMap
      * @param status
      * @param result
      * @param finishTime
-     * @param userId
      * @return
      */
-    public static void updateDataToDb(List<FormItemVO> formItemVOList, String flowId, String processInstanceId,
+    public static void updateDataToDb(List<FormItemVO> formItemVOList, String processInstanceId,
                                       String uniqueId,
-                                      Map<String, Object> paramMap, Integer status, Integer result, Date finishTime,
-                                      String userId) {
+                                      Map<String, Object> paramMap, Integer status, Integer result, Date finishTime) {
         String key = SpringUtil.getProperty("report.enable");
         Boolean bool = Convert.toBool(key, true);
-        if (!bool.booleanValue()) {
+        if (!bool) {
             return;
         }
-        getStrategy().updateDataToDb(formItemVOList, flowId, processInstanceId, uniqueId, paramMap, status, result,
-                finishTime, userId);
+        getStrategy().updateDataToDb(formItemVOList, processInstanceId, uniqueId, paramMap, status, result,
+                finishTime);
     }
 
 

@@ -10,7 +10,7 @@ import java.util.List;
  * 代理用户查询列表返回值
  *
  * @className: AgentUserQueryListParam
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/7/18 20:27
  * @Version: 1.0
  * @description:

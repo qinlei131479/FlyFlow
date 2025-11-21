@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * @className: IExternalTenantConfigService
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/6/25 9:24
  * @Version: 1.0
  * @description:

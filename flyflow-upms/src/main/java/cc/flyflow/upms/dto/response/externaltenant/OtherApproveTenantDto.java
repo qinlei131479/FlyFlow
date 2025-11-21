@@ -7,7 +7,7 @@ import lombok.Data;
  * 查询其他租户的返回值对象
  *
  * @className: TenantDto
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/6/22 3:29
  * @Version: 1.0
  * @description: 查询其他租户的返回值对象

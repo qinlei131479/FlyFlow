@@ -113,15 +113,7 @@ public class FlyFlowConstant {
         public static final String DD = "dd";
         //        飞书
         public static final String FS = "fs";
-        //        钉钉sass
-        public static final String DD_SASS = "ddsass";
-        //普通http请求
-        public static final String HTTP = "http";
-        //对接ui框架smart admin
-        public static final String SMART_ADMIN = "SmartAdmin";
-        //若依对接
-        public static final String RUO_YI = "RuoYi";
-        public static final String JEE_SITE = "JeeSite";
+
     }
 
     /**
@@ -132,8 +124,10 @@ public class FlyFlowConstant {
         //节点的执行id 临时存储key
         public static final String NODE_EXECUTION_TEMP_ID_KEY = "FLYFLOW:node_execution_TEMP_id_temp:{}";
 
-        //流程变量更新key
-        public static final String FLOW_VARIABLE_EVENT_KEY = "FLYFLOW:flow_variable:{}";
+        //流程变量更新表单key
+        public static final String FLOW_VARIABLE_EVENT_FORM_ITEM_KEY = "FLYFLOW:flowVariableEvent:formItem:{}";
+        //流程变量更新了 存储flowId和uniqueId的关系
+        public static final String FLOW_VARIABLE_EVENT_FLOWID_UNIQUEID_KEY = "FLYFLOW:flowVariableEvent:flowIdUniqueId:{}";
         //定时任务刷新签章证书 此key防止分布式环境 重复生成
         public static final String REFRESH_CERT_BY_TASK_KEY = "FLYFLOW:refreshCertUniqueKey";
         //流程中的主节点缓存

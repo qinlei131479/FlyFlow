@@ -52,12 +52,12 @@ import com.mybatisflex.core.tenant.TenantManager;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.xssf.usermodel.XSSFRichTextString;
-import org.springframework.data.redis.core.HashOperations;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -89,8 +89,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     private IProcessService processService;
     @Resource
     private IProcessInstanceNodeRecordService processNodeRecordService;
-    @Resource
-    private RedisTemplate redisTemplate;
+
 
     @Resource
     private StringRedisTemplate stringRedisTemplate;
@@ -467,9 +466,9 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
         List<FormItemVO> formItemVOList = process.getFormItems();
 
 
-        ReportStrategyFactory.updateDataToDb(formItemVOList, flowId, processInstanceRecord.getProcessInstanceId(),
+        ReportStrategyFactory.updateDataToDb(formItemVOList, processInstanceRecord.getProcessInstanceId(),
                 process.getUniqueId(), processInstanceParamDto.getParamMap(), processInstanceRecord.getStatus(),
-                processInstanceRecord.getResult(), new Date(), processInstanceRecord.getUserId());
+                processInstanceRecord.getResult(), new Date());
 
         //给发起人发送消息
         //给发起人发送消息
@@ -510,58 +509,55 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
     @Override
     public R<Object> variableUpdatedEvent(ProcessInstanceVariableDto processInstanceVariableDto) {
 
+        String processInstanceId = processInstanceVariableDto.getProcessInstanceId();
+        synchronized (processInstanceId.intern()) {
 
-        ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceVariableDto.getProcessInstanceId(), processInstanceVariableDto.getTenantId());
+            ValueOperations<String, String> stringValueOperations = stringRedisTemplate.opsForValue();
+            String redisKeyOfFormList = StrUtil.format(FlyFlowConstant.RedisKeyClass.FLOW_VARIABLE_EVENT_FORM_ITEM_KEY, processInstanceVariableDto.getFlowId());
+            String redisKeyOfUniqueId = StrUtil.format(FlyFlowConstant.RedisKeyClass.FLOW_VARIABLE_EVENT_FLOWID_UNIQUEID_KEY, processInstanceVariableDto.getFlowId());
+            String redisValue = stringValueOperations.get(redisKeyOfFormList);
+            String flowId = processInstanceVariableDto.getFlowId();
+            String uniqueId = stringValueOperations.get(redisKeyOfUniqueId);
+            List<FormItemVO> formItemVOList = null;
+            if (StrUtil.isNotBlank(redisValue)) {
+                formItemVOList = JsonUtil.parseArray(redisValue, FormItemVO.class);
 
-        if (processInstanceRecord == null) {
-            return R.success();
-        }
-
-        String flowId = processInstanceRecord.getFlowId();
-        Process process = processService.getByFlowIdContainDeleted(flowId);
-
-
-        String redisKey = CharSequenceUtil.format(FlyFlowConstant.RedisKeyClass.FLOW_VARIABLE_EVENT_KEY, flowId);
-
-        //先从redis中获取 如果不存在  就直接返回true
-        HashOperations hashOperations = redisTemplate.opsForHash();
-        Map entries = hashOperations.entries(redisKey);
-        if (CollUtil.isNotEmpty(entries) && !entries.containsKey(processInstanceVariableDto.getVariableName())) {
-
-            return R.success();
-
-        }
+            } else {
+                Process process = processService.getByFlowIdContainDeleted(flowId);
+                if (process == null) {
+                    log.error("修改变量时未查询到流程定义信息：{}",flowId);
+                    return R.success();
+                }
+                formItemVOList = process.getFormItems();
+                uniqueId = process.getUniqueId();
 
 
-        //构建变量
-        Map<String, Object> paramMap = new HashMap<>();
-        paramMap.put(processInstanceVariableDto.getVariableName(), processInstanceVariableDto.getVariableValue());
-
-        //处理报表数据
-        List<FormItemVO> formItemVOList = process.getFormItems();
-        if (CollUtil.isEmpty(entries)) {
-
-            //将变量id放到redis中
-            for (FormItemVO formItemVO : formItemVOList) {
-                hashOperations.put(redisKey, formItemVO.getId(), "");
+                List<FormItemVO> list = formItemVOList.stream().map(w -> {
+                    FormItemVO formItemVO = new FormItemVO();
+                    formItemVO.setId(w.getId());
+                    formItemVO.setType(w.getType());
+                    return formItemVO;
+                }).toList();
+                stringValueOperations.set(redisKeyOfFormList, JsonUtil.toJSONString(list), Duration.ofDays(2));
+                stringValueOperations.set(redisKeyOfUniqueId, uniqueId, Duration.ofDays(3));
             }
+            FormItemVO formItemVO = formItemVOList.stream()
+                    .filter(w -> w.getId().equals(processInstanceVariableDto.getVariableName())).findFirst().orElse(null);
+            //说明业务上没有这个字段
+            if (formItemVO==null) {
+                return R.success();
+            }
+
+            //构建变量
+            Map<String, Object> paramMap = new HashMap<>();
+            paramMap.put(processInstanceVariableDto.getVariableName(), processInstanceVariableDto.getVariableValue());
+
+            ReportStrategyFactory.updateDataToDb(CollUtil.newArrayList(formItemVO), processInstanceId,
+                    uniqueId, paramMap, null,
+                    null, null);
+
         }
 
-        //判断是否有表单值
-        boolean exist = false;
-        for (FormItemVO formItemVO : formItemVOList) {
-            Object o = paramMap.get(formItemVO.getId());
-            if (o == null) {
-                continue;
-            }
-            exist = true;
-            break;
-        }
-        if (exist) {
-            ReportStrategyFactory.updateDataToDb(formItemVOList, flowId, processInstanceRecord.getProcessInstanceId(),
-                    process.getUniqueId(), paramMap, processInstanceRecord.getStatus(),
-                    processInstanceRecord.getResult(), null, processInstanceRecord.getUserId());
-        }
         return R.success();
     }
 

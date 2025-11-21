@@ -11,7 +11,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.LinkedBlockingQueue;
 
 /**
- * @author xiaoge
+ * @author: xiaoge
  * @version 1.0
  * @date 2024/7/6 8:57
  */
@@ -45,9 +45,9 @@ public class ReportAsyncHandler {
                         );
                     }
                     if (reportMqDto.getOperType() == ReportMqDto.UPDATE) {
-                        ReportStrategyFactory.updateDataToDb(reportMqDto.getFormItemVOList(), reportMqDto.getFlowId(), reportMqDto.getProcessInstanceId(),
+                        ReportStrategyFactory.updateDataToDb(reportMqDto.getFormItemVOList(), reportMqDto.getProcessInstanceId(),
                                 reportMqDto.getUniqueId(), reportMqDto.getParamMap(), reportMqDto.getStatus(),
-                                reportMqDto.getResult(), reportMqDto.getFinishTime(), reportMqDto.getUserId());
+                                reportMqDto.getResult(), reportMqDto.getFinishTime());
                     }
 
                 } catch (InterruptedException e) {

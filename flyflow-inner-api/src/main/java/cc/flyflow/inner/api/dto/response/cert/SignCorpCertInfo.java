@@ -7,7 +7,7 @@ import lombok.EqualsAndHashCode;
  * 查询印章的信息 用来盖章加签的
  *
  * @className: SignCertInfo
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/25 21:49
  * @Version: 1.0
  * @description:

@@ -11,7 +11,7 @@ import java.util.zip.Inflater;
 
 /**
  * @className: DeflaterUtils
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/10/4 23:22
  * @Version: 1.0
  * @description:

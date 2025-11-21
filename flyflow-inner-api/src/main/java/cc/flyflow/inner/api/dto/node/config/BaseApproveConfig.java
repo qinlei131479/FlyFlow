@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * @className: BaseApproveConfig
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/11/7 21:49
  * @Version: 1.0
  * @description:

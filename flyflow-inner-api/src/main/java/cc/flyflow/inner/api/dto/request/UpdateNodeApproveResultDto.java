@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * 修改节点的审批结果参数
  * @className: UpdateNodeApproveResultDto
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/11/12 14:48
  * @Version: 1.0
  * @description:

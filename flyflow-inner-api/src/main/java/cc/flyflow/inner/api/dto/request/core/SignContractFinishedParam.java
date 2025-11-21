@@ -7,7 +7,7 @@ import lombok.EqualsAndHashCode;
  * 签署合同完成参数
  *
  * @className: SignContractFinishedParam
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/23 20:46
  * @Version: 1.0
  * @description:

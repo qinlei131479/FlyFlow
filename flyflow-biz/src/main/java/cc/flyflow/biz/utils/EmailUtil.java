@@ -13,7 +13,7 @@ import java.util.Properties;
 
 /**
  * @className: EmailUtil
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/2 22:12
  * @Version: 1.0
  * @description:

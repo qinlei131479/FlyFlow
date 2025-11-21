@@ -132,7 +132,7 @@ public class TableLayoutFormStrategyImpl implements InitializingBean, FormStrate
 
         Object oriForm = formItemVO.getProps().getOriForm();
         List<List<List<FormItemVO>>> formList = JsonUtil.parseObject(JsonUtil.toJSONString(oriForm),
-                new JsonUtil.TypeReference<List<List<List<FormItemVO>>>>() {
+                new JsonUtil.TypeReference<>() {
                 });
         List<String> list = new ArrayList<>();
 

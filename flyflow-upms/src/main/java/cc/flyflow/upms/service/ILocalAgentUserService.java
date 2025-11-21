@@ -5,7 +5,7 @@ import com.mybatisflex.core.service.IService;
 
 /**
  * @className: ILocalAgentUserService
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/7/18 17:41
  * @Version: 1.0
  * @description:

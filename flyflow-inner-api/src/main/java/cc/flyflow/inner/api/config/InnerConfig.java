@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * @className: InnerConfig
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/24 9:40
  * @Version: 1.0
  * @description:

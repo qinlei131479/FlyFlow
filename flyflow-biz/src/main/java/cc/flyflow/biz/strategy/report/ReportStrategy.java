@@ -59,18 +59,16 @@ public interface ReportStrategy {
      * 修改报表数据
      *
      * @param formItemVOList
-     * @param flowId
      * @param processInstanceId
      * @param uniqueId
      * @param paramMap
      * @param status
      * @param result
      * @param finishTime
-     * @param userId
      * @return
      */
-    void updateDataToDb(List<FormItemVO> formItemVOList, String flowId, String processInstanceId, String uniqueId,
-                        Map<String, Object> paramMap, Integer status, Integer result, Date finishTime, String userId);
+    void updateDataToDb(List<FormItemVO> formItemVOList, String processInstanceId, String uniqueId,
+                        Map<String, Object> paramMap, Integer status, Integer result, Date finishTime);
 
 
     /**

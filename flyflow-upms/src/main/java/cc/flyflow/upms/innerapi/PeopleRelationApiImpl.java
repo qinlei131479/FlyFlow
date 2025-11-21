@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 
 /**
  * @className: PeopleRelationApiImpl
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/28 22:34
  * @Version: 1.0
  * @description:

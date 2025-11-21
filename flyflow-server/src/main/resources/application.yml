@@ -106,8 +106,17 @@ api:
   http:
     baseUrl: http://127.0.0.1:33333/flyflow
 
-
-
+## rocketmq配置
+rocketmq:
+  name-server: 192.168.31.238:9876
+  producer:
+    group: aa
+    send-message-timeout: 30000
+    max-message-size: 4096
+    retry-times-when-send-failed: 5
+  consumer:
+    group: aa
+    pull-batch-size: 10
 
 
 ## 是否每个用户都是所有的权限

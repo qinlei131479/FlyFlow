@@ -18,6 +18,8 @@
         <module>flyflow-file</module>
         <module>flyflow-cert</module>
         <module>flyflow-flowable</module>
+        <module>flyflow-rocketmq</module>
+        <module>flyflow-mq</module>
     </modules>
 
     <properties>

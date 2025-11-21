@@ -7,7 +7,7 @@ import lombok.Data;
 /**
  * 管理员撤销流程参数
  * @className: AdminCancelProcessInstanceParam
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/10/17 20:30
  * @Version: 1.0
  * @description:
