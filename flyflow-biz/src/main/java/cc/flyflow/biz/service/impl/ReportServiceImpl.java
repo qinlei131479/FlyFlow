@@ -28,6 +28,7 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.NumberUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.http.HttpUtil;
 import cn.hutool.poi.excel.ExcelWriter;
@@ -462,7 +463,7 @@ public class ReportServiceImpl implements IReportService {
                             //计算出当前应该是第几条数据
                             int i2 = (i) / i1;
                             String excelShow = FormStrategyFactory.getStrategy(formItemVO.getType()).getExcelDataShow(s, i2);
-                            if (formItemVO.getType().equals(FormTypeEnum.UPLOAD_IMAGE.getValue())) {
+                            if (StrUtil.equalsAny(formItemVO.getType(),FormTypeEnum.UPLOAD_IMAGE.getValue(),FormTypeEnum.IMAGE_RECOGNITION.getValue()) ) {
                                 int tempF = tempIndex;
                                 int startIndexF = startIndex + 1 + i2 * i1;
                                 //签名是图片
@@ -491,7 +492,7 @@ public class ReportServiceImpl implements IReportService {
                                 int tempF = tempIndex;
                                 int startIndexF = startIndex + 1;
 
-                                if (CharSequenceUtil.equalsAny(formItemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getValue(), FormTypeEnum.SIGNATURE.getValue())) {
+                                if (CharSequenceUtil.equalsAny(formItemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getValue(), FormTypeEnum.IMAGE_RECOGNITION.getValue(), FormTypeEnum.SIGNATURE.getValue())) {
 
                                     //签名是图片
                                     long c = excelPicVoList.stream().filter(w -> w.getCol() == tempF && w.getRow() == (startIndexF)).count();

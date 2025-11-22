@@ -9,6 +9,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -206,6 +207,10 @@ public class FormItemVO {
          * 是否显示边框  现在只有tablelayout有
          */
         private Boolean showBorder;
+        /**
+         * 图片识别下的远程配置地址
+         */
+        private HttpSetting serverConfig;
 
         /**
          * 是否是私有变量值 如果true 则变量值存储在任务私有变量里
@@ -300,6 +305,15 @@ public class FormItemVO {
          * 表格表单中 计算的宽度比例 是个百分比 比如宽度是20%
          */
         private Integer colWidth;
+
+        /**
+         * 图片宽度
+         */
+        private BigDecimal width;
+        /**
+         * 图片高度
+         */
+        private BigDecimal height;
         /**
          * 最小长度
          */
@@ -405,12 +419,7 @@ public class FormItemVO {
         @Schema(description = "最小值")
         private Object min;
 
-        /**
-         * 高度  在网页表单中用到了
-         */
 
-        @Schema(description = "高度  在网页表单中用到了")
-        private Integer height;
 
         /**
          * 是否加粗 在标题表单用到了

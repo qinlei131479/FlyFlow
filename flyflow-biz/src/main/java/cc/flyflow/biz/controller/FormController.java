@@ -1,6 +1,7 @@
 package cc.flyflow.biz.controller;
 
 import cc.flyflow.biz.service.IFormService;
+import cc.flyflow.biz.vo.FormRecognizeImgParamVo;
 import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
 import cc.flyflow.biz.vo.form.DynamicFormListParamVo;
@@ -9,6 +10,7 @@ import cc.flyflow.outer.api.dto.form.FormItemVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -40,6 +42,17 @@ public class FormController {
     public R<Object> selectOptions(@RequestBody FormRemoteSelectOptionParamVo formRemoteSelectOptionParamVo) {
 
         return formService.selectOptions(formRemoteSelectOptionParamVo);
+    }
+
+    /**
+     * 图片识别处理
+     * @param formRecognizeImgParamVo
+     * @return  表单识别值
+     */
+    @PostMapping("recognizeImg")
+    public R<Map<String,Object>> recognizeImg(@Validated @RequestBody FormRecognizeImgParamVo formRecognizeImgParamVo) {
+
+        return formService.recognizeImg(formRecognizeImgParamVo);
     }
 
 

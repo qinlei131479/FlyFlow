@@ -10,6 +10,7 @@ import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.FormUtil;
 import cc.flyflow.biz.vo.DynamicFormIndexVo;
+import cc.flyflow.biz.vo.FormRecognizeImgParamVo;
 import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
 import cc.flyflow.biz.vo.form.DynamicFormListParamVo;
@@ -135,6 +136,48 @@ public class FormServiceImpl implements IFormService {
         }
 
         return R.success(finalList);
+    }
+
+    /**
+     * 图片识别处理
+     *
+     * @param formRecognizeImgParamVo
+     * @return 表单识别值
+     */
+    @Override
+    public R<Map<String, Object>> recognizeImg(FormRecognizeImgParamVo formRecognizeImgParamVo) {
+        HttpSetting httpSetting = formRecognizeImgParamVo.getHttpSetting();
+        String str =
+                HttpUtil.flowExtensionHttpRequest(
+                        new HttpUtil.ExtensionHttpRequestParams(httpSetting, formRecognizeImgParamVo.getParamMap(), formRecognizeImgParamVo.getFlowId(), formRecognizeImgParamVo.getProcessInstanceId(), null,
+                                Dict.create().set("imgUrl", formRecognizeImgParamVo.getUploadValue().getUrl()), TenantUtil.get(), null, null, null, null, null));
+        if (CharSequenceUtil.isBlank(str)) {
+            return R.fail("图片识别失败");
+        }
+        R<Map<String, Object>> r = JsonUtil.parseObject(str, new JsonUtil.TypeReference<>() {
+        });
+        if (!r.isOk()) {
+            return R.fail(r.getMsg());
+        }
+
+        Map<String, Object> data = r.getData();
+
+
+        List<HttpSettingData> result = httpSetting.getResult();
+
+        Map<String, Object> m = new HashMap<>();
+        for (HttpSettingData httpSettingData : result) {
+            String field = httpSettingData.getField();
+            String value = httpSettingData.getValue();
+
+
+            BeanPath beanPath = new BeanPath(field);
+            Object t = beanPath.get(data);
+            m.put(value, t);
+        }
+
+
+        return R.success(m);
     }
 
     /**
