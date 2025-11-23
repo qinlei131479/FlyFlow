@@ -8,6 +8,7 @@ import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -161,7 +162,8 @@ public class ImageRecognitionFormStrategyImpl implements InitializingBean, FormS
             return null;
         }
 
-        return CharSequenceUtil.format("{}", uploadValueList.get(0).getName());
+        return StrUtil.format("<img style=\"max-width:100px;max-height:100px\" src=\"{}\" />",uploadValueList.get(0).getUrl());
+//        return CharSequenceUtil.format("{}", uploadValueList.get(0).getUrl());
     }
 
     /**
