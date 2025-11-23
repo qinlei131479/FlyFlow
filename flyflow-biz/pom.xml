@@ -30,14 +30,6 @@
             <artifactId>flyflow-inner-api</artifactId>
         </dependency>
 
-<!--        <dependency>-->
-<!--            <groupId>cc.flyflow</groupId>-->
-<!--            <artifactId>flyflow-rocketmq</artifactId>-->
-<!--        </dependency>-->
-        <dependency>
-            <groupId>cc.flyflow</groupId>
-            <artifactId>flyflow-mq</artifactId>
-        </dependency>
         <dependency>
             <groupId>org.jodconverter</groupId>
             <artifactId>jodconverter-core</artifactId>
