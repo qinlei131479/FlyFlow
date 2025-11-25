@@ -73,11 +73,11 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
             String databaseProductName = metaData.getDatabaseProductName();
 
             log.info("数据库名称：{}", databaseProductName);
+            InnerConfig.getInstance().setSupportRecursionRtDb(false);
 
             if ((databaseMajorVersion >= 8 && CharSequenceUtil.containsAnyIgnoreCase(databaseProductName, "mysql")) ||
                     CharSequenceUtil.equalsAnyIgnoreCase(databaseProductName, "DM DBMS", "Oracle", "PostgreSQL")) {
                 //判断是否支持数据库层的sql递归
-
                 InnerConfig.getInstance().setSupportRecursionRtDb(true);
                 log.info("当前数据库支持SQL递归");
             }

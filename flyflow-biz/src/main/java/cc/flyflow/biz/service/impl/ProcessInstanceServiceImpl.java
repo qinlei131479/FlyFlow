@@ -867,14 +867,14 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 }
                 int index = 1;
                 for (Object object : list) {
-                    int colIndex = 0;
+
                     Dict set = createExcelCommonContent(processInstanceRecord, user, deptList, operDesc);
                     for (FormItemVO formItemVO : formItemVOList) {
 
                         if (CharSequenceUtil.equals(formItemVO.getType(), FormTypeEnum.LAYOUT.getValue())) {
                             if (formItemVO.getId().equals(layoutFormItem.getId())) {
                                 set.put(formItemVO.getName(), CharSequenceUtil.format("{}{}", formItemVO.getName(), index));
-                                colIndex++;
+
                                 Map<String, Object> map = BeanUtil.beanToMap(object);
                                 List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class,
                                         formItemVO.getProps().getOriForm());
@@ -886,7 +886,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                                     set.put(name, v);
 
 
-                                    if (CharSequenceUtil.equalsAny(itemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getValue())) {
+                                    if (CharSequenceUtil.equalsAny(itemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getValue(), FormTypeEnum.IMAGE_RECOGNITION.getValue())) {
 
                                         if (CharSequenceUtil.isNotBlank(v)) {
                                             set.put(name, new XSSFRichTextString(v));
@@ -895,12 +895,10 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
 
                                     }
-                                    colIndex++;
                                 }
 
                             } else {
                                 set.put(formItemVO.getName(), "");
-                                colIndex++;
                                 List<FormItemVO> subItemList = JsonUtil.toList(FormItemVO.class,
                                         formItemVO.getProps().getOriForm());
 
@@ -908,8 +906,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                                     String name = CharSequenceUtil.format("[{}]{}", formItemVO.getName(), itemVO.getName());
                                     set.put(name, "");
 
-
-                                    colIndex++;
 
                                 }
                             }
@@ -917,7 +913,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                         } else if (CharSequenceUtil.equals(formItemVO.getType(), FormTypeEnum.CHILD_FORM_LAYOUT.getValue())) {
                             if (formItemVO.getId().equals(layoutFormItem.getId())) {
                                 set.put(formItemVO.getName(), CharSequenceUtil.format("{}{}", formItemVO.getName(), index));
-                                colIndex++;
                                 Map<String, Object> map = BeanUtil.beanToMap(object);
                                 List<FormItemVO> subItemList = new ArrayList<>();
 
@@ -942,7 +937,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                                     set.put(name, v);
 
 
-                                    if (CharSequenceUtil.equalsAny(itemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getValue())) {
+                                    if (CharSequenceUtil.equalsAny(itemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getValue(), FormTypeEnum.IMAGE_RECOGNITION.getValue())) {
 
                                         if (CharSequenceUtil.isNotBlank(v)) {
                                             set.put(name, new XSSFRichTextString(v));
@@ -951,12 +946,11 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
 
                                     }
-                                    colIndex++;
                                 }
 
                             } else {
                                 set.put(formItemVO.getName(), "");
-                                colIndex++;
+
                                 List<FormItemVO> subItemList = new ArrayList<>();
 
 
@@ -976,7 +970,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                                     String name = CharSequenceUtil.format("[{}]{}", formItemVO.getName(), itemVO.getName());
                                     set.put(name, "");
 
-                                    colIndex++;
 
                                 }
                             }
@@ -987,7 +980,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                                     FormStrategyFactory.getStrategy(formItemVO.getType()).getProcessInstanceExcelShow(JsonUtil.toJSONString(value));
                             set.put(formItemVO.getName(), v);
 
-                            if (CharSequenceUtil.equalsAny(formItemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getValue())) {
+                            if (CharSequenceUtil.equalsAny(formItemVO.getType(), FormTypeEnum.UPLOAD_IMAGE.getValue(), FormTypeEnum.IMAGE_RECOGNITION.getValue())) {
                                 if (CharSequenceUtil.isNotBlank(v)) {
                                     set.put(formItemVO.getName(), new XSSFRichTextString(v));
 
@@ -995,7 +988,6 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
 
 
                             }
-                            colIndex++;
                         }
                     }
                     records.add(set);

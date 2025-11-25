@@ -26,6 +26,13 @@ import java.util.*;
 public class TestController {
 
 
+    @PostMapping("imgReg")
+    public Object imgReg(@RequestBody Map map) {
+        log.info("参数值：{}", JsonUtil.toJSONString(map));
+
+
+        return R.success(Dict.create().set("name", "张三"+RandomUtil.randomInt(1,100)).set("code","430923201711078133"));
+    }
     @PostMapping("queryAsyncCascadeOptionsList")
     public Object queryAsyncCascadeOptionsList(@RequestBody Map map) {
         log.info("参数值：{}", JsonUtil.toJSONString(map));
