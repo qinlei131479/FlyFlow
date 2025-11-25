@@ -15,7 +15,7 @@ import lombok.experimental.Accessors;
  * 用户-岗位
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-07-06
  */
 @Schema(description = "<p> 用户-岗位 </p>")

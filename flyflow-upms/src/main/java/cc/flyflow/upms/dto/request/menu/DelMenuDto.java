@@ -5,7 +5,7 @@ import lombok.EqualsAndHashCode;
 
 /**
  * @className: EditMenuDto
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/28 15:10
  * @Version: 1.0
  * @description:

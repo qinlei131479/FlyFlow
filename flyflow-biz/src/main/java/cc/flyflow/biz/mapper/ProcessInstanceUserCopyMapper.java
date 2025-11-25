@@ -8,7 +8,7 @@ import com.mybatisflex.core.BaseMapper;
  * 流程抄送数据 Mapper 接口
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-05-20
  */
 public interface ProcessInstanceUserCopyMapper extends BaseMapper<ProcessInstanceUserCopy> {

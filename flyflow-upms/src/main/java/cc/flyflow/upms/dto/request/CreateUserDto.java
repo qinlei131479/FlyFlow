@@ -11,7 +11,7 @@ import java.util.Map;
  * 创建用户数据传输对象
  * 用于封装创建用户时所需的各种信息
  *
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2025/9/28 10:06
  */

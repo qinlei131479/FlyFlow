@@ -6,7 +6,7 @@ import lombok.EqualsAndHashCode;
 
 /**
  * @className: CrossTenantApproveNode
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/6/22 3:53
  * @Version: 1.0
  * @description:

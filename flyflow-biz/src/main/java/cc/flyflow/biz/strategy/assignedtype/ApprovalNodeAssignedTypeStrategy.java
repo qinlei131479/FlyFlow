@@ -1,7 +1,6 @@
 package cc.flyflow.biz.strategy.assignedtype;
 
 import cc.flyflow.inner.api.api.biz.BizApi;
-import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
@@ -40,9 +39,10 @@ public interface ApprovalNodeAssignedTypeStrategy {
      * @param flowId
      * @param tenantId
      * @param processTenantId
+     * @param mainNodeId
      */
-    List<NodeUser> handle(Node node, String processInstanceId, Map<String, Object> paramMap, String flowId,
-                          String tenantId, String processTenantId);
+    List<NodeUser> handle(SuperUserNode node, String processInstanceId, Map<String, Object> paramMap, String flowId,
+                          String tenantId, String processTenantId, String mainNodeId);
 
     /**
      * 涉及部门下的 人员 主管 角色 岗位处理

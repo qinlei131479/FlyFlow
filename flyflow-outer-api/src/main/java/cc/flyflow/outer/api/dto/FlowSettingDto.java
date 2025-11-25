@@ -43,6 +43,10 @@ public class FlowSettingDto {
     @Schema(description = "前置通知")
     private HttpSetting frontNotify;
     /**
+     * 发起流程初始化表单
+     */
+    private HttpSetting startInitForm;
+    /**
      * 后置通知
      */
 

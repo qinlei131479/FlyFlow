@@ -11,7 +11,7 @@ import java.util.Objects;
 /**
  * 枚举通用接口
  *
- * @author haoxr
+ * @author xiaoge
  * @since 2022/3/27 12:06
  */
 public interface IBaseEnum<T> {

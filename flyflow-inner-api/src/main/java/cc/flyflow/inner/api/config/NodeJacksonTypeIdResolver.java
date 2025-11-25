@@ -1,6 +1,7 @@
 package cc.flyflow.inner.api.config;
 
 import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.inner.api.utils.ReflectionsCache;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonTypeName;
@@ -12,7 +13,7 @@ import org.reflections.Reflections;
 import java.util.Set;
 
 /**
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2024/4/4 17:50
  */
@@ -61,7 +62,11 @@ public class NodeJacksonTypeIdResolver implements TypeIdResolver {
     }
 
     public Class<?> getSubType(String type) {
+        if(type.equals("-100")){
+            return SuperUserNode.class;
+        }
         Reflections reflections = ReflectionsCache.getReflections();
+
         Set<Class<?>> subTypes = reflections.getSubTypesOf((Class<Object>) baseType.getRawClass());
         for (Class<?> subType : subTypes) {
             JsonTypeName annotation = subType.getAnnotation(JsonTypeName.class);

@@ -406,6 +406,7 @@ INSERT INTO `flyflow_menu_template` VALUES ('32', '2', '', 4, '', NULL, 'sys:use
 INSERT INTO `flyflow_menu_template` VALUES ('325772356220448768', '0', '', 2, '/contract', 'Layout', NULL, 'cc0d28de9a30463ab61d40a3aa614678', 1, 1, 'flyflow:dianziqian', NULL, '2025-09-17 12:04:02.280', '2025-09-17 12:04:02.280', 0, NULL, 1, '合同管理');
 INSERT INTO `flyflow_menu_template` VALUES ('325772613922680832', '325772356220448768', 'ContractSeal', 1, '/contract/seal', 'contract/seal/index', NULL, '4720fe23115c4ce29b56a6438490669c', 1, 1, 'flyflow:seal', NULL, '2025-09-17 12:05:03.721', '2025-09-23 21:08:03.379', 0, NULL, 1, '印章管理');
 INSERT INTO `flyflow_menu_template` VALUES ('328082480486232064', '325772356220448768', 'FinishedContract', 1, '/contract/finished', 'contract/finished/index', NULL, '1533752c18f04bbfaa5e123a45d5d485', 1, 1, 'flyflow:edit-one', NULL, '2025-09-23 21:03:38.825', '2025-09-23 21:03:38.825', 0, NULL, 1, '已签署合同');
+INSERT INTO `flyflow_menu_template` VALUES ('336777149021794304', '1722242469999517698', '', 4, '', NULL, 'admin:data:cancel', 'd81620976afd485180f1e7cf02364118', 1, 1, '', NULL, '2025-10-17 20:53:09.343', '2025-10-17 20:53:09.343', 0, NULL, 1, '管理员撤销流程');
 INSERT INTO `flyflow_menu_template` VALUES ('36684d49802a7b760780bf9c3ab8372e', 'b0c14a2f6ec3a46b88ae50a05445f4e9', '', 4, '', NULL, 'sys:people_relation_detail:delete', 'a5882605c8504ae4bb3d9f30bc1960e6', 1, 1, '', NULL, '2024-06-28 21:20:48.493', '2024-06-28 21:20:48.493', 0, NULL, 1, '删除人员数据');
 INSERT INTO `flyflow_menu_template` VALUES ('4', '1', 'menu', 1, '/system/menu', 'system/menu/index', NULL, 'dd648a3583204d99b243a0c0d020c21a', 1, 3, 'flyflow:application-menu', NULL, '2021-08-28 09:12:21.000', '2025-01-07 22:36:19.343', 0, NULL, 0, '菜单管理');
 INSERT INTO `flyflow_menu_template` VALUES ('5', '1', 'dept', 1, '/system/dept', 'system/dept/index', NULL, 'fea6715b201d44d4adcecddb5d48ba18', 1, 4, 'flyflow:branch-one', NULL, '2021-08-28 09:12:21.000', '2025-01-07 23:08:47.877', 0, NULL, 1, '部门管理');
@@ -670,10 +671,10 @@ CREATE TABLE `flyflow_process`  (
                                     `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '流程ID，关联Flowable的',
                                     `name_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程名称',
                                     `logo_col` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '图标配置',
-                                    `settings_col` json NULL COMMENT '设置项',
+                                    `settings_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '设置项',
                                     `group_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '分组ID',
-                                    `form_items_col` json NOT NULL COMMENT '表单设置内容',
-                                    `process_col` json NOT NULL COMMENT '流程设置内容',
+                                    `form_items_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '表单设置内容',
+                                    `content_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程设置内容',
                                     `remark_col` varchar(125) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '备注',
                                     `sort_col` int NOT NULL,
                                     `is_hidden_col` tinyint(1) NOT NULL COMMENT '0 正常 1=隐藏',
@@ -684,7 +685,7 @@ CREATE TABLE `flyflow_process`  (
                                     `range_show_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '范围描述显示',
                                     `version_col` int NULL DEFAULT NULL COMMENT '版本',
                                     `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
-                                    `form_items_pc_col` json NOT NULL COMMENT '表单设置内容pc',
+                                    `form_items_pc_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '表单设置内容pc',
                                     PRIMARY KEY (`id`) USING BTREE,
                                     INDEX `idx_flow_id7`(`flow_id_col` ASC) USING BTREE,
                                     INDEX `idx_unique_id7`(`unique_id_col` ASC) USING BTREE,
@@ -711,8 +712,7 @@ CREATE TABLE `flyflow_process_form`  (
                                          `form_type_col` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '表单类型',
                                          `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
                                          `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '流程id',
-                                         `content_col` json NOT NULL COMMENT '表单属性',
-                                         `required_col` tinyint(1) NULL DEFAULT NULL COMMENT '是否必填',
+                                         `content_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '表单属性',
                                          `sort_index` int NULL DEFAULT NULL COMMENT '排序',
                                          PRIMARY KEY (`id`) USING BTREE,
                                          INDEX `idx_flow_id`(`flow_id_col` ASC) USING BTREE,
@@ -756,6 +756,8 @@ CREATE TABLE `flyflow_process_instance_assign_user_exception_record`  (
                                                                           `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程实例id',
                                                                           `node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点id',
                                                                           `node_unique_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点唯一id',
+                                                                          `main_node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '业务主节点id',
+                                                                          `main_node_unique_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '业务主节点唯一id',
                                                                           `user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT ' 用户id',
                                                                           `task_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT ' 任务id',
                                                                           `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '租户id',
@@ -791,6 +793,8 @@ CREATE TABLE `flyflow_process_instance_assign_user_record`  (
                                                                 `data_col` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '表单数据',
                                                                 `node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
                                                                 `node_unique_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点唯一id',
+                                                                `main_node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '业务主节点id',
+                                                                `main_node_unique_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '业务主节点唯一id',
                                                                 `user_id_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT ' 用户id',
                                                                 `status_col` int NOT NULL COMMENT '节点状态',
                                                                 `start_time_col` datetime NOT NULL COMMENT '开始时间',
@@ -927,6 +931,9 @@ CREATE TABLE `flyflow_process_instance_node_record`  (
                                                          `node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
                                                          `node_unique_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点唯一id',
                                                          `main_node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '主节点id',
+                                                         `start_end_main_node_type_col` int NULL DEFAULT NULL COMMENT '开始结束节点类型  1 开始节点 2结束节点',
+                                                         `main_node_unique_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '业务主节点唯一id',
+                                                         `approve_result_col` int NULL DEFAULT NULL COMMENT '审批结果 1通过2拒绝',
                                                          `node_type_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '节点类型',
                                                          `node_name_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '节点名字',
                                                          `status_col` int NOT NULL COMMENT '节点状态0未开始1进行中2已结束3已撤销',
@@ -958,6 +965,7 @@ CREATE TABLE `flyflow_process_instance_oper_record`  (
                                                          `update_time` datetime(3) NULL DEFAULT NULL COMMENT '更新时间',
                                                          `flow_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流程id',
                                                          `node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '节点id',
+                                                         `main_node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '业务主节点id',
                                                          `node_name_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '节点名称',
                                                          `process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流程实例id',
                                                          `comment_col` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '评论',
@@ -969,6 +977,8 @@ CREATE TABLE `flyflow_process_instance_oper_record`  (
                                                          `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
                                                          `process_tenant_id_col` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '流程所属租户id',
                                                          `task_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT ' 任务id',
+                                                         `contract_url_col` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '签署合同的url',
+                                                         `title_col` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '标题',
                                                          PRIMARY KEY (`id`) USING BTREE,
                                                          INDEX `idx_user_id15`(`user_id_col` ASC) USING BTREE,
                                                          INDEX `idx_flow_id15`(`flow_id_col` ASC) USING BTREE,
@@ -1005,7 +1015,7 @@ CREATE TABLE `flyflow_process_instance_record`  (
                                                     `status_col` int NULL DEFAULT 1 COMMENT '状态1进行中2已结束3已撤销',
                                                     `end_time_col` datetime NULL DEFAULT NULL COMMENT '结束时间',
                                                     `parent_process_instance_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '上级流程实例id',
-                                                    `process_col` json NULL COMMENT '流程实例流程图',
+                                                    `content_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '流程实例流程图',
                                                     `result_col` int NULL DEFAULT NULL COMMENT '结果1同意2拒绝3撤销',
                                                     `tenant_id` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
                                                     `parent_process_node_unique_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '主流程的节点唯一id',
@@ -1288,6 +1298,7 @@ INSERT INTO `flyflow_role_menu` VALUES ('328464009882865664', 'ROOT', 'cc0d28de9
 INSERT INTO `flyflow_role_menu` VALUES ('328464009887059968', 'ROOT', '4720fe23115c4ce29b56a6438490669c', 0, '2025-09-24 22:19:42.523', '2025-09-24 22:19:42.523', '1');
 INSERT INTO `flyflow_role_menu` VALUES ('328464009891254272', 'ROOT', '1533752c18f04bbfaa5e123a45d5d485', 0, '2025-09-24 22:19:42.524', '2025-09-24 22:19:42.524', '1');
 INSERT INTO `flyflow_role_menu` VALUES ('32c44d4954c73ac00342a6b3ad61e5fd', 'ROOT', 'fbdb786c428c4d4ea4af3a9cd4530bae', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '1');
+INSERT INTO `flyflow_role_menu` VALUES ('336777221990100994', 'ROOT', 'd81620976afd485180f1e7cf02364118', 0, '2025-10-17 20:53:26.740', '2025-10-17 20:53:26.740', '1');
 INSERT INTO `flyflow_role_menu` VALUES ('3390dc162a83c053ca788077e4cd62c0', 'ROOT', '6e27f8094b1b423f821abca94aee8641', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '1');
 INSERT INTO `flyflow_role_menu` VALUES ('344f029f3f4668059a524ec88919c315', 'ROOT', '6f0b742898ed4c3dae57ed2af5ebe862', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '1');
 INSERT INTO `flyflow_role_menu` VALUES ('39257d7cbea68dd0e702875cf4214cef', 'ROOT', '3b932d01226543fbbcc4d488470e6535', 0, '2024-12-08 10:11:36.000', '2024-12-08 10:11:36.000', '1');
@@ -1643,40 +1654,86 @@ INSERT INTO `flyflow_work_date` VALUES ('259905708721856512', 0, '2025-03-19 17:
 INSERT INTO `flyflow_work_date` VALUES ('259905708742828032', 0, '2025-03-19 17:53:29.779', '2025-03-19 17:53:29.779', '2025-10-07', 2, '1');
 INSERT INTO `flyflow_work_date` VALUES ('259905708767993856', 0, '2025-03-19 17:53:29.784', '2025-03-19 17:53:29.784', '2025-10-08', 2, '1');
 INSERT INTO `flyflow_work_date` VALUES ('259905708788965376', 0, '2025-03-19 17:53:29.789', '2025-03-19 17:53:29.789', '2025-10-11', 1, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758122596761600', 0, '2025-11-19 22:21:16.043', '2025-11-19 22:21:16.043', '2026-01-01', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758179639296000', 0, '2025-11-19 22:21:29.639', '2025-11-19 22:21:29.639', '2026-01-02', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679296', 0, '2025-11-19 22:21:53.413', '2025-11-19 22:21:53.413', '2026-01-04', 1, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679297', 0, '2025-11-19 22:23:40.000', '2025-11-19 22:23:40.000', '2026-02-14', 1, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679298', 0, '2025-11-19 22:25:50.000', '2025-11-19 22:25:50.000', '2026-02-16', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679299', 0, '2025-11-19 22:25:50.000', '2025-11-19 22:25:50.000', '2026-02-17', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679300', 0, '2025-11-19 22:25:50.000', '2025-11-19 22:25:50.000', '2026-02-18', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679301', 0, '2025-11-19 22:25:50.000', '2025-11-19 22:25:50.000', '2026-02-19', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679302', 0, '2025-11-19 22:25:50.000', '2025-11-19 22:25:50.000', '2026-02-20', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679303', 0, '2025-11-19 22:25:50.000', '2025-11-19 22:25:50.000', '2026-02-23', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679304', 0, '2025-11-19 22:26:30.000', '2025-11-19 22:26:30.000', '2026-02-28', 1, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679305', 0, '2025-11-19 22:27:14.000', '2025-11-19 22:27:14.000', '2026-04-06', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679306', 0, '2025-11-19 22:28:27.000', '2025-11-19 22:28:27.000', '2026-05-01', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679307', 0, '2025-11-19 22:28:27.000', '2025-11-19 22:28:27.000', '2026-05-04', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679308', 0, '2025-11-19 22:28:27.000', '2025-11-19 22:28:27.000', '2026-05-05', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679309', 0, '2025-11-19 22:28:27.000', '2025-11-19 22:28:27.000', '2026-05-09', 1, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679310', 0, '2025-11-19 22:29:35.000', '2025-11-19 22:29:35.000', '2026-06-19', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679311', 0, '2025-11-19 22:30:04.000', '2025-11-19 22:30:04.000', '2026-09-20', 1, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679312', 0, '2025-11-19 22:30:32.000', '2025-11-19 22:30:32.000', '2026-09-25', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679313', 0, '2025-11-19 22:31:47.000', '2025-11-19 22:31:47.000', '2026-10-01', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679314', 0, '2025-11-19 22:31:47.000', '2025-11-19 22:31:47.000', '2026-10-02', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679315', 0, '2025-11-19 22:31:47.000', '2025-11-19 22:31:47.000', '2026-10-05', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679316', 0, '2025-11-19 22:31:47.000', '2025-11-19 22:31:47.000', '2026-10-06', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679317', 0, '2025-11-19 22:31:47.000', '2025-11-19 22:31:47.000', '2026-10-07', 2, '1');
+INSERT INTO `flyflow_work_date` VALUES ('348758279354679318', 0, '2025-11-19 22:32:08.000', '2025-11-19 22:32:08.000', '2026-10-10', 1, '1');
 
 SET FOREIGN_KEY_CHECKS = 1;
 
 
-ALTER TABLE  `flyflow_process_instance_oper_record`
-    ADD COLUMN `contract_url_col` varchar(255) NULL COMMENT '签署合同的url' AFTER `task_id_col`,
-ADD COLUMN `title_col` varchar(50) NULL COMMENT '标题' AFTER `contract_url_col`;
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470433783341056', 0, '2025-11-21 21:31:44.262', '2025-11-21 21:31:44.262', '2025-01-01', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470433833672704', 0, '2025-11-21 21:31:44.273', '2025-11-21 21:31:44.273', '2025-01-26', 1, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470433846255616', 0, '2025-11-21 21:31:44.275', '2025-11-21 21:31:44.275', '2025-01-28', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470433858838528', 0, '2025-11-21 21:31:44.278', '2025-11-21 21:31:44.278', '2025-01-29', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470433871421440', 0, '2025-11-21 21:31:44.281', '2025-11-21 21:31:44.281', '2025-01-30', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470433879810048', 0, '2025-11-21 21:31:44.283', '2025-11-21 21:31:44.283', '2025-01-31', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470433896587264', 0, '2025-11-21 21:31:44.287', '2025-11-21 21:31:44.287', '2025-02-03', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470433904975872', 0, '2025-11-21 21:31:44.289', '2025-11-21 21:31:44.289', '2025-02-04', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470433909170176', 0, '2025-11-21 21:31:44.290', '2025-11-21 21:31:44.290', '2025-02-08', 1, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470433913364480', 0, '2025-11-21 21:31:44.291', '2025-11-21 21:31:44.291', '2025-04-04', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470433930141696', 0, '2025-11-21 21:31:44.295', '2025-11-21 21:31:44.295', '2025-04-27', 1, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470433938530304', 0, '2025-11-21 21:31:44.297', '2025-11-21 21:31:44.297', '2025-05-01', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470433946918912', 0, '2025-11-21 21:31:44.299', '2025-11-21 21:31:44.299', '2025-05-02', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470433951113216', 0, '2025-11-21 21:31:44.300', '2025-11-21 21:31:44.300', '2025-05-05', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470433963696128', 0, '2025-11-21 21:31:44.303', '2025-11-21 21:31:44.303', '2025-06-02', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470433972084736', 0, '2025-11-21 21:31:44.305', '2025-11-21 21:31:44.305', '2025-09-28', 1, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470433984667648', 0, '2025-11-21 21:31:44.308', '2025-11-21 21:31:44.308', '2025-10-01', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470433993056256', 0, '2025-11-21 21:31:44.310', '2025-11-21 21:31:44.310', '2025-10-02', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434001444864', 0, '2025-11-21 21:31:44.312', '2025-11-21 21:31:44.312', '2025-10-03', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434009833472', 0, '2025-11-21 21:31:44.314', '2025-11-21 21:31:44.314', '2025-10-06', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434018222080', 0, '2025-11-21 21:31:44.316', '2025-11-21 21:31:44.316', '2025-10-07', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434026610688', 0, '2025-11-21 21:31:44.318', '2025-11-21 21:31:44.318', '2025-10-08', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434034999296', 0, '2025-11-21 21:31:44.320', '2025-11-21 21:31:44.320', '2025-10-11', 1, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434039193600', 0, '2025-11-21 21:31:44.321', '2025-11-21 21:31:44.321', '2026-01-01', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434051776512', 0, '2025-11-21 21:31:44.324', '2025-11-21 21:31:44.324', '2026-01-02', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434060165120', 0, '2025-11-21 21:31:44.326', '2025-11-21 21:31:44.326', '2026-01-04', 1, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434068553728', 0, '2025-11-21 21:31:44.328', '2025-11-21 21:31:44.328', '2026-02-14', 1, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434076942336', 0, '2025-11-21 21:31:44.330', '2025-11-21 21:31:44.330', '2026-02-16', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434085330944', 0, '2025-11-21 21:31:44.332', '2025-11-21 21:31:44.332', '2026-02-17', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434097913856', 0, '2025-11-21 21:31:44.335', '2025-11-21 21:31:44.335', '2026-02-18', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434106302464', 0, '2025-11-21 21:31:44.337', '2025-11-21 21:31:44.337', '2026-02-19', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434114691072', 0, '2025-11-21 21:31:44.339', '2025-11-21 21:31:44.339', '2026-02-20', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434123079680', 0, '2025-11-21 21:31:44.341', '2025-11-21 21:31:44.341', '2026-02-23', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434135662592', 0, '2025-11-21 21:31:44.344', '2025-11-21 21:31:44.344', '2026-02-28', 1, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434144051200', 0, '2025-11-21 21:31:44.346', '2025-11-21 21:31:44.346', '2026-04-06', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434148245504', 0, '2025-11-21 21:31:44.347', '2025-11-21 21:31:44.347', '2026-05-01', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434160828416', 0, '2025-11-21 21:31:44.350', '2025-11-21 21:31:44.350', '2026-05-04', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434165022720', 0, '2025-11-21 21:31:44.351', '2025-11-21 21:31:44.351', '2026-05-05', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434173411328', 0, '2025-11-21 21:31:44.353', '2025-11-21 21:31:44.353', '2026-05-09', 1, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434181799936', 0, '2025-11-21 21:31:44.355', '2025-11-21 21:31:44.355', '2026-06-19', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434194382848', 0, '2025-11-21 21:31:44.358', '2025-11-21 21:31:44.358', '2026-09-20', 1, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434206965760', 0, '2025-11-21 21:31:44.361', '2025-11-21 21:31:44.361', '2026-09-25', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434215354368', 0, '2025-11-21 21:31:44.363', '2025-11-21 21:31:44.363', '2026-10-01', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434223742976', 0, '2025-11-21 21:31:44.365', '2025-11-21 21:31:44.365', '2026-10-02', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434232131584', 0, '2025-11-21 21:31:44.367', '2025-11-21 21:31:44.367', '2026-10-05', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434244714496', 0, '2025-11-21 21:31:44.370', '2025-11-21 21:31:44.370', '2026-10-06', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434253103104', 0, '2025-11-21 21:31:44.372', '2025-11-21 21:31:44.372', '2026-10-07', 2, 'default');
+INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`, `date_col`, `type_col`, `tenant_id`) VALUES ('349470434261491712', 0, '2025-11-21 21:31:44.374', '2025-11-21 21:31:44.374', '2026-10-10', 1, 'default');
 
 
-ALTER TABLE  `flyflow_process`
-    MODIFY COLUMN `form_items_col` text NOT NULL COMMENT '表单设置内容' AFTER `group_id_col`,
-    MODIFY COLUMN `process_col` text NOT NULL COMMENT '流程设置内容' AFTER `form_items_col`,
-    MODIFY COLUMN `form_items_pc_col` text NOT NULL COMMENT '表单设置内容pc' AFTER `tenant_id`;
 
+INSERT INTO `flyflow_dict` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`, `remark_col`, `status_col`, `tenant_id`, `type_code_col`, `value_col`, `sort_col`, `parent_value_col`) VALUES ('326980430541217793', 0, '2025-09-20 20:04:29.643', '2025-09-20 20:04:29.643', '公章', NULL, 1, 'default', 'SealType', 'gz', 1, NULL);
 
-ALTER TABLE  `flyflow_process_instance_record`
-    MODIFY COLUMN `process_col` text NULL COMMENT '流程实例流程图' AFTER `parent_process_instance_id_col`;
-
-ALTER TABLE  `flyflow_process_form`
-    MODIFY COLUMN `content_col` text NOT NULL COMMENT '表单属性' AFTER `flow_id_col`;
-
-
-
-ALTER TABLE  `flyflow_process`
-    CHANGE COLUMN `process_col` `content_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '流程设置内容' AFTER `form_items_col`;
-
-ALTER TABLE `flyflow_process_instance_record`
-    CHANGE COLUMN `process_col` `content_col` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL COMMENT '流程实例流程图' AFTER `parent_process_instance_id_col`;
-
-
-
-INSERT INTO `flyflow_menu_template` (`id`, `parent_id_col`, `name_col`, `type_col`, `path_col`, `component_col`, `perm_col`, `unique_id_col`, `visible_col`, `sort_col`, `icon_col`, `redirect_col`, `create_time`, `update_time`, `del_flag`, `tenant_id`, `is_tenant_col`, `title_col`) VALUES ('336777149021794304', '1722242469999517698', '', 4, '', NULL, 'admin:data:cancel', 'd81620976afd485180f1e7cf02364118', 1, 1, '', NULL, '2025-10-17 20:53:09.343', '2025-10-17 20:53:09.343', 0, NULL, 1, '管理员撤销流程');
-INSERT INTO `flyflow_role_menu` (`id`, `role_id_col`, `menu_id_col`, `del_flag`, `create_time`, `update_time`, `tenant_id`) VALUES ('336777221990100994', 'ROOT', 'd81620976afd485180f1e7cf02364118', 0, '2025-10-17 20:53:26.740', '2025-10-17 20:53:26.740', '1');
-
-
-ALTER TABLE  `flyflow_process`
-    MODIFY COLUMN `settings_col` text NULL COMMENT '设置项' AFTER `logo_col`;
+INSERT INTO `flyflow_dict_type` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`, `remark_col`, `code_col`, `status_col`, `tenant_id`, `data_type_col`) VALUES ('326980349133971457', 0, '2025-09-20 20:04:10.235', '2025-09-20 20:04:10.235', '印章类型', '系统默认', 'SealType', 1, 'default', 'list');

@@ -10,7 +10,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 /**
  * 权限拦截器
  *
- * @author Huijun Zhao
+ * @author xiaoge
  * @description
  * @date 2023-08-04 10:20
  */

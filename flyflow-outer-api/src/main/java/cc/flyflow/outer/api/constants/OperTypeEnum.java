@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 操作类型
- * @author huiju
+ * @author xiaoge
  */
 @Getter
 public enum OperTypeEnum implements IBaseEnum<String> {

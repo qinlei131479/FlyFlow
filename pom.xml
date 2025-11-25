@@ -20,7 +20,7 @@
     <properties>
 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <common.version>V3.1.10</common.version>
+        <common.version>V3.1.11</common.version>
         <java.version>17</java.version>
         <knife4j.version>4.0.0</knife4j.version>
         <hutool.version>5.8.41</hutool.version>
@@ -95,6 +95,12 @@
     <dependencyManagement>
 
         <dependencies>
+            <!-- https://mvnrepository.com/artifact/org.apache.rocketmq/rocketmq-spring-boot-starter -->
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-spring-boot-starter</artifactId>
+                <version>2.3.4</version>
+            </dependency>
             <dependency>
                 <groupId>cc.flyflow</groupId>
                 <artifactId>flyflow-outer-api</artifactId>
@@ -103,6 +109,16 @@
             <dependency>
                 <groupId>cc.flyflow</groupId>
                 <artifactId>flyflow-biz</artifactId>
+                <version>V3.0.1</version>
+            </dependency>
+            <dependency>
+                <groupId>cc.flyflow</groupId>
+                <artifactId>flyflow-mq</artifactId>
+                <version>V3.0.1</version>
+            </dependency>
+            <dependency>
+                <groupId>cc.flyflow</groupId>
+                <artifactId>flyflow-rocketmq</artifactId>
                 <version>V3.0.1</version>
             </dependency>
             <dependency>

@@ -3,6 +3,8 @@ package cc.flyflow.biz.strategy.node.impl;
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserRecord;
 import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.utils.ThreadLocalBizUtil;
+import cc.flyflow.biz.vo.ProcessFormatNodeApproveDescVo;
+import cc.flyflow.biz.vo.node.NodeFormatUserCombineVo;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.inner.api.api.cert.CorpCertApi;
@@ -31,16 +33,16 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
     }
 
     @Override
-    public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
-                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId, String currentNodeIdOfTask, String currentNodeUniqueIdOfTask) {
-        if (CharSequenceUtil.isAllNotBlank(node.getNodeUniqueId())) {
+    public void handleNodeShow(Map<String, Object> paramMap, String mainNodeId,
+                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId, String currentMainNodeIdOfTask, String currentNodeUniqueIdOfTask, String currentNodeIdOfTask, String currentMainNodeUniqueIdOfTask) {
+        if (CharSequenceUtil.isAllNotBlank(node.getMainNodeUniqueId())) {
             //执行到这个节点了
 
             List<ProcessInstanceAssignUserRecord> templist = ThreadLocalBizUtil.getProcessInstanceAssignUserRecordList();
             List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = templist.stream()
-                    .filter(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId())).collect(Collectors.toList());
+                    .filter(w -> CharSequenceUtil.equals(w.getMainNodeUniqueId(), node.getMainNodeUniqueId())).toList();
 
-            buildNodeExecutionSignContractNodeInfo(node,nodeFormatUserVoList, processTenantId);
+            List<NodeFormatUserVo> nodeFormatUserVoList = buildNodeExecutionSignContractNodeInfo(node, processTenantId);
             //处理状态
             Set<String> idSet = new HashSet<>();
             for (NodeFormatUserVo nodeFormatUserVo : nodeFormatUserVoList) {
@@ -57,11 +59,14 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
             }
             //处理任务描述啥的
             Set<String> taskIdList = processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getTaskId).collect(Collectors.toSet());
-            buildUserDesc(nodeVo, taskIdList);
+            List<ProcessFormatNodeApproveDescVo> processFormatNodeApproveDescVos = buildUserDesc(taskIdList);
 
+            nodeVo.setNodeFormatUserCombineVo(new NodeFormatUserCombineVo(nodeFormatUserVoList,processFormatNodeApproveDescVos));
 
         } else {
-            buildNodeExecutionSignContractNodeInfo(node, nodeFormatUserVoList,processTenantId);
+            List<NodeFormatUserVo> formatUserVoList = buildNodeExecutionSignContractNodeInfo(node, processTenantId);
+            nodeVo.setNodeFormatUserCombineVo(new NodeFormatUserCombineVo(formatUserVoList,new ArrayList<>()));
+
         }
 
     }
@@ -72,8 +77,8 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
      * @param node
      * @param processTenantId
      */
-    public void buildNodeExecutionSignContractNodeInfo(Node node,
-                                                       List<NodeFormatUserVo> nodeFormatUserVoList,  String processTenantId) {
+    public     List<NodeFormatUserVo> buildNodeExecutionSignContractNodeInfo(Node node,
+                                                                             String processTenantId) {
 
 
         SignContractNode signContractNode = (SignContractNode) node;
@@ -126,11 +131,9 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
 
             }
         }
-        List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList,
+      return  buildBatchUser(nodeUserList,
                 false, processTenantId, false);
 
-
-        nodeFormatUserVoList.addAll(nodeFormatUserVos);
     }
 
 

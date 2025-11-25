@@ -15,7 +15,7 @@ import lombok.experimental.Accessors;
  * 流程操作记录
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-07-06
  */
 @Schema(description = "<p> 流程操作记录 </p>")
@@ -59,7 +59,11 @@ public class ProcessInstanceOperRecord extends BaseEntity {
     @Schema(description = "节点id")
     @com.mybatisflex.annotation.Column("node_id_col")
     private String nodeId;
-
+    /**
+     * 主id  即flyflow的节点id
+     */
+    @com.mybatisflex.annotation.Column("main_node_id_col")
+    private String mainNodeId;
     /**
      * 节点名称
      */

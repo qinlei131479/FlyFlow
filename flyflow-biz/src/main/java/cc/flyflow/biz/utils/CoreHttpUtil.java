@@ -5,9 +5,9 @@ import cc.flyflow.inner.api.api.core.FlowApi;
 import cc.flyflow.inner.api.api.core.ProcessInstanceApi;
 import cc.flyflow.inner.api.api.core.TaskApi;
 import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
-import cc.flyflow.inner.api.utils.HttpUtil;
-import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.process_instance.StartProcessInstanceParamOfInner;
+import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.task.QueryFinishedTaskParamDto;
 import cc.flyflow.outer.api.dto.task.QueryTaskAssigneeDto;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
@@ -16,7 +16,6 @@ import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import org.springframework.core.env.Environment;
 
 import java.util.List;
 import java.util.Map;
@@ -24,35 +23,8 @@ import java.util.Map;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class CoreHttpUtil {
 
-    public static String getBaseUrl() {
-        Environment environment = SpringUtil.getBean(Environment.class);
-        return  environment.getProperty("core.url");
-    }
 
 
-    public static String post(Object object, String url, String tenantId) {
-
-        String baseUrl = getBaseUrl();
-
-        return HttpUtil.post(object, url, baseUrl, tenantId);
-
-
-    }
-
-    public static String get(String url) {
-        return get(url, TenantUtil.get());
-
-
-    }
-
-    public static String get(String url, String tenantId) {
-
-        String baseUrl = getBaseUrl();
-
-        return HttpUtil.get(url, baseUrl, tenantId);
-
-
-    }
 
     /**
      * 查询当前存在的任务变量
@@ -85,15 +57,17 @@ public class CoreHttpUtil {
      * @param processInstanceId
      * @param containEmptyAssignee
      * @param nodeUniqueId
+     * @param processInstanceIdList
      * @return 这里要注意  如果是抢单 则可能有任务没有执行人的情况
      */
     public static R<List<TaskDto>> queryTaskAssignee(String nodeId, String processInstanceId,
-                                                     boolean containEmptyAssignee, String nodeUniqueId) {
+                                                     boolean containEmptyAssignee, String nodeUniqueId, List<String> processInstanceIdList) {
         QueryTaskAssigneeDto variableQueryParamDto = new QueryTaskAssigneeDto();
         variableQueryParamDto.setNodeId(nodeId);
         variableQueryParamDto.setProcessInstanceId(processInstanceId);
         variableQueryParamDto.setContainEmptyAssignee(containEmptyAssignee);
         variableQueryParamDto.setNodeUniqueId(nodeUniqueId);
+        variableQueryParamDto.setProcessInstanceIdList(processInstanceIdList);
         TaskApi service = SpringUtil.getBean(TaskApi.class);
         return service.queryTaskAssignee(variableQueryParamDto);
 
@@ -222,7 +196,7 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static R<String> startProcess(ProcessInstanceParamDto jsonObject) {
+    public static R<String> startProcess(StartProcessInstanceParamOfInner jsonObject) {
 
         FlowApi service = SpringUtil.getBean(FlowApi.class);
 
@@ -232,18 +206,16 @@ public class CoreHttpUtil {
     }
 
     /**
-     * 通知消息事件继续执行
-     * 异步触发器中使用的
-     *
+     *换新接收任务--异步触发器
      * @param jsonObject
      * @return
      */
-    public static R<Object> notifyMsgEvent(ProcessNotifyMessageDto jsonObject) {
+    public static R<Object> notifyReceiveTask(ProcessNotifyReceiveTaskDto jsonObject) {
 
 
         FlowApi service = SpringUtil.getBean(FlowApi.class);
 
-        return service.notifyMsg(jsonObject);
+        return service.notifyReceiveTask(jsonObject);
 
 
     }
@@ -538,7 +510,7 @@ public class CoreHttpUtil {
      * @param jsonObject
      * @return
      */
-    public static R<Object> revoke(TaskParamDto jsonObject) {
+    public static R<Object> revoke(RevokeTaskParamDto jsonObject) {
         TaskApi taskService = SpringUtil.getBean(TaskApi.class);
         return taskService.revoke(jsonObject);
 

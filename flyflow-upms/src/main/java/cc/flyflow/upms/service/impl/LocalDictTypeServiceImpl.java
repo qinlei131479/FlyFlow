@@ -10,10 +10,12 @@ import cc.flyflow.upms.mapper.DictTypeMapper;
 import cc.flyflow.upms.service.ILocalDictService;
 import cc.flyflow.upms.service.ILocalDictTypeService;
 import cc.flyflow.upms.service.ITenantClearService;
+import cc.flyflow.upms.service.SyncTenantApi;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import com.mybatisflex.core.query.QueryChain;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,7 +29,7 @@ import static cc.flyflow.upms.entity.table.DictTypeTableDef.DICT_TYPE;
 @Service
 @RequiredArgsConstructor
 public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictType> implements ILocalDictTypeService
-        , ITenantClearService<DictType> {
+        , ITenantClearService<DictType>, SyncTenantApi {
 
     private final ILocalDictService dictItemService;
 
@@ -167,4 +169,19 @@ public class LocalDictTypeServiceImpl extends ServiceImpl<DictTypeMapper, DictTy
     }
 
 
+    @Override
+    public void syncTenantData(String tenantId) {
+        TenantManager.withoutTenantCondition(() -> {
+            List<DictType> dictTypeList = this.queryChain()
+                    .eq(DictType::getTenantId, "default")
+                    .list();
+            for (DictType dictType : dictTypeList) {
+                dictType.setId(null);
+                dictType.setCreateTime(null);
+                dictType.setUpdateTime(null);
+                dictType.setTenantId(tenantId);
+                this.save(dictType);
+            }
+        });
+    }
 }

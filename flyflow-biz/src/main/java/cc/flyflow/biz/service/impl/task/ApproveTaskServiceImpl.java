@@ -11,7 +11,7 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
 /**
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2024/9/4 15:14
  */
@@ -29,7 +29,7 @@ public class ApproveTaskServiceImpl extends AbstractTaskBaseService {
      */
     @Override
     protected R<Object> checkNodeRight(int nodeType) {
-        if (nodeType != NodeTypeEnum.APPROVAL.getValue() && nodeType != NodeTypeEnum.ROOT.getValue() && nodeType != NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()) {
+        if (nodeType != NodeTypeEnum.APPROVAL.getValue() && nodeType != NodeTypeEnum.ROOT.getValue() && nodeType != NodeTypeEnum.GROUP_APPROVAL.getValue() && nodeType != NodeTypeEnum.CROSS_TENANT_APPROVAL.getValue()) {
             return R.fail("非审批节点");
         }
         return R.success();

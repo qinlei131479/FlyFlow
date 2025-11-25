@@ -6,7 +6,7 @@ import lombok.EqualsAndHashCode;
 
 /**
  * @className: LoginDto
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/22 9:24
  * @Version: 1.0
  * @description:

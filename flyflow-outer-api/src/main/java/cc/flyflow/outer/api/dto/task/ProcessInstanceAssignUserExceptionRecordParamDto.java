@@ -8,7 +8,7 @@ import lombok.experimental.Accessors;
 /**
  * 执行人异常记录
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-07-06
  */
 @Schema(description = "执行人异常记录")
@@ -48,7 +48,15 @@ public class ProcessInstanceAssignUserExceptionRecordParamDto {
     @Schema(description = "用户id")
     private String userId;
 
+    /**
+     * 主id 即flyflow的节点id
+     */
+    private String mainNodeId;
 
+    /**
+     * 业务节点唯一id
+     */
+    private String mainNodeUniqueId;
 
     /**
      * 任务id

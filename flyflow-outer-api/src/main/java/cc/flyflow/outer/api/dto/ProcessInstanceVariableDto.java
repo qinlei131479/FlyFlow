@@ -6,7 +6,7 @@ import lombok.Data;
 /**
  * 流程实例变量
  *
- * @author zhj
+ * @author: xiaoge
  */
 @Schema(description = "流程实例变量")
 @Data
@@ -18,6 +18,16 @@ public class ProcessInstanceVariableDto {
 
     @Schema(description = "实例id")
     private String processInstanceId;
+
+    private String flowId;
+    /**
+     * 任务id
+     */
+    private String taskId;
+    /**
+     * 时间
+     */
+    private Long time;
     /**
      * 租户id
      */

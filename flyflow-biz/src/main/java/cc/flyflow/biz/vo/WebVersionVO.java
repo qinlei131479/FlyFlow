@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * 前端版本对象
  *
- * @author Huijun Zhao
+ * @author xiaoge
  * @description
  * @date 2023-10-20 16:39
  */

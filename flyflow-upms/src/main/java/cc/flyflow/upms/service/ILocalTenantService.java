@@ -16,7 +16,7 @@ import java.util.List;
 /**
  * 租户管理
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-06-10
  */
 public interface ILocalTenantService extends IService<Tenant> {

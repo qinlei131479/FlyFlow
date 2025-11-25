@@ -5,7 +5,7 @@ import java.lang.annotation.*;
 /**
  * 记录业务日志的注解
  *
- * @author zhj
+ * @author xiaoge
  */
 @Target({ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)

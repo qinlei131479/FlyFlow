@@ -15,7 +15,7 @@ import lombok.experimental.Accessors;
  * 签名url记录表
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-10-24
  */
 

@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2024/10/21 16:19
  */

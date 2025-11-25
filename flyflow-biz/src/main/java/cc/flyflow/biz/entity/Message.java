@@ -16,7 +16,7 @@ import lombok.experimental.Accessors;
  * 通知消息
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-07-25
  */
 @Schema(description = "<p> 通知消息 </p>")

@@ -16,7 +16,7 @@ import lombok.experimental.Accessors;
  * 外部租户配置
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-07-06
  */
 @Schema(description = "<p> 外部租户配置 </p>")

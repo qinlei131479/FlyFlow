@@ -9,7 +9,7 @@ import lombok.Setter;
  * 流程记录
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-05-07
  */
 @Schema(description = "<p> 流程记录 </p>")

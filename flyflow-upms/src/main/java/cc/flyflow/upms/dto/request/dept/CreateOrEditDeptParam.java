@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * 部门vo
  *
- * @author huiju
+ * @author xiaoge
  */
 @Schema(description = "部门vo")
 @Data

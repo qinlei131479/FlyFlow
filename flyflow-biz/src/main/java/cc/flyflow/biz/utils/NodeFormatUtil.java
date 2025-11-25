@@ -2,28 +2,22 @@ package cc.flyflow.biz.utils;
 
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
 import cc.flyflow.biz.entity.ProcessInstanceNodeRecord;
-import cc.flyflow.biz.entity.ProcessInstanceRecord;
 import cc.flyflow.biz.service.IParamDataService;
-import cc.flyflow.biz.service.IProcessInstanceRecordService;
 import cc.flyflow.biz.strategy.node.NodeStrategy;
 import cc.flyflow.biz.strategy.node.NodeStrategyFactory;
-import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
 import cc.flyflow.inner.api.api.core.BaseApi;
 import cc.flyflow.inner.api.convert.MatchConditionConvert;
 import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
 import cc.flyflow.inner.api.dto.node.*;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.inner.api.utils.NodeUtil;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.dto.ProcessInstanceNodeRecordParamDto;
-import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.DateUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
-import com.mybatisflex.core.query.QueryWrapper;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,12 +27,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import static cc.flyflow.biz.entity.table.ProcessInstanceRecordTableDef.PROCESS_INSTANCE_RECORD;
-
 /**
  * 节点格式化显示工具
  *
- * @author zhj
+ * @author xiaoge
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -96,10 +88,10 @@ public class NodeFormatUtil {
                 hasOk = true;
             }
 
-            if (!parentIsBranch&&parentIsCurrent != null) {
+            if (!parentIsBranch && parentIsCurrent != null) {
                 //不是分支
 
-                    nodeShowVo.setCurrentBranch(parentIsCurrent);
+                nodeShowVo.setCurrentBranch(parentIsCurrent);
 
             }
 
@@ -128,10 +120,10 @@ public class NodeFormatUtil {
                                                                        String flowId,
                                                                        Map<String, Object> paramMap,
                                                                        String tenantId,
-                                                                       Set<String> nodeUniqueIdList) {
+                                                                       Set<String> mainNodeUniqueIdList) {
         boolean find = false;
         for (NodeShowVo nodeShowVo : nodeShowVoList) {
-            if (!find && CollUtil.contains(nodeUniqueIdList, nodeShowVo.getNodeUniqueId())) {
+            if (!find && CollUtil.contains(mainNodeUniqueIdList, nodeShowVo.getMainNodeUniqueId())) {
                 find = true;
             }
             if (!find) {
@@ -157,28 +149,27 @@ public class NodeFormatUtil {
      * 从指定的执行id向上查找的 标记的
      *
      * @param nodeShowVoList
-     * @param currentNodeExecutionId 节点id
      */
     public static boolean markIsCurrentBranchOfBeforeByTaskNodeExecutionId(List<NodeShowVo> nodeShowVoList,
-                                                                           String currentNodeUniqueId,
-                                                                           Set<String> nodeUniqueIdSet) {
+                                                                           String currentMainNodeUniqueId,
+                                                                           Set<String> mainNodeUniqueIdSet) {
         for (NodeShowVo nodeShowVo : nodeShowVoList) {
-            if (CharSequenceUtil.equals(nodeShowVo.getNodeUniqueId(), currentNodeUniqueId)) {
+            if (CharSequenceUtil.equals(nodeShowVo.getMainNodeUniqueId(), currentMainNodeUniqueId)) {
                 nodeShowVo.setCurrentBranch(true);
-                if (CharSequenceUtil.isNotBlank(nodeShowVo.getNodeUniqueId())) {
-                    nodeUniqueIdSet.add(nodeShowVo.getNodeUniqueId());
+                if (CharSequenceUtil.isNotBlank(nodeShowVo.getMainNodeUniqueId())) {
+                    mainNodeUniqueIdSet.add(nodeShowVo.getMainNodeUniqueId());
                 }
                 return true;
             }
 
             List<NodeShowVo> branch = nodeShowVo.getBranch();
             if (CollUtil.isNotEmpty(branch)) {
-                boolean b = markIsCurrentBranchOfBeforeByTaskNodeExecutionId(branch, currentNodeUniqueId,
-                        nodeUniqueIdSet);
+                boolean b = markIsCurrentBranchOfBeforeByTaskNodeExecutionId(branch, currentMainNodeUniqueId,
+                        mainNodeUniqueIdSet);
                 nodeShowVo.setCurrentBranch(b);
                 if (b) {
-                    if (CharSequenceUtil.isNotBlank(nodeShowVo.getNodeUniqueId())) {
-                        nodeUniqueIdSet.add(nodeShowVo.getNodeUniqueId());
+                    if (CharSequenceUtil.isNotBlank(nodeShowVo.getMainNodeUniqueId())) {
+                        mainNodeUniqueIdSet.add(nodeShowVo.getMainNodeUniqueId());
                     }
 
                     return b;
@@ -186,12 +177,12 @@ public class NodeFormatUtil {
             }
             List<NodeShowVo> children = nodeShowVo.getChildren();
             if (CollUtil.isNotEmpty(children)) {
-                boolean b = markIsCurrentBranchOfBeforeByTaskNodeExecutionId(children, currentNodeUniqueId,
-                        nodeUniqueIdSet);
+                boolean b = markIsCurrentBranchOfBeforeByTaskNodeExecutionId(children, currentMainNodeUniqueId,
+                        mainNodeUniqueIdSet);
                 nodeShowVo.setCurrentBranch(b);
                 if (b) {
-                    if (CharSequenceUtil.isNotBlank(nodeShowVo.getNodeUniqueId())) {
-                        nodeUniqueIdSet.add(nodeShowVo.getNodeUniqueId());
+                    if (CharSequenceUtil.isNotBlank(nodeShowVo.getMainNodeUniqueId())) {
+                        mainNodeUniqueIdSet.add(nodeShowVo.getMainNodeUniqueId());
                     }
                     return b;
                 }
@@ -218,8 +209,10 @@ public class NodeFormatUtil {
      * @param tenantId                              租户id
      * @param processTenantId
      * @param currentTaskId
-     * @param currentNodeIdOfTask
+     * @param currentMainNodeIdOfTask
      * @param currentNodeUniqueIdOfTask
+     * @param currentNodeIdOfTask
+     * @param currentMainNodeUniqueIdOfTask
      */
     public static List<NodeShowVo> formatProcessNodeShow(Node node,
                                                          String processInstanceId,
@@ -227,7 +220,7 @@ public class NodeFormatUtil {
                                                          List<ProcessInstanceNodeRecordParamDto> processInstanceNodeRecordParamDtoList,
                                                          List<String> selectUserNodeIdList,
                                                          String flowId, String tenantId,
-                                                         String processTenantId, String currentTaskId, String currentNodeIdOfTask, String currentNodeUniqueIdOfTask) {
+                                                         String processTenantId, String currentTaskId, String currentMainNodeIdOfTask, String currentNodeUniqueIdOfTask, String currentNodeIdOfTask, String currentMainNodeUniqueIdOfTask) {
         List<NodeShowVo> list = new ArrayList<>();
 
         if (!NodeUtil.isNode(node)) {
@@ -247,48 +240,50 @@ public class NodeFormatUtil {
 
         //默认未开始
         nodeShowVo.setStatus(ProcessInstanceNodeRecordStatusEnum.WKS.getValue());
-        if (CharSequenceUtil.isBlank(node.getNodeUniqueId()) && node.isRemarkedAtNodeShow()) {
+        if (CharSequenceUtil.isBlank(node.getMainNodeUniqueId()) && node.isRemarkedAtNodeShow()) {
             //这是针对的撤回的 主要是从分支里撤回的
             nodeShowVo.setStatus(ProcessInstanceNodeRecordStatusEnum.YCX.getValue());
         }
 
+        {
+            //节点唯一id
+            String mainNodeUniqueId = node.getMainNodeUniqueId();
+            ProcessInstanceNodeRecord processNodeRecord = null;
+            if (CharSequenceUtil.isAllNotBlank(mainNodeUniqueId, processInstanceId)) {
+                //节点执行了
 
-        //执行id
-        String nodeUniqueId = node.getNodeUniqueId();
-        ProcessInstanceNodeRecord processNodeRecord = null;
-        if (CharSequenceUtil.isAllNotBlank(nodeUniqueId, processInstanceId)) {
-            //节点执行了
+                List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = ThreadLocalBizUtil.getProcessInstanceNodeRecordList();
 
-            List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = ThreadLocalBizUtil.getProcessInstanceNodeRecordList();
+                assert processInstanceNodeRecordList != null;
+                List<ProcessInstanceNodeRecord> processNodeRecordList = processInstanceNodeRecordList.stream()
+                        .filter(w -> CharSequenceUtil.equals(w.getMainNodeUniqueId(), mainNodeUniqueId))
+                        .filter(w -> node.getId().equals(w.getMainNodeId()))
+                        .toList();
 
-            List<ProcessInstanceNodeRecord> processNodeRecordList = processInstanceNodeRecordList.stream()
-                    .filter(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), nodeUniqueId))
-                    .filter(w -> BizNodeUtil.getFinalNodeIdList(node.getId()).contains(w.getNodeId()))
-                    .toList();
+                if (CollUtil.isNotEmpty(processNodeRecordList)) {
+                    processNodeRecord = processNodeRecordList.get(0);
+                    nodeShowVo.setStatus(processNodeRecord.getStatus());
 
-            processNodeRecord = processNodeRecordList.get(0);
-            nodeShowVo.setNodeUniqueId(nodeUniqueId);
-            nodeShowVo.setProcessInstanceId(processInstanceId);
-            nodeShowVo.setStatus(processNodeRecord.getStatus());
+                }
 
-        }
+                nodeShowVo.setMainNodeUniqueId(mainNodeUniqueId);
+                nodeShowVo.setProcessInstanceId(processInstanceId);
 
-        if (CharSequenceUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId()) && processNodeRecord != null) {
-
-            //处理时间显示
-
-            nodeShowVo.setShowTimeStr(DateUtil.dateShow(processNodeRecord.getStartTime()));
-            if (processNodeRecord.getEndTime() != null) {
-                nodeShowVo.setShowTimeStr(DateUtil.dateShow(processNodeRecord.getEndTime()));
             }
 
+            if (CharSequenceUtil.isAllNotBlank(processInstanceId, node.getMainNodeUniqueId()) && processNodeRecord != null) {
 
+                //处理时间显示
+
+                nodeShowVo.setShowTimeStr(DateUtil.dateShow(processNodeRecord.getStartTime()));
+                if (processNodeRecord.getEndTime() != null) {
+                    nodeShowVo.setShowTimeStr(DateUtil.dateShow(processNodeRecord.getEndTime()));
+                }
+
+
+            }
         }
 
-
-        //处理用户
-
-        List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
 
         NodeStrategy strategy = NodeStrategyFactory.getStrategy(type);
         if (strategy != null) {
@@ -296,51 +291,25 @@ public class NodeFormatUtil {
 
             TenantUtil.setAndReverse(processTenantId, () -> {
 
+                //单独处理 主要还是 分组审批的节点显示
+                strategy.handleNodeBaseInfo(nodeShowVo, node, processInstanceId);
+
                 //此处是通过策略处理 审批人 抄送人和 合同签署人相关的用户数据的
-                strategy.handleNodeShow(paramMap, node.getId(), nodeFormatUserVoList, processInstanceId,
-                        node, nodeShowVo, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId, currentNodeIdOfTask, currentNodeUniqueIdOfTask);
+                strategy.handleNodeShow(paramMap, node.getId(), processInstanceId,
+                        node, nodeShowVo, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId, currentMainNodeIdOfTask, currentNodeUniqueIdOfTask, currentNodeIdOfTask, currentMainNodeUniqueIdOfTask);
+
             });
 
 
         }
 
-        nodeShowVo.setUserVoList(nodeFormatUserVoList);
-
-        //处理子流程
-        if (node.getType().intValue() == NodeTypeEnum.SUB_PROCESS.getValue()) {
-            //子流程
-            ArrayList<NodeShowVo.SubProcessShowVo> subProcessShowVoList = new ArrayList<>();
-
-            if (CharSequenceUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId())) {
-                IProcessInstanceRecordService processInstanceRecordService = SpringUtil.getBean(IProcessInstanceRecordService.class);
-                //查询当前节点的子流程
-                List<ProcessInstanceRecord> subProcessList = processInstanceRecordService
-                        .list(QueryWrapper.create().select(PROCESS_INSTANCE_RECORD.DEFAULT_COLUMNS).eq(ProcessInstanceRecord::getParentProcessNodeUniqueId,
-                                node.getNodeUniqueId()));
-
-                for (ProcessInstanceRecord processInstanceRecord : subProcessList) {
-
-                    UserDto user = ApiStrategyFactory.getStrategy().getUser(processInstanceRecord.getUserId(), null);
-
-                    NodeShowVo.SubProcessShowVo v = new NodeShowVo.SubProcessShowVo();
-                    v.setProcessInstanceId(processInstanceRecord.getProcessInstanceId());
-                    v.setStartUserId(processInstanceRecord.getUserId());
-                    v.setStartUserName(user.getName());
-                    v.setProcessName(processInstanceRecord.getName());
-                    v.setProcessStatus(processInstanceRecord.getStatus());
-                    subProcessShowVoList.add(v);
-                }
-            }
-            nodeShowVo.setSubProcessShowVoList(subProcessShowVoList);
-
-        }
 
 
         List<NodeShowVo> branchShowList = new ArrayList<>();
 
 
         //分支了
-        if (NodeTypeEnum.getByValue(type).getBranch().booleanValue()) {
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
 
             GatewayNode gatewayNode = (GatewayNode) node;
             List<Node> branchList = gatewayNode.getConditionNodes();
@@ -353,7 +322,7 @@ public class NodeFormatUtil {
                 //判断当前分支是否执行了
                 boolean executed = processInstanceNodeRecordParamDtoList.stream()
                         .filter(w -> CharSequenceUtil.equals(w.getNodeId(), node.getId()))
-                        .anyMatch(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), node.getNodeUniqueId()));
+                        .anyMatch(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), node.getMainNodeUniqueId()));
 
 
                 for (Node branch : branchList) {
@@ -375,13 +344,13 @@ public class NodeFormatUtil {
                     //子级的数量
                     long childrenCount = processInstanceNodeRecordParamDtoList.stream()
                             .filter(w -> CharSequenceUtil.equals(w.getNodeId(), children.getId()))
-                            .filter(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), children.getNodeUniqueId()))
+                            .filter(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), children.getMainNodeUniqueId()))
                             .count();
 
                     if (!executed || (childrenCount > 0)) {
 
                         List<NodeShowVo> processNodeShowDtos = formatProcessNodeShow(children, processInstanceId, paramMap,
-                                processInstanceNodeRecordParamDtoList, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId, currentNodeIdOfTask, currentNodeUniqueIdOfTask);
+                                processInstanceNodeRecordParamDtoList, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId, currentMainNodeIdOfTask, currentNodeUniqueIdOfTask, currentNodeIdOfTask, currentMainNodeUniqueIdOfTask);
 
                         NodeShowVo p = new NodeShowVo();
                         p.setChildren(processNodeShowDtos);
@@ -399,7 +368,7 @@ public class NodeFormatUtil {
         list.add(nodeShowVo);
 
         List<NodeShowVo> next = formatProcessNodeShow(node.getChildNode(), processInstanceId, paramMap,
-                processInstanceNodeRecordParamDtoList, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId, currentNodeIdOfTask, currentNodeUniqueIdOfTask);
+                processInstanceNodeRecordParamDtoList, selectUserNodeIdList, flowId, tenantId, processTenantId, currentTaskId, currentMainNodeIdOfTask, currentNodeUniqueIdOfTask, currentNodeIdOfTask, currentMainNodeUniqueIdOfTask);
         list.addAll(next);
 
 

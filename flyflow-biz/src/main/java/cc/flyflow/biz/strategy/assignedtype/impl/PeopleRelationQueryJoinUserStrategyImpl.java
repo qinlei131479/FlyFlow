@@ -2,7 +2,6 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.inner.api.api.upms.PeopleRelationApi;
-import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.config.PeopleRelationConfig;
 import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.inner.api.utils.FlowUtil;
@@ -24,7 +23,7 @@ import java.util.Map;
 /**
  * 关联业务查询参与人
  *
- * @author zhj
+ * @author xiaoge
  */
 @Component
 @Slf4j
@@ -43,12 +42,12 @@ public class PeopleRelationQueryJoinUserStrategyImpl implements ApprovalNodeAssi
      * @param flowId
      * @param tenantId
      * @param processTenantId
+     * @param mainNodeId
      */
     @Override
-    public List<NodeUser> handle(Node node, String processInstanceId,
-                                 Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId) {
+    public List<NodeUser> handle(SuperUserNode superUserNode, String processInstanceId,
+                                 Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId, String mainNodeId) {
 
-        SuperUserNode superUserNode = (SuperUserNode) node;
 
         PeopleRelationConfig peopleRelationConfig = superUserNode.getPeopleRelation();
         String bizCode = peopleRelationConfig.getBizCode();

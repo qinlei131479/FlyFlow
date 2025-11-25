@@ -5,7 +5,7 @@ import lombok.EqualsAndHashCode;
 
 /**
  * @className: UserDto
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/22 9:57
  * @Version: 1.0
  * @description:

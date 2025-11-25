@@ -1,7 +1,7 @@
 package cc.flyflow.inner.api.dto.node;
 
-import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
+import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.form.UploadValue;
 import com.fasterxml.jackson.annotation.JsonTypeName;
@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * 签署合同节点配置
  *
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @description:
  * @date 2024/4/3 16:56

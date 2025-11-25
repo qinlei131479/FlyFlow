@@ -4,7 +4,7 @@ import cc.flyflow.inner.api.dto.node.FromOtherNodeScope;
 import lombok.Data;
 
 /**
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2024/11/16 20:20
  */

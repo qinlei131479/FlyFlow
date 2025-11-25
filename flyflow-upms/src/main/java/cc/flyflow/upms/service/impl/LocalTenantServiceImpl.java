@@ -19,10 +19,7 @@ import cc.flyflow.upms.dto.request.tenant.EditTenantParam;
 import cc.flyflow.upms.dto.response.OtherTenantDto;
 import cc.flyflow.upms.entity.Tenant;
 import cc.flyflow.upms.mapper.TenantMapper;
-import cc.flyflow.upms.service.ILocalDeptService;
-import cc.flyflow.upms.service.ILocalRoleService;
-import cc.flyflow.upms.service.ILocalTenantService;
-import cc.flyflow.upms.service.ILocalUserService;
+import cc.flyflow.upms.service.*;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
@@ -40,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static cc.flyflow.upms.entity.table.MenuTemplateTableDef.MENU_TEMPLATE;
 import static cc.flyflow.upms.entity.table.RoleMenuTableDef.ROLE_MENU;
@@ -47,7 +45,7 @@ import static cc.flyflow.upms.entity.table.TenantTableDef.TENANT;
 
 
 /**
- * @author Huijun Zhao
+ * @author xiaoge
  * @description
  * @date 2023-11-02 09:54
  */
@@ -147,6 +145,13 @@ public class LocalTenantServiceImpl extends ServiceImpl<TenantMapper, Tenant> im
         tenant.setStatus(tenantDto.getStatus());
         tenant.setAdminName(tenantDto.getAdminName());
         this.save(tenant);
+
+        //同步数据
+
+        Map<String, SyncTenantApi> tenantApiMap = SpringUtil.getBeansOfType(SyncTenantApi.class);
+        for (Map.Entry<String, SyncTenantApi> entry : tenantApiMap.entrySet()) {
+            entry.getValue().syncTenantData(tenantId);
+        }
 
 
         return R.success();

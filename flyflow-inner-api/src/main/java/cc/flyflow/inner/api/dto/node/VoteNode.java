@@ -1,6 +1,5 @@
 package cc.flyflow.inner.api.dto.node;
 
-import cc.flyflow.inner.api.dto.node.config.Nobody;
 import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import com.fasterxml.jackson.annotation.JsonTypeName;
@@ -11,7 +10,7 @@ import lombok.EqualsAndHashCode;
 import java.util.List;
 
 /**
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2024/4/3 16:56
  */
@@ -21,12 +20,6 @@ import java.util.List;
 @JsonTypeName("18")
 public class VoteNode extends SuperUserNode {
 
-    /**
-     * 没有人时处理方式
-     */
-
-    @Schema(description = "没有人时处理方式")
-    private Nobody nobody;
 
     /**
      * 操作列表

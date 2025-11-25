@@ -13,7 +13,7 @@ import lombok.experimental.Accessors;
 /**
  * 经办业务关联表
  *
- * @author huiju
+ * @author xiaoge
  */
 
 @Schema(description = "经办业务关联表")

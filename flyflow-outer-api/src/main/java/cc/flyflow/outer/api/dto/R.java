@@ -9,7 +9,7 @@ import lombok.Data;
  * 统一返回值
  *
  * @param <T> 数据对象
- * @author zhj
+ * @author xiaoge
  */
 @Data
 public class R<T> {
@@ -77,11 +77,11 @@ public class R<T> {
         return r;
     }
 
-    public R<T>  checkOk() {
+    public T  checkOk() {
         if (!ok) {
             throw new BusinessException(msg);
         }
 
-        return this;
+        return this.getData();
     }
 }

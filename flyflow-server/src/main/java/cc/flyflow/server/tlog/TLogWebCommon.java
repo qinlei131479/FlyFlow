@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 /**
  * TLog web这块的逻辑封装类
  *
- * @author huiju
+ * @author xiaoge
  */
 @Component
 public class TLogWebCommon extends TLogRPCHandler {

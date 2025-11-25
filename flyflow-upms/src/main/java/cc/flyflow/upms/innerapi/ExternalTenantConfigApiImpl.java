@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * @className: ExternalTenantConfigApiImpl
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/28 22:43
  * @Version: 1.0
  * @description:

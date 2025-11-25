@@ -9,13 +9,13 @@ import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.BizNodeUtil;
 import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.vo.NextNodeQueryVO;
+import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.constants.OperTypeEnum;
 import cc.flyflow.outer.api.dto.*;
-import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.exception.BusinessException;
@@ -365,7 +365,7 @@ public class TaskServiceImpl implements ITaskService {
         //查询未执行的人员--待办人员
         R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(processInstanceAssignUserRecord.getNodeId(),
                 processInstanceAssignUserRecord.getProcessInstanceId(),
-                false, processInstanceAssignUserRecord.getNodeUniqueId());
+                false, processInstanceAssignUserRecord.getNodeUniqueId(), null);
         if (!listR.isOk()) {
             return R.fail(listR.getMsg());
         }
@@ -440,7 +440,7 @@ public class TaskServiceImpl implements ITaskService {
         //查询未执行的人员--待办人员
         R<List<TaskDto>> listR = CoreHttpUtil.queryTaskAssignee(processInstanceAssignUserRecord.getNodeId(),
                 processInstanceAssignUserRecord.getProcessInstanceId(),
-                false, processInstanceAssignUserRecord.getNodeUniqueId());
+                false, processInstanceAssignUserRecord.getNodeUniqueId(), null);
         if (!listR.isOk()) {
             return R.fail(listR.getMsg());
         }
@@ -508,6 +508,19 @@ public class TaskServiceImpl implements ITaskService {
     @Override
     public R<Object> reject(TaskParamDto taskParamDto) {
         taskParamDto.setUserId(UserUtil.getCurrentUserId());
+
+        String taskId = taskParamDto.getTaskId();
+
+        TaskResultDto taskResultDto = CoreHttpUtil.queryTask(taskId, UserUtil.getCurrentUserId(), TenantUtil.get()).checkOk();
+        Boolean currentTask = taskResultDto.getCurrentTask();
+        if (!currentTask) {
+            return R.fail("任务不存在，请检查");
+        }
+        Integer nodeType = taskResultDto.getNodeType();
+        if (NodeTypeEnum.GROUP_APPROVAL.getValue().intValue() == nodeType) {
+            return R.fail("分组审批不支持驳回");
+        }
+
         R<Object> r = CoreHttpUtil.reject(taskParamDto);
 
         if (!r.isOk()) {
@@ -561,6 +574,7 @@ public class TaskServiceImpl implements ITaskService {
         //如果节点还是在进行中 则应该是从当前节点把任务撤销 不是撤回节点
         if (processInstanceNodeRecord.getStatus() == ProcessInstanceNodeRecordStatusEnum.JXZ.getValue().intValue()) {
 
+            //这个节点是多实例节点 当前用户完成任务了 但是其他人没有完成任务 这个时候撤回 就是再添加当前用户到节点执行中
             R<Object> r = CoreHttpUtil.revokeAtCurrentNode(taskParamDto);
 
             if (!r.isOk()) {
@@ -572,20 +586,43 @@ public class TaskServiceImpl implements ITaskService {
 
         }
 
-        //查询下级的节点
+
+
+            //查询下级的节点
         NextNodeQueryVO nodeQueryVO = BizNodeUtil.queryNextNode(processInstanceNodeRecord.getProcessInstanceId(),
-                processInstanceNodeRecord.getNodeId(), processInstanceNodeRecord.getStartTime());
-        List<ProcessInstanceNodeRecord> processInstanceNodeRecordList = nodeQueryVO.getProcessInstanceNodeRecordList();
-        if (CollUtil.isEmpty(processInstanceNodeRecordList)) {
+                processInstanceNodeRecord.getMainNodeId(), processInstanceNodeRecord.getStartTime());
+        List<ProcessInstanceNodeRecord> nextNodeRecordList = nodeQueryVO.getProcessInstanceNodeRecordList();
+        if (CollUtil.isEmpty(nextNodeRecordList)) {
             return R.fail("未找到下级节点，不能撤回");
         }
-        for (ProcessInstanceNodeRecord instanceNodeRecord : processInstanceNodeRecordList) {
+        //查询节点的唯一id
+        Set<String> nodeUniqueIdSet = nextNodeRecordList.stream().map(ProcessInstanceNodeRecord::getNodeUniqueId).collect(Collectors.toSet());
+        //查询所有的用户任务
+        List<ProcessInstanceAssignUserRecord> instanceAssignUserRecordList = processInstanceAssignUserRecordService.queryChain()
+                .in(ProcessInstanceAssignUserRecord::getNodeUniqueId, nodeUniqueIdSet)
+                .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
+                .list();
+        if (CollUtil.isEmpty(instanceAssignUserRecordList)) {
+            return R.fail("未找到下级节点，不能撤回");
+        }
+        //节点的执行id
+        List<String> nodeUniqueIdList = new ArrayList<>(instanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getNodeUniqueId).collect(Collectors.toSet()));
+
+        for (ProcessInstanceNodeRecord instanceNodeRecord : nextNodeRecordList) {
             //如果不是用户任务 直接不能撤回
             Integer nodeType = instanceNodeRecord.getNodeType();
-            if (nodeType != NodeTypeEnum.APPROVAL.getValue().intValue() && nodeType != NodeTypeEnum.HANDLE.getValue().intValue() && nodeType != NodeTypeEnum.VOTE.getValue().intValue()) {
+            if (nodeType != NodeTypeEnum.APPROVAL.getValue().intValue()
+                    && nodeType != NodeTypeEnum.HANDLE.getValue().intValue()
+                    && nodeType != NodeTypeEnum.VOTE.getValue().intValue()
+                    && nodeType != NodeTypeEnum.GROUP_APPROVAL.getValue().intValue()
+            ) {
                 return R.fail("下级节点非审批/办理节点，不能撤回");
             }
             //判断是否进行中
+
+            if(!nodeUniqueIdList.contains(instanceNodeRecord.getNodeUniqueId())){
+                continue;
+            }
             if (instanceNodeRecord.getStatus() != ProcessInstanceNodeRecordStatusEnum.JXZ.getValue().intValue()) {
                 return R.fail("审批节点已完成，不能撤回");
             }
@@ -594,28 +631,26 @@ public class TaskServiceImpl implements ITaskService {
         //如果是从网关里撤回，id就是网关id 否则就是节点id
 
 
-        //节点的执行id
-        List<String> nodeUniqueIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getNodeUniqueId).collect(Collectors.toList());
 
         //根据节点的执行id 找到任务的执行id
-        List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processInstanceAssignUserRecordService
 
-                .list(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-                        .in(ProcessInstanceAssignUserRecord::getNodeUniqueId, nodeUniqueIdList));
-        List<String> taskIdList = processInstanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getTaskId).collect(Collectors.toList());
+        List<String> taskIdList = instanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getTaskId).collect(Collectors.toList());
 
-        List<String> nodeIdList = processInstanceNodeRecordList.stream().map(ProcessInstanceNodeRecord::getNodeId).collect(Collectors.toList());
+        List<String> nodeIdList = new ArrayList<>(instanceAssignUserRecordList.stream().map(ProcessInstanceAssignUserRecord::getNodeId).collect(Collectors.toList()));
 
-        taskParamDto.setTargetNodeId(processInstanceNodeRecord.getNodeId());
-        taskParamDto.setNodeIdList(nodeIdList);
-        taskParamDto.setTaskIdList(taskIdList);
-        if (!nodeQueryVO.getContainGateway().booleanValue()) {
-            taskParamDto.setNodeId(nodeQueryVO.getProcessInstanceNodeRecordList().get(0).getNodeId());
+
+        RevokeTaskParamDto revokeTaskParamDto = new RevokeTaskParamDto();
+        revokeTaskParamDto.setProcessInstanceId(processInstanceId);
+        revokeTaskParamDto.setCurrentMainNodeId(processInstanceNodeRecord.getMainNodeId());
+        revokeTaskParamDto.setNextNodeIdList(nodeIdList);
+        revokeTaskParamDto.setNextTaskIdList(taskIdList);
+        if (!nodeQueryVO.getContainGateway()) {
+            revokeTaskParamDto.setNextMainNodeId(nodeQueryVO.getProcessInstanceNodeRecordList().get(0).getMainNodeId());
         } else {
-            taskParamDto.setNodeId(nodeQueryVO.getGatewayId());
+            revokeTaskParamDto.setNextMainNodeId(nodeQueryVO.getGatewayId());
         }
 
-        R<Object> r = CoreHttpUtil.revoke(taskParamDto);
+        R<Object> r = CoreHttpUtil.revoke(revokeTaskParamDto);
 
         if (!r.isOk()) {
             throw new BusinessException(r.getMsg());
@@ -679,7 +714,7 @@ public class TaskServiceImpl implements ITaskService {
         if (!r.isOk()) {
             return R.fail(r.getMsg());
         }
-        processInstanceOperRecordService.saveAdminCancelProcessRecord(currentUserId, adminCancelProcessInstanceParam.getProcessInstanceId(),adminCancelProcessInstanceParam.getReason() );
+        processInstanceOperRecordService.saveAdminCancelProcessRecord(currentUserId, adminCancelProcessInstanceParam.getProcessInstanceId(), adminCancelProcessInstanceParam.getReason());
 
         return R.success();
     }

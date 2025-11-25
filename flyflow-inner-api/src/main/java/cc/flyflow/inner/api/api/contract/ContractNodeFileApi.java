@@ -4,7 +4,7 @@ import cc.flyflow.inner.api.dto.request.contract.SaveNodeFileRecordAfterNodeStar
 
 /**
  * @className: NodeFileApi
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/24 10:41
  * @Version: 1.0
  * @description:

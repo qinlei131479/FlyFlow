@@ -18,10 +18,7 @@ import cn.hutool.core.util.RandomUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Slf4j
 @RestController
@@ -232,13 +229,19 @@ public class TestController {
         log.info("收到前置检查：{} {}", s, b);
         return R.success();
     }
+    @PostMapping("initForm")
+    public Object initForm(@RequestBody String s, @RequestHeader(required = false) String b) {
+        log.info("收到前置检查：{} {}", s, b);
+        return R.success(Dict.create().set("aa", DateUtil.formatDateTime(new Date())));
+    }
 
 
     @PostMapping("notify")
     public Object notify(@RequestBody String s, @RequestHeader(required = false) String b) {
         log.info("收到通知：{} {}", s, b);
 //        return Dict.create().set("a", "123");
-        return R.fail("测试失败");
+//        return R.fail("测试失败");
+        return R.success(Dict.create().set("aa",DateUtil.formatDateTime(new Date())));
     }
 
     @PostMapping("trigger")

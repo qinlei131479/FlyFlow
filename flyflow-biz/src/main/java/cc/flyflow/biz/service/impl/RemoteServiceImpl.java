@@ -18,6 +18,7 @@ import cc.flyflow.biz.utils.DeptUtil;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.inner.api.api.biz.BizApi;
 import cc.flyflow.inner.api.dto.request.AssignUserParamDto;
+import cc.flyflow.inner.api.dto.request.UpdateNodeApproveResultDto;
 import cc.flyflow.inner.api.entity.BaseEntity;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.inner.api.utils.NodeUtil;
@@ -1051,11 +1052,11 @@ public class RemoteServiceImpl implements BizApi {
                 ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignUserParamDto.getType());
         if (strategy != null) {
             List<NodeUser> nodeUserList = strategy.handle(assignUserParamDto.getNode(), assignUserParamDto.getProcessInstanceId(),
-                    assignUserParamDto.getParamMap(), assignUserParamDto.getFlowId(), TenantUtil.get(), TenantUtil.get());
+                    assignUserParamDto.getParamMap(), assignUserParamDto.getFlowId(), TenantUtil.get(), TenantUtil.get(), assignUserParamDto.getMainNodeId());
 
             List<NodeFormatUserVo> nodeFormatUserVos = NodeStrategyFactory.getStrategy(NodeTypeEnum.APPROVAL.getValue()).buildBatchUser(nodeUserList,
                     false, TenantUtil.get(), true);
-            List<String> collect = nodeFormatUserVos.stream().map(NodeFormatUserVo::getId).collect(Collectors.toList());
+            List<String> collect = nodeFormatUserVos.stream().map(NodeFormatUserVo::getId).toList();
             userIdList.addAll(collect);
 
 
@@ -1160,5 +1161,24 @@ public class RemoteServiceImpl implements BizApi {
         return R.success(value);
     }
 
-
+    /**
+     * 修改审批节点的审批结果
+     *
+     * @param approveResultDto 参数
+     * @return
+     */
+    @Override
+    public R<Object> updateNodeApproveResult(UpdateNodeApproveResultDto approveResultDto) {
+        boolean update = processNodeRecordService.updateChain()
+                .eq(ProcessInstanceNodeRecord::getProcessInstanceId, approveResultDto.getProcessInstanceId())
+                .eq(ProcessInstanceNodeRecord::getNodeId, approveResultDto.getNodeId())
+                .eq(ProcessInstanceNodeRecord::getMainNodeUniqueId, approveResultDto.getMainNodeUniqueId())
+                .eq(ProcessInstanceNodeRecord::getMainNodeId, approveResultDto.getMainNodeId())
+                .set(ProcessInstanceNodeRecord::getApproveResult, approveResultDto.getApproveResult())
+                .update();
+        if(update){
+            return R.success();
+        }
+        return R.fail("更新审批结果失败");
+    }
 }

@@ -8,7 +8,7 @@ import cc.flyflow.outer.api.dto.third.PageResultDto;
 /**
  * 租户管理
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-06-10
  */
 public interface ITenantBizService {

@@ -13,7 +13,7 @@ import lombok.experimental.Accessors;
 /**
  * 部门-用户表
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-12-27
  */
 @Getter

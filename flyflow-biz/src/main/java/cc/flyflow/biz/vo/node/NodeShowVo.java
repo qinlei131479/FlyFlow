@@ -1,11 +1,9 @@
 package cc.flyflow.biz.vo.node;
 
 import cc.flyflow.biz.constants.ProcessInstanceNodeRecordStatusEnum;
-import cc.flyflow.biz.vo.ProcessFormatNodeApproveDescVo;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -22,13 +20,13 @@ public class NodeShowVo {
     @Schema(description = "节点id")
     private String id;
 
+
     /**
-     * 用户列表
+     * 多级用户列表 现在只有一个 就是分组审批
      */
+    private List<NodeFormatUserCombineVo> nodeFormatUserCombineVoList;
 
-    @Schema(description = "用户列表")
-    private List<NodeFormatUserVo> userVoList;
-
+    private  NodeFormatUserCombineVo nodeFormatUserCombineVo;
     /**
      * 显示
      */
@@ -44,7 +42,7 @@ public class NodeShowVo {
     /**
      * 节点唯一id
      */
-    private String nodeUniqueId;
+    private String mainNodeUniqueId;
     private String processInstanceId;
     /**
      * 是否是当前分支
@@ -80,22 +78,7 @@ public class NodeShowVo {
     @Schema(description = "是否多选")
     private Boolean multiple;
 
-    /**
-     * 审批节点 审批方式 会签或签扥等
-     */
-    private Integer approveMultipleMode;
-    /**
-     * 审批节点 审批方式显示
-     */
-    private String approveMultipleModeShow;
-    /**
-     * 任务过期时间
-     */
-    private String taskDueDate;
-    /**
-     * 会签审批通过比例
-     */
-    private BigDecimal approveMultipleModeCompleteRate;
+
     /**
      * 子级列表
      */
@@ -115,12 +98,7 @@ public class NodeShowVo {
     @Schema(description = "显示时间")
     private String showTimeStr;
 
-    /**
-     * 评论列表
-     */
 
-    @Schema(description = "评论列表")
-    private List<ProcessFormatNodeApproveDescVo> approveDescList;
     /**
      * 子流程列表
      */
@@ -128,10 +106,7 @@ public class NodeShowVo {
     @Schema(description = "子流程列表")
     private List<SubProcessShowVo> subProcessShowVoList;
 
-    /**
-     * 人员异常记录
-     */
-    private List<AssignUserExceptionRecord> assignUserExceptionRecordList;
+
 
     /**
      * 人员异常记录

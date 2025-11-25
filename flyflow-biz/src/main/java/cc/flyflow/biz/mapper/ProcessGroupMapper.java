@@ -8,7 +8,7 @@ import com.mybatisflex.core.BaseMapper;
  * Mapper 接口
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-05-25
  */
 public interface ProcessGroupMapper extends BaseMapper<ProcessGroup> {

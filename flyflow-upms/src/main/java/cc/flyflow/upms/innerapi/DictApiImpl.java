@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * @className: DictApi
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/28 16:47
  * @Version: 1.0
  * @description:

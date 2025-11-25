@@ -13,10 +13,7 @@ import cc.flyflow.biz.vo.DynamicFormIndexVo;
 import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
 import cc.flyflow.biz.vo.form.DynamicFormListParamVo;
-import cc.flyflow.inner.api.dto.node.CopyNode;
-import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.RootNode;
-import cc.flyflow.inner.api.dto.node.VoteNode;
+import cc.flyflow.inner.api.dto.node.*;
 import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.inner.api.utils.HttpUtil;
@@ -24,6 +21,7 @@ import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
+import cc.flyflow.outer.api.dto.FlowSettingDto;
 import cc.flyflow.outer.api.dto.FormChangeRecordDto;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.TaskResultDto;
@@ -48,6 +46,8 @@ import cn.hutool.core.lang.tree.TreeNodeConfig;
 import cn.hutool.core.lang.tree.TreeUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.ReflectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
@@ -95,7 +95,7 @@ public class FormServiceImpl implements IFormService {
         HttpSetting httpSetting = formRemoteSelectOptionParamVo.getHttpSetting();
         String s =
                 HttpUtil.flowExtensionHttpRequest(
-                        new HttpUtil.ExtensionHttpRequestParams(httpSetting, formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(), formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()), TenantUtil.get(), null, null, null, null, null));
+                        new HttpUtil.ExtensionHttpRequestParams(httpSetting, formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(), formRemoteSelectOptionParamVo.getProcessInstanceId(), null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()), TenantUtil.get(), null, null, null, null, null));
         if (CharSequenceUtil.isBlank(s)) {
             return R.fail("选项下载失败");
         }
@@ -148,7 +148,7 @@ public class FormServiceImpl implements IFormService {
         HttpSetting httpSetting = formRemoteSelectOptionParamVo.getHttpSetting();
         String s =
                 HttpUtil.flowExtensionHttpRequest(
-                        new HttpUtil.ExtensionHttpRequestParams(httpSetting, formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(), formRemoteSelectOptionParamVo.getProcessInstanceId(), null, null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()), TenantUtil.get(), null, null, null, null, null));
+                        new HttpUtil.ExtensionHttpRequestParams(httpSetting, formRemoteSelectOptionParamVo.getParamMap(), formRemoteSelectOptionParamVo.getFlowId(), formRemoteSelectOptionParamVo.getProcessInstanceId(), null, Dict.create().set("parentId", formRemoteSelectOptionParamVo.getParentId()), TenantUtil.get(), null, null, null, null, null));
         if (CharSequenceUtil.isBlank(s)) {
             return R.fail("获取选项失败");
         }
@@ -349,6 +349,7 @@ public class FormServiceImpl implements IFormService {
                 .set("dynamicFormRelatedFormIdList", dynamicFormRelatedFormIdList)
                 .set("processInstanceId", processInstanceId)
                 .set("nodeId", taskResultDto == null ? null : taskResultDto.getNodeId())
+                .set("mainNodeId", taskResultDto == null ? null : taskResultDto.getMainNodeId())
                 .set("nodeUniqueId", taskResultDto == null ? null : taskResultDto.getNodeUniqueId())
                 .set("formList", formItemVOList)
                 .set("dynamic", dynamic)
@@ -410,7 +411,7 @@ public class FormServiceImpl implements IFormService {
                 for (FormItemVO formItemVO : formList) {
                     //全部置为可编辑
                     FormStrategyFactory.getStrategy(formItemVO.getType()).handFormPerm(formItemVO, new HashMap<>(),
-                            FlyFlowConstant.FormPermClass.EDIT, FlyFlowConstant.FormPermClass.EDIT);
+                            FlyFlowConstant.FormPermClass.REQUIRED, FlyFlowConstant.FormPermClass.REQUIRED);
                 }
                 set.put("voteFormList", formList);
 
@@ -438,7 +439,7 @@ public class FormServiceImpl implements IFormService {
         String ccId = queryFormListParamVo.getCcId();
         String randomId = queryFormListParamVo.getRandomId();
         String userId = UserUtil.getCurrentUserId();
-        String nodeId = queryFormListParamVo.getNodeId();
+        String mainNodeId = queryFormListParamVo.getMainNodeId();
 
         if (CharSequenceUtil.isBlank(flowId) && CharSequenceUtil.isNotBlank(processInstanceId)) {
             ProcessInstanceRecord processInstanceRecord = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId);
@@ -476,20 +477,19 @@ public class FormServiceImpl implements IFormService {
         log.info("动态表单当前变化的值的顺序索引：{}", JsonUtil.toJSONString(diffFormValueIndex));
 
 
-        //当前节点配置的默认权限
-        Map<String, String> formPerms = null;
 
 
         Node node =
                 paramDataService.getNode(flowId,
-                        CharSequenceUtil.blankToDefault(nodeId, FlyFlowConstant.VariableKey.START_NODE)).getData();
-        if (node instanceof RootNode rootNode) {
-            formPerms = rootNode.getFormPerms();
-        }
+                        CharSequenceUtil.blankToDefault(mainNodeId, FlyFlowConstant.VariableKey.START_NODE)).getData();
 
-        if (node instanceof SuperUserNode rootNode) {
-            formPerms = rootNode.getFormPerms();
-        }
+        //当前节点配置的默认权限
+        Map<String, String> formPerms = (Map<String, String>)(ReflectUtil.getFieldValue(node,"formPerms"));
+
+
+
+
+
 
         //表单列表
         List<FormItemVO> formItemVOList = process.getFormItemsPc();
@@ -545,14 +545,13 @@ public class FormServiceImpl implements IFormService {
                                    int afterFormIndex, Integer layoutFormIndex,
                                    String randomId, Map<String, String> formPerms, Dict resultDict) {
 
-//        Node node = JsonUtil.parseObject(process, Node.class);
 
         RootNode rootNode = (RootNode) node;
 
         assert rootNode != null;
         HttpSetting dynamicFormConfig = rootNode.getDynamicFormConfig();
         if (dynamicFormConfig == null || dynamicFormConfig.getEnable() == null ||
-                !dynamicFormConfig.getEnable().booleanValue() || CharSequenceUtil.isBlank(dynamicFormConfig.getUrl())) {
+                !dynamicFormConfig.getEnable() || CharSequenceUtil.isBlank(dynamicFormConfig.getUrl())) {
 
 
             //查看本地是否配置了
@@ -575,7 +574,7 @@ public class FormServiceImpl implements IFormService {
 
             TaskResultDto taskResultDto = r.getData();
 
-            if (!taskResultDto.getCurrentTask().booleanValue()) {
+            if (!taskResultDto.getCurrentTask()) {
                 return;
             }
 
@@ -597,7 +596,7 @@ public class FormServiceImpl implements IFormService {
         }
         pmap.putAll(paramMap);
         String result = HttpUtil.flowExtensionHttpRequest(
-                new HttpUtil.ExtensionHttpRequestParams(dynamicFormConfig, pmap, flowId, processInstanceId, null, null, null, TenantUtil.get(), null, null, null, null, null));
+                new HttpUtil.ExtensionHttpRequestParams(dynamicFormConfig, pmap, flowId, processInstanceId, null, null, TenantUtil.get(), null, null, null, null, null));
         if (CharSequenceUtil.isBlank(result)) {
             throw new BusinessException("网络请求异常");
         }
@@ -740,12 +739,12 @@ public class FormServiceImpl implements IFormService {
 
 
         //当前节点数据
-        String nodeId = taskResultDto.getNodeId();
-        if (CharSequenceUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
-            nodeId = FlyFlowConstant.VariableKey.START_NODE;
+        String mainNodeId = taskResultDto.getMainNodeId();
+        if (CharSequenceUtil.startWith(mainNodeId, FlyFlowConstant.VariableKey.START_NODE)) {
+            mainNodeId = FlyFlowConstant.VariableKey.START_NODE;
         }
 
-        Node node = paramDataService.getNode(flowId, nodeId, oaForms.getTenantId()).getData();
+        Node node = paramDataService.getNode(flowId, mainNodeId, oaForms.getTenantId()).getData();
         Map<String, String> formPerms = null;
 
         if (node instanceof RootNode rootNode) {
@@ -753,6 +752,10 @@ public class FormServiceImpl implements IFormService {
         }
 
         if (node instanceof SuperUserNode rootNode) {
+            formPerms = rootNode.getFormPerms();
+        }
+
+        if (node instanceof GroupApproveNode rootNode) {
             formPerms = rootNode.getFormPerms();
         }
 
@@ -859,6 +862,33 @@ public class FormServiceImpl implements IFormService {
         if (CharSequenceUtil.isNotBlank(processInstanceId)) {
             Map<String, Object> data = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
             processParamMap.putAll(data);
+        }else{
+            //仅限默认发起流程初始化表单
+
+            FlowSettingDto settings = oaForms.getSettings();
+            HttpSetting startInitForm = settings.getStartInitForm();
+            if (startInitForm != null&&startInitForm.getEnable()) {
+
+                String resp = HttpUtil.flowExtensionHttpRequest(
+                        new HttpUtil.ExtensionHttpRequestParams(startInitForm, processParamMap, flowId, processInstanceId, null, null, TenantUtil.get(), null, null, oaForms.getUniqueId(), null, null));
+
+                if(StrUtil.isBlank(resp)){
+                    throw new BusinessException("初始化表单请求失败");
+                }
+                Map<String, Object> map = JsonUtil.parseObject(resp, new JsonUtil.TypeReference<R<Map<String, Object>>>() {
+                }).checkOk();
+                List<HttpSettingData> resultSetting = startInitForm.getResult();
+                for (HttpSettingData httpSettingData : resultSetting) {
+                    String value = httpSettingData.getValue();
+
+                    BeanPath beanPath = new BeanPath(httpSettingData.getField());
+                    Object o = beanPath.get(map);
+                    processParamMap.put(value, o);
+
+                }
+
+
+            }
         }
 
         for (FormItemVO formItemVO : t) {

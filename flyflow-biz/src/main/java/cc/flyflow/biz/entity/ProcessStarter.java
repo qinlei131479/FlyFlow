@@ -16,7 +16,7 @@ import lombok.experimental.Accessors;
  * 流程发起人
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-07-06
  */
 @Schema(description = "<p> 流程发起人 </p>")

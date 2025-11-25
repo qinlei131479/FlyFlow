@@ -5,6 +5,7 @@ import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
 import cc.flyflow.biz.vo.node.NodeImageVO;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.processinstance.StartProcessInstanceParam;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
 
 import java.util.List;
@@ -16,10 +17,10 @@ public interface IProcessInstanceService {
     /**
      * 消息通知事件
      *
-     * @param messageDto
+     * @param processNotifyReceiveTaskDto
      * @return
      */
-    R<Object> notifyMsgEvent(ProcessNotifyMessageDto messageDto);
+    R<Object> notifyReceiveTask(ProcessNotifyReceiveTaskDto processNotifyReceiveTaskDto);
 
     /**
      * 启动流程
@@ -27,7 +28,7 @@ public interface IProcessInstanceService {
      * @param processInstanceParamDto
      * @return
      */
-    R<Object> startProcessInstance(ProcessInstanceParamDto processInstanceParamDto);
+    R<Object> startProcessInstance(StartProcessInstanceParam processInstanceParamDto);
 
 
     /**

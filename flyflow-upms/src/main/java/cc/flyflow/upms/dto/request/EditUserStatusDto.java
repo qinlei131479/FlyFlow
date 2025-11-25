@@ -5,7 +5,7 @@ import lombok.EqualsAndHashCode;
 
 /**
  * @className: EditPasswordDto
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/28 10:01
  * @Version: 1.0
  * @description:

@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * 其他节点指定的人员范围
  *
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2024/11/16 20:09
  */

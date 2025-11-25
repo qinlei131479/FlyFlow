@@ -5,7 +5,7 @@ import com.mybatisflex.core.service.IService;
 
 /**
  * @className: IProcessInstanceAssignUserExceptionService
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/7/16 18:29
  * @Version: 1.0
  * @description:

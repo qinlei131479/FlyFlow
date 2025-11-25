@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * @className: PeopleRelationApi
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/28 22:33
  * @Version: 1.0
  * @description:

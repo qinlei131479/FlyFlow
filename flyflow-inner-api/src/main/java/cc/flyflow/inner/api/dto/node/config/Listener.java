@@ -6,6 +6,7 @@ import lombok.Data;
 
 /**
  * 监听器
+ * @author xiaoge
  */
 @Schema(description = "监听器")
 @Data
@@ -28,11 +29,6 @@ public class Listener {
 
     @Schema(description = "完成")
     private HttpSetting complete;
-    /**
-     * 执行人改变
-     */
 
-    @Schema(description = "执行人改变")
-    private HttpSetting change;
 
 }

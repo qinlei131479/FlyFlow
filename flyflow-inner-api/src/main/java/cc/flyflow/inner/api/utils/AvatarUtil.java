@@ -16,7 +16,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 
 /**
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @description: 头像工具类
  * @date 2024/3/16 15:22

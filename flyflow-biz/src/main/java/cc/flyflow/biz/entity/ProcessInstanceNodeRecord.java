@@ -17,7 +17,7 @@ import java.util.Date;
  * 流程节点记录
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-07-06
  */
 @Schema(description = "<p> 流程节点记录 </p>")
@@ -57,6 +57,11 @@ public class ProcessInstanceNodeRecord extends BaseEntity {
      */
     @com.mybatisflex.annotation.Column("node_unique_id_col")
     private String nodeUniqueId;
+    /**
+     * 业务节点唯一id
+     */
+    @com.mybatisflex.annotation.Column("main_node_unique_id_col")
+    private String mainNodeUniqueId;;
 
 
 
@@ -103,7 +108,11 @@ public class ProcessInstanceNodeRecord extends BaseEntity {
     @com.mybatisflex.annotation.Column("end_time_col")
     private Date endTime;
 
-
+    /**
+     * 开始结束节点类型  1 开始节点 2结束节点
+     */
+    @com.mybatisflex.annotation.Column("start_end_main_node_type_col")
+    private Integer startEndMainNodeType;
 
     /**
      * 上一层级id
@@ -118,5 +127,9 @@ public class ProcessInstanceNodeRecord extends BaseEntity {
      */
     @com.mybatisflex.annotation.Column("main_node_id_col")
     private String mainNodeId;
-
+    /**
+     * 审批结果
+     */
+    @com.mybatisflex.annotation.Column("approve_result_col")
+    private Integer approveResult;
 }

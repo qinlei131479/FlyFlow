@@ -6,7 +6,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.MappingConstants;
 
 /**
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2024/10/15 9:11
  */
