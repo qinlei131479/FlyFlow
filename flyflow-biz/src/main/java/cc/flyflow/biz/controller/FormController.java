@@ -5,6 +5,8 @@ import cc.flyflow.biz.vo.FormRecognizeImgParamVo;
 import cc.flyflow.biz.vo.FormRemoteSelectOptionParamVo;
 import cc.flyflow.biz.vo.QueryFormListParamVo;
 import cc.flyflow.biz.vo.form.DynamicFormListParamVo;
+import cc.flyflow.inner.api.annos.WebRequestDecrypt;
+import cc.flyflow.inner.api.annos.WebResponseEncrypt;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -49,6 +51,8 @@ public class FormController {
      * @param formRecognizeImgParamVo
      * @return  表单识别值
      */
+    @WebResponseEncrypt
+    @WebRequestDecrypt
     @PostMapping("recognizeImg")
     public R<Map<String,Object>> recognizeImg(@Validated @RequestBody FormRecognizeImgParamVo formRecognizeImgParamVo) {
 
@@ -87,6 +91,7 @@ public class FormController {
 
     @Operation(summary = "获取表单详细数据", description = "获取表单详细数据")
     @PostMapping("getFormDetail")
+    @WebResponseEncrypt
     public R<Object> getFormDetail(@RequestBody QueryFormListParamVo taskDto) {
         return formService.getFormDetail(taskDto);
     }

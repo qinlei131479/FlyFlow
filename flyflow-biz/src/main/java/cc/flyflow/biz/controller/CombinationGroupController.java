@@ -3,6 +3,8 @@ package cc.flyflow.biz.controller;
 import cc.flyflow.biz.service.ICombinationGroupService;
 import cc.flyflow.biz.vo.FormGroupVo;
 import cc.flyflow.biz.vo.ProcessDataQueryVO;
+import cc.flyflow.inner.api.annos.WebRequestDecrypt;
+import cc.flyflow.inner.api.annos.WebResponseEncrypt;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.TodoTaskQueryParamDto;
 import cc.flyflow.outer.api.dto.task.QueryFinishedTaskParamDto;
@@ -50,6 +52,7 @@ public class CombinationGroupController {
 
     @Operation(summary = "查询流程分组和主流程数据", description = "查询流程分组和主流程数据")
     @GetMapping("listGroupWithProcessMain")
+    @WebResponseEncrypt
     public R<List<FormGroupVo>> listGroupWithProcessMain() {
         return combinationGroupService.listGroupWithProcessMain();
     }
@@ -62,6 +65,7 @@ public class CombinationGroupController {
      */
     @Operation(summary = "搜索流程", description = "搜索流程")
     @GetMapping("searchFlowList")
+    @WebResponseEncrypt
     public R<List<FormGroupVo.FlowVo>> searchFlowList(String word) {
         return combinationGroupService.searchFlowList(word);
     }
@@ -74,6 +78,7 @@ public class CombinationGroupController {
 
     @Operation(summary = "查询所有我可以发起的表单组", description = "查询所有我可以发起的表单组")
     @GetMapping("listCurrentUserStartGroup")
+    @WebResponseEncrypt
     public R<List<FormGroupVo>> listCurrentUserStartGroup() {
         return combinationGroupService.listCurrentUserStartGroup();
     }
@@ -128,6 +133,8 @@ public class CombinationGroupController {
      * @param pageVO
      * @return
      */
+    @WebResponseEncrypt
+    @WebRequestDecrypt
     @Operation(summary = "查询当前登录用户的待办任务", description = "查询当前登录用户的待办任务")
     @PostMapping("queryTodoTaskList")
     public R<Object> queryTodoTaskList(@RequestBody TodoTaskQueryParamDto pageVO) {
@@ -140,6 +147,8 @@ public class CombinationGroupController {
      * @param pageVO
      * @return
      */
+    @WebResponseEncrypt
+    @WebRequestDecrypt
     @Operation(summary = "查询已办任务", description = "查询已办任务")
     @PostMapping("queryFinishedTaskList")
     public R<Object> queryFinishedTaskList(@RequestBody QueryFinishedTaskParamDto pageVO) {
@@ -154,6 +163,8 @@ public class CombinationGroupController {
      */
     @Operation(summary = "查询已发起的任务", description = "查询已发起的任务")
     @PostMapping("queryInitiatedTaskList")
+    @WebResponseEncrypt
+    @WebRequestDecrypt
     public R<Object> queryInitiatedTaskList(@RequestBody ProcessDataQueryVO pageVO) {
         return combinationGroupService.queryInitiatedTaskList(pageVO);
     }
@@ -164,6 +175,8 @@ public class CombinationGroupController {
      * @param pageVO
      * @return
      */
+    @WebResponseEncrypt
+    @WebRequestDecrypt
     @Operation(summary = "查询抄送任务", description = "查询抄送任务")
     @PostMapping("queryCopiedTaskList")
     public R<Object> queryCopiedTaskList(@RequestBody ProcessDataQueryVO pageVO) {

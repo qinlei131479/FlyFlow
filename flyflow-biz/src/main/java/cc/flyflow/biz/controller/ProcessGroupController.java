@@ -2,6 +2,7 @@ package cc.flyflow.biz.controller;
 
 import cc.flyflow.biz.entity.ProcessGroup;
 import cc.flyflow.biz.service.IProcessGroupService;
+import cc.flyflow.inner.api.annos.WebResponseEncrypt;
 import cc.flyflow.inner.api.config.log.ApiLogAnno;
 import cc.flyflow.outer.api.dto.R;
 import cn.dev33.satoken.annotation.SaCheckPermission;
@@ -34,6 +35,7 @@ public class ProcessGroupController {
 
     @Operation(summary = "组列表", description = "组列表")
     @GetMapping("list")
+    @WebResponseEncrypt
     public R<List<ProcessGroup>> queryList() {
         return processGroupService.queryList();
     }

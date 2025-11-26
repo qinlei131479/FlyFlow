@@ -215,7 +215,8 @@ public class LoginServiceImpl implements ILoginService {
      */
     @Override
     public R<LoginUrlDto> getLoginUrl() {
-        return R.success(LoginStrategyFactory.getStrategy().getLoginUrl());
+        LoginUrlDto loginUrlDto = LoginStrategyFactory.getStrategy().getLoginUrl();
+        return R.success(loginUrlDto);
     }
 
     /**

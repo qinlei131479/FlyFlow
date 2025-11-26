@@ -2,6 +2,8 @@ package cc.flyflow.biz.controller;
 
 import cc.flyflow.biz.service.IProcessService;
 import cc.flyflow.biz.vo.ProcessVO;
+import cc.flyflow.inner.api.annos.WebRequestDecrypt;
+import cc.flyflow.inner.api.annos.WebResponseEncrypt;
 import cc.flyflow.inner.api.config.log.ApiLogAnno;
 import cc.flyflow.outer.api.constants.ValidGroup;
 import cc.flyflow.outer.api.dto.PageQueryDto;
@@ -71,6 +73,7 @@ public class ProcessController {
 
     @Operation(summary = "获取详细数据", description = "获取详细数据")
     @GetMapping("getDetail")
+    @WebResponseEncrypt
     public R<ProcessVO> getDetail(String flowId) {
         return processService.getDetail(flowId);
     }
@@ -86,6 +89,7 @@ public class ProcessController {
     @SaCheckPermission({"flow:edit"})
     @Operation(summary = "创建流程", description = "创建流程")
     @PostMapping("create")
+    @WebRequestDecrypt
     @ApiLogAnno(title = "流程管理", desc = "'创建/修改流程:'+#processVO.flowId", flowId = "#processVO.flowId", uniqueId = "#processVO.uniqueId")
     public R<Object> create(@Validated(value = ValidGroup.Crud.Create.class) @RequestBody ProcessVO processVO) {
         return processService.create(processVO);

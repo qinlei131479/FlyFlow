@@ -5,6 +5,8 @@ import cc.flyflow.auth.dto.request.LoginDto;
 import cc.flyflow.auth.dto.response.CaptchaResult;
 import cc.flyflow.auth.dto.response.LoginUrlDto;
 import cc.flyflow.auth.service.ILoginService;
+import cc.flyflow.inner.api.annos.WebRequestDecrypt;
+import cc.flyflow.inner.api.annos.WebResponseEncrypt;
 import cc.flyflow.inner.api.config.log.NotWriteLogAnno;
 import cc.flyflow.inner.api.dto.response.LoginTenantDto;
 import cc.flyflow.inner.api.dto.response.LoginToken;
@@ -67,6 +69,8 @@ public class LoginController {
 
     @Operation(summary = "用户登录", description = "用户登录")
     @SneakyThrows
+    @WebRequestDecrypt
+    @WebResponseEncrypt
     @PostMapping("index")
     public R<LoginToken> login(@RequestBody LoginDto user) {
 
@@ -85,6 +89,8 @@ public class LoginController {
     @Operation(summary = "h5用户登录", description = "h5用户登录")
     @SneakyThrows
     @PostMapping("h5")
+    @WebRequestDecrypt
+    @WebResponseEncrypt
     public R<LoginToken> loginAtH5(@RequestBody LoginDto user) {
 
         return loginService.loginAtH5(user);
@@ -101,6 +107,7 @@ public class LoginController {
     @Operation(summary = "用户token自动登录", description = "用户token自动登录")
     @SneakyThrows
     @GetMapping("token")
+    @WebResponseEncrypt
     public R<LoginToken> loginByToken(String token) {
 
         return loginService.loginByToken(token);
@@ -129,6 +136,7 @@ public class LoginController {
 
     @Operation(summary = "钉钉登录", description = "钉钉登录")
     @GetMapping("/dd")
+    @WebResponseEncrypt
     public R<LoginToken> loginAtDingTalk(String authCode) {
         return loginService.loginAtDingTalk(authCode);
     }
@@ -153,6 +161,8 @@ public class LoginController {
 
     @Operation(summary = "获取登录参数", description = "获取登录参数")
     @PostMapping("/getLoginParam")
+    @WebRequestDecrypt
+    @WebResponseEncrypt
     public R<Object> getLoginParam(@RequestBody Map<String, Object> paramMap) {
         return loginService.getLoginParam(paramMap);
     }

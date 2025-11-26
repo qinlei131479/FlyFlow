@@ -1,5 +1,6 @@
 package cc.flyflow.upms.controller;
 
+import cc.flyflow.inner.api.annos.WebResponseEncrypt;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cc.flyflow.upms.dto.request.*;
@@ -98,6 +99,7 @@ public class UserController {
 
     @Operation(summary = "获取当前用户详细信息", description = "获取当前用户详细信息")
     @SneakyThrows
+    @WebResponseEncrypt
     @GetMapping("getCurrentUserDetail")
     public R<CurrentUserDetail> getCurrentUserDetail() {
 

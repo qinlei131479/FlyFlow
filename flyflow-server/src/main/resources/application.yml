@@ -181,3 +181,9 @@ office:
 seal:
   jks-path: classpath:root/root.jks
   jks-password: 123456
+
+
+# 是否开启接口加密
+request-encrypt:
+  enable: false
+  key:

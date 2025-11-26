@@ -6,6 +6,8 @@ import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
 import cc.flyflow.biz.vo.node.NodeImageVO;
+import cc.flyflow.inner.api.annos.WebRequestDecrypt;
+import cc.flyflow.inner.api.annos.WebResponseEncrypt;
 import cc.flyflow.inner.api.config.log.ApiLogAnno;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
@@ -50,6 +52,7 @@ public class ProcessInstanceController {
 
     @Operation(summary = "启动流程", description = "启动流程")
     @SneakyThrows
+    @WebRequestDecrypt
     @PostMapping("startProcessInstance")
     @ApiLogAnno(title = "发起流程", desc = "'发起了一个流程实例:'+#processInstanceParamDto.uniqueId", flowId =
             "#processInstanceParamDto" +
@@ -133,6 +136,7 @@ public class ProcessInstanceController {
     @Operation(summary = "显示流程图", description = "显示流程图")
     @SneakyThrows
     @GetMapping("showImg")
+    @WebResponseEncrypt
     public R<NodeImageVO> showImg(String procInsId) {
         return processInstanceService.showImg(procInsId);
     }
@@ -196,6 +200,7 @@ public class ProcessInstanceController {
     @Operation(summary = "催办", description = "催办")
     @SneakyThrows
     @PostMapping("urgeProcessInstance")
+    @WebRequestDecrypt
     public R<Object> urgeProcessInstance(@RequestBody TaskParamDto completeParamDto) {
 
         return processInstanceService.urgeProcessInstance(completeParamDto);
