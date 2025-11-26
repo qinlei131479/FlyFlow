@@ -21,6 +21,15 @@
 
 
     <dependencies>
+
+        <!--        <dependency>-->
+        <!--            <groupId>cc.flyflow</groupId>-->
+        <!--            <artifactId>flyflow-rocketmq</artifactId>-->
+        <!--        </dependency>-->
+        <dependency>
+            <groupId>cc.flyflow</groupId>
+            <artifactId>flyflow-mq</artifactId>
+        </dependency>
         <dependency>
             <groupId>cc.flyflow</groupId>
             <artifactId>flyflow-cert</artifactId>

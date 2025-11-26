@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * @className: DictTypeApiImpl
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/28 16:46
  * @Version: 1.0
  * @description:

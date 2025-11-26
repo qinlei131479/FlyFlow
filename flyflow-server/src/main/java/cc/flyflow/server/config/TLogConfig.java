@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2024/11/27 9:26
  */

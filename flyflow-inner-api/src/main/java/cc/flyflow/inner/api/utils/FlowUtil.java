@@ -18,7 +18,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.PROCESS
 import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.STARTER_USER;
 
 /**
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2024/5/24 9:53
  */
@@ -69,11 +69,11 @@ public class FlowUtil {
                 log.info("开始调用接口前置校验：flowId--{}  paramMap---{} flowSettingDto---{}", flowId,
                         JsonUtil.toJSONString(paramMap), JsonUtil.toJSONString(flowSettingDto));
                 String result = HttpUtil.flowExtensionHttpRequest(
-                        new HttpUtil.ExtensionHttpRequestParams(frontCheck, paramMap, flowId, processInstanceId, null, null, null, TenantUtil.get(), nodeId, null, getBizDefineUniqueId(paramMap), null, null));
+                        new HttpUtil.ExtensionHttpRequestParams(frontCheck, paramMap, flowId, processInstanceId, null, null, TenantUtil.get(), nodeId, null, getBizDefineUniqueId(paramMap), null, null));
 
 
                 if (CharSequenceUtil.isNotBlank(result)) {
-                    return JsonUtil.parseObject(result, new JsonUtil.TypeReference<R<Object>>() {
+                    return JsonUtil.parseObject(result, new JsonUtil.TypeReference<>() {
                     });
                 } else {
                     return R.fail("网络连接异常");

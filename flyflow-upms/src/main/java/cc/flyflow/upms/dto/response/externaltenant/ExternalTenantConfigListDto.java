@@ -8,7 +8,7 @@ import lombok.Data;
  * 外部对接配置列表返回值对象
  *
  * @className: CreateExternalTenantConfigDto
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/6/25 14:19
  * @Version: 1.0
  * @description:

@@ -5,7 +5,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * @author huiju
+ * @author xiaoge
  */
 @EqualsAndHashCode(callSuper = true)
 @Data

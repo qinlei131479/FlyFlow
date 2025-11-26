@@ -7,6 +7,7 @@ import cc.flyflow.upms.dto.request.workdate.WorkDateParam;
 import cc.flyflow.upms.entity.WorkDate;
 import cc.flyflow.upms.mapper.WorkDateMapper;
 import cc.flyflow.upms.service.IWorkDateService;
+import cc.flyflow.upms.service.SyncTenantApi;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.text.CharSequenceUtil;
@@ -21,9 +22,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * @author xiaoge
+ */
 @Component
 @Slf4j
-public class WorkDateServiceImpl extends ServiceImpl<WorkDateMapper, WorkDate> implements IWorkDateService {
+public class WorkDateServiceImpl extends ServiceImpl<WorkDateMapper, WorkDate> implements IWorkDateService, SyncTenantApi {
+
+
 
     /**
      * 根据当前日期计算多少个工作日之后的日期
@@ -37,7 +43,7 @@ public class WorkDateServiceImpl extends ServiceImpl<WorkDateMapper, WorkDate> i
         return TenantManager.withoutTenantCondition(() -> {
 
 
-            Date current = ObjectUtil.defaultIfNull(startDate,new Date());
+            Date current = ObjectUtil.defaultIfNull(startDate, new Date());
 
             List<WorkDate> workDateList = this.queryChain()
                     .orderBy(WorkDate::getDate, true)
@@ -48,7 +54,7 @@ public class WorkDateServiceImpl extends ServiceImpl<WorkDateMapper, WorkDate> i
                             WorkDate::getType));
             int num = 0;
             int index = 1;
-            while (num<day) {
+            while (num < day) {
 
 
                 //增加天数
@@ -74,6 +80,7 @@ public class WorkDateServiceImpl extends ServiceImpl<WorkDateMapper, WorkDate> i
 
     /**
      * 判断周一到周五是否是休息日
+     *
      * @param dateTypeMap
      * @param dateTime
      * @param num
@@ -89,6 +96,7 @@ public class WorkDateServiceImpl extends ServiceImpl<WorkDateMapper, WorkDate> i
 
     /**
      * 判断周末是否是工作日
+     *
      * @param dateTypeMap
      * @param dateTime
      * @param num
@@ -188,5 +196,21 @@ public class WorkDateServiceImpl extends ServiceImpl<WorkDateMapper, WorkDate> i
                 .eq(WorkDate::getId, workDate.getId()).remove();
 
         return R.success();
+    }
+
+    @Override
+    public void syncTenantData(String tenantId) {
+        TenantManager.withoutTenantCondition(()->{
+            List<WorkDate> workDateList = this.queryChain()
+                    .eq(WorkDate::getTenantId, "default")
+                    .list();
+            for (WorkDate workDate : workDateList) {
+                workDate.setId(null);
+                workDate.setCreateTime(null);
+                workDate.setUpdateTime(null);
+                workDate.setTenantId(tenantId);
+                this.save(workDate);
+            }
+        });
     }
 }

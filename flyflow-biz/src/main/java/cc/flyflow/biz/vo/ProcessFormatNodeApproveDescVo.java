@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * 节点审批描述对象
  *
- * @author Huijun Zhao
+ * @author xiaoge
  * @description
  * @date 2023-08-10 10:15
  */

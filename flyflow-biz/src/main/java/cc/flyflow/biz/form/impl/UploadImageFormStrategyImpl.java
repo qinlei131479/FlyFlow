@@ -201,7 +201,7 @@ public class UploadImageFormStrategyImpl implements InitializingBean, FormStrate
     public String getProcessInstanceExcelShow(String s) {
         List<UploadValue> list = JsonUtil.parseArray(s, UploadValue.class);
 
-        return list.stream().map(w -> w.getUrl()).collect(Collectors.joining("\r\n\r\n\r\n\r\n"));
+        return list.stream().map(UploadValue::getUrl).collect(Collectors.joining("\r\n\r\n\r\n\r\n"));
 
     }
 

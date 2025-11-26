@@ -11,7 +11,7 @@ import java.util.Map;
 /**
  * 实体修改数据库事件
  *
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2024/11/15 14:30
  */

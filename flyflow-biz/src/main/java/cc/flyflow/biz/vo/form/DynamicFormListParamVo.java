@@ -60,6 +60,7 @@ public class DynamicFormListParamVo {
 
     @Schema(description = "节点id")
     private String nodeId;
+    private String mainNodeId;
 
     /**
      * 来源  现在有值就是start 表示来自发起

@@ -3,7 +3,7 @@ package cc.flyflow.biz.vo;
 import lombok.Data;
 
 /**
- * @author Huijun Zhao
+ * @author xiaoge
  * @description
  * @date 2023-11-02 10:20
  */

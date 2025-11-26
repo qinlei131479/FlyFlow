@@ -6,7 +6,7 @@ import lombok.Data;
 /**
  * 工作流中 延迟时间配置对象
  *
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2025/1/17 23:56
  */

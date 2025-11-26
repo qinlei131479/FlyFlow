@@ -113,15 +113,7 @@ public class FlyFlowConstant {
         public static final String DD = "dd";
         //        飞书
         public static final String FS = "fs";
-        //        钉钉sass
-        public static final String DD_SASS = "ddsass";
-        //普通http请求
-        public static final String HTTP = "http";
-        //对接ui框架smart admin
-        public static final String SMART_ADMIN = "SmartAdmin";
-        //若依对接
-        public static final String RUO_YI = "RuoYi";
-        public static final String JEE_SITE = "JeeSite";
+
     }
 
     /**
@@ -132,10 +124,16 @@ public class FlyFlowConstant {
         //节点的执行id 临时存储key
         public static final String NODE_EXECUTION_TEMP_ID_KEY = "FLYFLOW:node_execution_TEMP_id_temp:{}";
 
-        //流程变量更新key
-        public static final String FLOW_VARIABLE_EVENT_KEY = "FLYFLOW:flow_variable:{}";
+        //流程变量更新表单key
+        public static final String FLOW_VARIABLE_EVENT_FORM_ITEM_KEY = "FLYFLOW:flowVariableEvent:formItem:{}";
+        //流程变量更新了 存储flowId和uniqueId的关系
+        public static final String FLOW_VARIABLE_EVENT_FLOWID_UNIQUEID_KEY = "FLYFLOW:flowVariableEvent:flowIdUniqueId:{}";
         //定时任务刷新签章证书 此key防止分布式环境 重复生成
         public static final String REFRESH_CERT_BY_TASK_KEY = "FLYFLOW:refreshCertUniqueKey";
+        //流程中的主节点缓存
+        public static final String FLOW_MAIN_NODE_ID_CACHE = "FLYFLOW:Cache:MainNodeId:{}:{}";
+        //流程定义id缓存
+        public static final String FLOW_ID_CACHE = "FLYFLOW:Cache:FlowId:{}:{}";
 
         /**
          * 系统版本号 redis key
@@ -150,11 +148,6 @@ public class FlyFlowConstant {
          */
         public static final String START_PROCESS_LIMIT_KEY = "FLYFLOW:START:LIMIT:{}";
 
-        //流程唯一id
-        public static final String REDIS_KEY_OF_FLOW_UNIQUE_ID = "FLYFLOW:FLOW_UNIQUE_ID:{}";
-
-        //动态表单
-        public static final String DYNAMIC_FORM_KEY = "FLYFLOW:DYNAMIC_FORM_KEY:{}:{}";
 
         //流程编码
         public static final String BIZ_CODE = "FLYFLOW:PROCESS:BIZ_CODE:{}:{}";
@@ -372,6 +365,10 @@ public class FlyFlowConstant {
 
         //是否是节点开始
         public static final String IS_NODE_START_KEY = "isNodeStart";
+        //分组审批用户顺序
+        public static final String GROUP_APPROVAL_USER_INDEX = "groupApprovalUserIndex";
+        //分组审批子节点id
+        public static final String GROUP_APPROVAL_CHILD_NODE_ID = "groupApprovalChildNodeId";
         //是否是节点结束
         public static final String IS_NODE_END_KEY = "isNodeEnd";
         //跨租户id
@@ -444,6 +441,8 @@ public class FlyFlowConstant {
         public static final String NODE_TYPE = "nodeType";
         //节点唯一id
         public static final String NODE_UNIQUE_ID = "FlyFLow_Unique_Node_Id";
+        //flyflow的节点唯一id
+        public static final String MAIN_NODE_UNIQUE_ID = "FlyFLow_Main_Unique_Node_Id";
 
         //签署合同 任务下的印章类型
         public static final String SIGN_CONTRACT_TASK_SEAL_TYPE = "FlyFlowSignContractSealType";
@@ -507,6 +506,8 @@ public class FlyFlowConstant {
         public static final String READ = "R";
         //编辑
         public static final String EDIT = "E";
+        //必填
+        public static final String REQUIRED = "M";
         //，默认权限
         public static final String DEFAULT = "D";
     }
@@ -625,5 +626,15 @@ public class FlyFlowConstant {
         public static final int INPUT = 1;
         //来自表单
         public static final int FORM = 2;
+    }
+    /**
+     *  是否是主业务节点的开始结束节点
+     */
+    @NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
+    public static class ProcessMainNodeStartEndType {
+        //开始
+        public static final int START = 1;
+        //结束
+        public static final int END = 2;
     }
 }

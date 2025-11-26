@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 /**
  * 代理用户控制器
  *
- * @author huiju
+ * @author xiaoge
  */
 
 @RestController

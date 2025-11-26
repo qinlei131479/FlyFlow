@@ -12,7 +12,7 @@ import java.util.List;
  * 创建代理用户参数
  *
  * @className: AgentUserQueryListParam
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/7/18 20:27
  * @Version: 1.0
  * @description:

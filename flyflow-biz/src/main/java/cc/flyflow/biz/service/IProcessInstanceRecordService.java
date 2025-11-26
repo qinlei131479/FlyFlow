@@ -8,7 +8,7 @@ import com.mybatisflex.core.service.IService;
  * 流程记录 服务类
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-05-07
  */
 public interface IProcessInstanceRecordService extends IService<ProcessInstanceRecord> {

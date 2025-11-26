@@ -13,6 +13,7 @@ public enum NodeTypeEnum implements IBaseEnum<Integer> {
     MERGE_GATEWAY("聚合网关", -2, false),
 
     APPROVAL("审批节点", 1, false),
+    GROUP_APPROVAL("分组审批", 22, false),
     CROSS_TENANT_APPROVAL("跨租户审批节点", 20, false),
     CROSS_TENANT_HANDLE("跨租户办理节点", 21, false),
     HANDLE("办理节点", 17, false),

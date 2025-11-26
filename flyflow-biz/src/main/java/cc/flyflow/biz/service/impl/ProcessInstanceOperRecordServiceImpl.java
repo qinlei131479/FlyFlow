@@ -21,10 +21,10 @@ import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -38,7 +38,7 @@ import java.util.List;
 import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.START_NODE;
 
 /**
- * @author Huijun Zhao
+ * @author xiaoge
  * @description
  * @date 2023-11-03 17:46
  */
@@ -82,9 +82,12 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
         }
 
         TaskResultDto taskResultDto = taskResultDtoR.getData();
-        Assert.isFalse(StrUtil.isBlankIfStr(taskResultDto.getNodeUniqueId()));
+
+        Assert.notBlank(Convert.toStr(taskResultDto.getNodeUniqueId()));
+
 
         processInstanceOperRecord.setNodeId(taskResultDto.getNodeId());
+        processInstanceOperRecord.setMainNodeId(taskResultDto.getMainNodeId());
         processInstanceOperRecord.setNodeName(taskResultDto.getNodeName());
         processInstanceOperRecord.setFlowId(taskResultDto.getFlowId());
         processInstanceOperRecord.setContractUrl(taskParamDto.getContractUrl());
@@ -207,6 +210,7 @@ public class ProcessInstanceOperRecordServiceImpl extends ServiceImpl<ProcessIns
         processInstanceOperRecord.setProcessInstanceId(processInstanceId);
         processInstanceOperRecord.setFlowId(flowId);
         processInstanceOperRecord.setNodeId(START_NODE);
+        processInstanceOperRecord.setMainNodeId(START_NODE);
         processInstanceOperRecord.setProcessTenantId(TenantUtil.get());
         processInstanceOperRecord.setTenantId(TenantUtil.get());
         processInstanceOperRecord.setNodeName("开始");

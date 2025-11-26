@@ -4,7 +4,7 @@ import lombok.Data;
 
 /**
  * @className: EditTenantParam
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/29 11:20
  * @Version: 1.0
  * @description:

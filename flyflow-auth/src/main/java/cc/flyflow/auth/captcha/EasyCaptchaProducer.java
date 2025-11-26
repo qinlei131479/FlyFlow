@@ -12,7 +12,7 @@ import java.awt.*;
 /**
  * 验证码生成器
  *
- * @author haoxr
+ * @author xiaoge
  * @since 2023/03/24
  */
 

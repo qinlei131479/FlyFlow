@@ -73,6 +73,7 @@ public class TaskParamDto {
 
     @Schema(description = "节点id")
     private String nodeId;
+    private String mainNodeId;
     /**
      * 添加子流程发起人
      */

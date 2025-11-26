@@ -27,7 +27,7 @@ import static cc.flyflow.upms.entity.table.RoleMenuTableDef.ROLE_MENU;
  * 角色和菜单关联表 服务实现类
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-06-10
  */
 @Service

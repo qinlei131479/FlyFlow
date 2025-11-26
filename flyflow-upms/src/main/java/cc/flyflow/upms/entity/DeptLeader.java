@@ -12,7 +12,7 @@ import lombok.Setter;
 /**
  * 部门-主管表
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-12-27
  */
 @Getter

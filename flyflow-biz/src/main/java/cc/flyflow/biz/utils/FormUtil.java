@@ -441,7 +441,6 @@ public class FormUtil {
 
                 handleRemoteUrlDynamicFormData(lists, resultConfigList, jsonObject, resultDict);
 
-//                formItemVO.getProps().setValue(lists);
                 return;
             }
             //分栏表单
@@ -452,7 +451,6 @@ public class FormUtil {
                 for (List<FormItemVO> list : lists) {
                     handleRemoteUrlDynamicFormData(list, resultConfigList, jsonObject, resultDict);
                 }
-//                formItemVO.getProps().setValue(lists);
                 return;
             }
             if (formItemVO.getType().equals(FormTypeEnum.TABLE_LAYOUT.getValue())) {
@@ -464,28 +462,12 @@ public class FormUtil {
                         handleRemoteUrlDynamicFormData(formItemVOS, resultConfigList, jsonObject, resultDict);
                     }
                 }
-//                formItemVO.getProps().setValue(lists);
                 return;
             }
-            if (formItemVO.getType().equals(FormTypeEnum.LAYOUT.getValue())) {
-                //明细表单布局
-//                Object value = formItemVO.getProps().getValue();
-//                List<List<FormItemVO>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
-//                        new JsonUtil.TypeReference<List<List<FormItemVO>>>() {
-//                        });
-//                formItemVO.getProps().setValue(lists);
-            }
 
-            if (formItemVO.getType().equals(FormTypeEnum.CHILD_FORM_LAYOUT.getValue())) {
-                //明细表单布局
-//                Object value = formItemVO.getProps().getValue();
-//                List<List<List<List<FormItemVO>>>> lists = JsonUtil.parseObject(JsonUtil.toJSONString(value),
-//                        new JsonUtil.TypeReference<List<List<List<List<FormItemVO>>>>>() {
-//                        });
-//                formItemVO.getProps().setValue(lists);
-            }
-            //设置禁止单选多选等再次远程加载
-//            formItemVO.getProps().setReloadRemoteDataFlag(-1L);
+
+
+
 
             Dict r = Dict.create();
 
@@ -507,7 +489,7 @@ public class FormUtil {
                 String contentConfig = httpSettingData.getContentConfig();
 
 
-                if (CharSequenceUtil.equalsAny(contentConfig, "perm", "required")) {
+                if (CharSequenceUtil.equalsAny(contentConfig, "perm")) {
                     r.set(contentConfig, o);
 
 
@@ -535,9 +517,9 @@ public class FormUtil {
 
         Dict r = Dict.create();
 
-        Dict propsDict = Dict.create().set("reloadRemoteDataFlag", -1L);
         //默认标记不需要重新加载数据
-//        formItemVO.getProps().setReloadRemoteDataFlag(-1L);
+        Dict propsDict = Dict.create().set("reloadRemoteDataFlag", -1L);
+
         //处理条件是否匹配
         for (FormItemVO.DynamicFormConfig formConfig : dynamicFormConfig1) {
             if (formConfig.getCondition() == null || CollUtil.isEmpty(formConfig.getCondition().getConditionList())) {
@@ -565,7 +547,7 @@ public class FormUtil {
             conditionMatchDto.setParamMap(p);
 
             Boolean match = CoreHttpUtil.checkConditionMatch(conditionMatchDto).getData();
-            if (match.booleanValue()) {
+            if (match) {
                 List<FormItemVO.DynamicFormConfig.FormConfig> list = formConfig.getList();
                 for (FormItemVO.DynamicFormConfig.FormConfig config : list) {
 
@@ -643,10 +625,6 @@ public class FormUtil {
                         formItemVO.getId(), value);
             }
 
-
-        } else if (CharSequenceUtil.equalsAny(contentConfig, "required")) {
-            log.info("{}={} 表单值：{}", contentConfig, value, JsonUtil.toJSONString(paramMap));
-            changeDict.set(contentConfig, value);
 
         } else if (CharSequenceUtil.equalsAny(contentConfig, "clearData")) {
             //清空数据

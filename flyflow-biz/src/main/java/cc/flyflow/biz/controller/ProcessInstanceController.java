@@ -6,9 +6,12 @@ import cc.flyflow.biz.vo.ProcessDataQueryVO;
 import cc.flyflow.biz.vo.ProcessInstanceCopyVo;
 import cc.flyflow.biz.vo.ProcessInstanceRecordVO;
 import cc.flyflow.biz.vo.node.NodeImageVO;
+import cc.flyflow.inner.api.annos.WebRequestDecrypt;
+import cc.flyflow.inner.api.annos.WebResponseEncrypt;
 import cc.flyflow.inner.api.config.log.ApiLogAnno;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
+import cc.flyflow.outer.api.dto.processinstance.StartProcessInstanceParam;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import io.swagger.v3.oas.annotations.Operation;
@@ -17,12 +20,14 @@ import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 /**
  * 流程实例接口
+ * @author xiaoge
  */
 
 @Tag(name = "流程实例接口", description = "流程实例接口")
@@ -36,19 +41,6 @@ public class ProcessInstanceController {
     @Resource
     private IProcessInstanceUserCopyService processInstanceUserCopyService;
 
-    /**
-     * 消息通知事件
-     *
-     * @param messageDto
-     * @return
-     */
-
-
-    @Operation(summary = "消息通知事件", description = "消息通知事件")
-    @PostMapping("notifyMsgEvent")
-    public R<Object> notifyMsgEvent(@RequestBody ProcessNotifyMessageDto messageDto) {
-        return processInstanceService.notifyMsgEvent(messageDto);
-    }
 
     /**
      * 启动流程
@@ -60,13 +52,14 @@ public class ProcessInstanceController {
 
     @Operation(summary = "启动流程", description = "启动流程")
     @SneakyThrows
+    @WebRequestDecrypt
     @PostMapping("startProcessInstance")
     @ApiLogAnno(title = "发起流程", desc = "'发起了一个流程实例:'+#processInstanceParamDto.uniqueId", flowId =
             "#processInstanceParamDto" +
                     ".flowId", uniqueId =
             "#processInstanceParamDto" +
                     ".uniqueId")
-    public R<Object> startProcessInstance(@RequestBody ProcessInstanceParamDto processInstanceParamDto) {
+    public R<Object> startProcessInstance(@Validated @RequestBody StartProcessInstanceParam processInstanceParamDto) {
         return processInstanceService.startProcessInstance(processInstanceParamDto);
     }
 
@@ -143,6 +136,7 @@ public class ProcessInstanceController {
     @Operation(summary = "显示流程图", description = "显示流程图")
     @SneakyThrows
     @GetMapping("showImg")
+    @WebResponseEncrypt
     public R<NodeImageVO> showImg(String procInsId) {
         return processInstanceService.showImg(procInsId);
     }
@@ -206,6 +200,7 @@ public class ProcessInstanceController {
     @Operation(summary = "催办", description = "催办")
     @SneakyThrows
     @PostMapping("urgeProcessInstance")
+    @WebRequestDecrypt
     public R<Object> urgeProcessInstance(@RequestBody TaskParamDto completeParamDto) {
 
         return processInstanceService.urgeProcessInstance(completeParamDto);

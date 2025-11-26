@@ -6,12 +6,13 @@ import cc.flyflow.biz.service.IProcessInstanceCopyService;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategyFactory;
 import cc.flyflow.biz.strategy.node.NodeStrategy;
+import cc.flyflow.biz.vo.node.NodeFormatUserCombineVo;
 import cc.flyflow.biz.vo.node.NodeFormatUserVo;
 import cc.flyflow.biz.vo.node.NodeShowVo;
+import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
-import cc.flyflow.inner.api.dto.node.CopyNode;
-import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
@@ -38,14 +39,16 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
     }
 
     @Override
-    public void handleNodeShow(Map<String, Object> paramMap, String nodeId, List<NodeFormatUserVo> nodeFormatUserVoList,
-                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId, String currentNodeIdOfTask, String currentNodeUniqueIdOfTask) {
-        CopyNode superUserNode = (CopyNode) node;
+    public void handleNodeShow(Map<String, Object> paramMap, String mainNodeId,
+                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId, String currentMainNodeIdOfTask, String currentNodeUniqueIdOfTask, String currentNodeIdOfTask, String currentMainNodeUniqueIdOfTask) {
+        SuperUserNode superUserNode = (SuperUserNode) node;
         Integer assignedType = superUserNode.getAssignedType();
-        if (CharSequenceUtil.isAllNotBlank(processInstanceId, node.getNodeUniqueId())) {
-            nodeFormatUserVoList.clear();
-            List<NodeFormatUserVo> nodeFormatUserVos = handleDbData(processInstanceId, node.getNodeUniqueId(),
-                    nodeId, processTenantId);
+
+        List<NodeFormatUserVo> nodeFormatUserVoList = new ArrayList<>();
+
+        if (CharSequenceUtil.isAllNotBlank(processInstanceId, node.getMainNodeUniqueId())) {
+            List<NodeFormatUserVo> nodeFormatUserVos = handleDbData(processInstanceId, node.getMainNodeUniqueId(),
+                    mainNodeId, processTenantId);
 
             nodeFormatUserVoList.addAll(nodeFormatUserVos);
 
@@ -55,12 +58,12 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
         } else {
             ApprovalNodeAssignedTypeStrategy strategy = ApprovalNodeAssignedTypeStrategyFactory.getStrategy(assignedType);
             if (strategy != null) {
-                List<NodeUser> nodeUserList = strategy.handle(node, processInstanceId, paramMap, flowId, tenantId, processTenantId);
+                List<NodeUser> nodeUserList = strategy.handle(superUserNode, processInstanceId, paramMap, flowId, tenantId, processTenantId, mainNodeId);
                 List<NodeFormatUserVo> nodeFormatUserVos = buildBatchUser(nodeUserList, false, processTenantId, true);
                 nodeFormatUserVoList.addAll(nodeFormatUserVos);
             }
         }
-
+        nodeVo.setNodeFormatUserCombineVo(new NodeFormatUserCombineVo(nodeFormatUserVoList,new ArrayList<>()));
     }
 
     private List<NodeFormatUserVo> handleDbData(String processInstanceId, String nodeUniqueId,

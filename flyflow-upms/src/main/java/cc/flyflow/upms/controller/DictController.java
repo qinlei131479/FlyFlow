@@ -13,7 +13,7 @@ import java.util.List;
 
 
 /**
- * @author huiju
+ * @author xiaoge
  */
 @RestController
 @RequestMapping(value = {"dict"})

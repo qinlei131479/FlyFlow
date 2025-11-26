@@ -505,8 +505,10 @@ public class LayoutFormStrategyImpl implements InitializingBean, FormStrategy {
         }
 
         formItemVO.setPerm(StrUtil.isBlankIfStr(perm) ? defaultPerm : perm);
-        if (CharSequenceUtil.isNotBlank(editPermReplaced) && CharSequenceUtil.equals(formItemVO.getPerm(),
-                FlyFlowConstant.FormPermClass.EDIT)) {
+        if (CharSequenceUtil.isNotBlank(editPermReplaced) && CharSequenceUtil.equalsAny(formItemVO.getPerm(),
+                FlyFlowConstant.FormPermClass.EDIT,
+                FlyFlowConstant.FormPermClass.REQUIRED
+        )) {
             formItemVO.setPerm(editPermReplaced);
         }
 

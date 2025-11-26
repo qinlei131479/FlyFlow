@@ -6,7 +6,7 @@ import lombok.EqualsAndHashCode;
 /**
  * 子流程中超时设置
  *
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2025/1/26 21:30
  */

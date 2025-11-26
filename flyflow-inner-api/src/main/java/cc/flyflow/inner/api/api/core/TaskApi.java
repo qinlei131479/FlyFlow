@@ -8,7 +8,7 @@ import java.util.Map;
 
 /**
  * @className: TaskApi
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/25 15:55
  * @Version: 1.0
  * @description:
@@ -140,7 +140,7 @@ public interface TaskApi {
      * @param taskParamDto
      * @return
      */
-    R<Object> revoke(TaskParamDto taskParamDto);
+    R<Object> revoke(RevokeTaskParamDto taskParamDto);
 
     /**
      * 当前节点撤回

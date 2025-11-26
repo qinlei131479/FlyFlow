@@ -1,6 +1,7 @@
 package cc.flyflow.inner.api.api.biz;
 
 import cc.flyflow.inner.api.dto.request.AssignUserParamDto;
+import cc.flyflow.inner.api.dto.request.UpdateNodeApproveResultDto;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.processinstance.BuildDataTitleParamDto;
@@ -13,7 +14,7 @@ import java.util.Set;
 
 /**
  * @className: BizApi
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/29 16:07
  * @Version: 1.0
  * @description:
@@ -485,5 +486,11 @@ public interface BizApi {
      */
     R<String> buildProcessInstanceDataTitle(BuildDataTitleParamDto buildDataTitleParamDto);
 
+    /**
+     * 修改审批节点的审批结果
+     * @param approveResultDto 参数
+     * @return
+     */
+    R<Object> updateNodeApproveResult(UpdateNodeApproveResultDto approveResultDto);
 
 }

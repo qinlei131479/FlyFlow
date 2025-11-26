@@ -3,7 +3,7 @@ package cc.flyflow.inner.api.dto.node.config;
 import lombok.Data;
 
 /**
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2024/6/28 22:54
  */

@@ -20,7 +20,7 @@ import java.util.List;
 /**
  * 岗位
  *
- * @author huiju
+ * @author xiaoge
  */
 @RestController
 @RequestMapping(value = {"post"})

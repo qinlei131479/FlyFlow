@@ -5,7 +5,7 @@ import com.mybatisflex.core.BaseMapper;
 
 /**
  *
- * @author Vincent
+ * @author xiaoge
  */
 public interface ExternalTenantConfigMapper extends BaseMapper<ExternalTenantConfig> {
 

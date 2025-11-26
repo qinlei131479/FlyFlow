@@ -4,7 +4,7 @@ import cc.flyflow.outer.api.dto.R;
 
 /**
  * @className: ExternalTenantConfigApi
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/28 22:43
  * @Version: 1.0
  * @description:

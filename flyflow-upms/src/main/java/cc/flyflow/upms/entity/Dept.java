@@ -14,7 +14,7 @@ import lombok.Setter;
  * 部门表
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-07-06
  */
 @Getter

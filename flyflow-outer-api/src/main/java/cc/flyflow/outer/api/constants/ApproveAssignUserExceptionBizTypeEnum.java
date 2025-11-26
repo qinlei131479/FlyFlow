@@ -5,7 +5,7 @@ import lombok.Getter;
 
 /**
  * @className: ApproveAssignUserExceptionTypeEnum
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/7/16 20:56
  * @Version: 1.0
  * @description:

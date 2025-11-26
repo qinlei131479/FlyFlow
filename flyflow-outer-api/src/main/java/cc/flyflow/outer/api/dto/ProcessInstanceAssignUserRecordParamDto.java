@@ -50,6 +50,16 @@ public class ProcessInstanceAssignUserRecordParamDto {
      * 节点唯一id
      */
     private String nodeUniqueId;
+
+    /**
+     * 主id  即flyflow的节点id
+     */
+    private String mainNodeId;
+
+    /**
+     * 业务节点唯一id
+     */
+    private String mainNodeUniqueId;
     /**
      * 用户id
      */

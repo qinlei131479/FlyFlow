@@ -13,7 +13,7 @@ import lombok.experimental.Accessors;
 /**
  * 执行人异常记录
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-07-06
  */
 @Schema(description = "执行人异常记录")
@@ -23,8 +23,16 @@ import lombok.experimental.Accessors;
 @Table(value = "process_instance_assign_user_exception_record", onInsert = InsertEntityListener.class, onUpdate = UpdateEntityListener.class)
 @EqualsAndHashCode(callSuper = true)
 public class ProcessInstanceAssignUserExceptionRecord extends BaseEntity {
-
-
+    /**
+     * 主id  即flyflow的节点id
+     */
+    @com.mybatisflex.annotation.Column("main_node_id_col")
+    private String mainNodeId;
+    /**
+     * 业务节点唯一id
+     */
+    @com.mybatisflex.annotation.Column("main_node_unique_id_col")
+    private String mainNodeUniqueId;
     /**
      * 流程id
      */

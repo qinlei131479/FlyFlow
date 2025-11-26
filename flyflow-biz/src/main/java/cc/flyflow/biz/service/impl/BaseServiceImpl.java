@@ -8,10 +8,7 @@ import cc.flyflow.biz.service.*;
 import cc.flyflow.biz.utils.*;
 import cc.flyflow.biz.vo.*;
 import cc.flyflow.biz.vo.node.NodeShowVo;
-import cc.flyflow.inner.api.dto.node.ApproveNode;
-import cc.flyflow.inner.api.dto.node.Node;
-import cc.flyflow.inner.api.dto.node.RootNode;
-import cc.flyflow.inner.api.dto.node.VoteNode;
+import cc.flyflow.inner.api.dto.node.*;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.*;
 import cc.flyflow.outer.api.dto.*;
@@ -32,7 +29,6 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.io.resource.ClassPathResource;
-import cn.hutool.core.lang.Assert;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.lang.TypeReference;
 import cn.hutool.core.map.MapUtil;
@@ -301,8 +297,10 @@ public class BaseServiceImpl implements IBaseService {
 
 
         String currentUserId = cc.flyflow.inner.api.utils.UserUtil.getCurrentUserId();
+        String currentMainNodeIdOfTask = null;
         String currentNodeIdOfTask = null;
         String currentNodeUniqueIdOfTask = null;
+        String currentMainNodeUniqueIdOfTask = null;
         if (CharSequenceUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
             //有任务的
             R<TaskResultDto> r = CoreHttpUtil.queryTask(nodeFormatParamVo.getTaskId(), currentUserId, processTenantId);
@@ -311,20 +309,22 @@ public class BaseServiceImpl implements IBaseService {
             TaskResultDto taskResultDto = r.getData();
             if (r.isOk() && taskResultDto.getCurrentTask().booleanValue()) {
                 //待办任务
-                currentNodeIdOfTask = taskResultDto.getNodeId();
+                currentMainNodeIdOfTask = taskResultDto.getMainNodeId();
                 currentNodeUniqueIdOfTask = taskResultDto.getNodeUniqueId();
+                currentNodeIdOfTask = taskResultDto.getNodeId();
+                currentMainNodeUniqueIdOfTask = taskResultDto.getMainNodeUniqueId();
                 //判断是不是子流程的发起人任务
                 Object subProcessStarterNode =
                         paramMap.get(FlyFlowConstant.VariableKey.SUB_PROCESS_STARTER_NODE);
                 Object rejectStarterNode = paramMap.get(FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE);
                 disableSelectUser =
                         //不是发起人节点
-                        (!CharSequenceUtil.startWith(currentNodeIdOfTask, FlyFlowConstant.VariableKey.START_NODE))
+                        (!CharSequenceUtil.startWith(currentMainNodeIdOfTask, FlyFlowConstant.VariableKey.START_NODE))
                                 ||
                                 (!(Convert.toBool(subProcessStarterNode, false) && rejectStarterNode == null));
 
-                List<SelectUserNodeConfigDto> list = selectUserNodeConfig.get(currentNodeIdOfTask);
-                if (CollUtil.isEmpty(list) && CharSequenceUtil.startWith(currentNodeIdOfTask, FlyFlowConstant.VariableKey.START_NODE)) {
+                List<SelectUserNodeConfigDto> list = selectUserNodeConfig.get(currentMainNodeIdOfTask);
+                if (CollUtil.isEmpty(list) && CharSequenceUtil.startWith(currentMainNodeIdOfTask, FlyFlowConstant.VariableKey.START_NODE)) {
                     list = selectUserNodeConfig.get(FlyFlowConstant.VariableKey.START_NODE);
                 }
                 if (CollUtil.isNotEmpty(list)) {
@@ -377,7 +377,8 @@ public class BaseServiceImpl implements IBaseService {
                                 .eq(ProcessInstanceOperRecord::getProcessInstanceId,
                                         processInstanceidFinal)
                         );
-                List<ProcessInstanceOperRecord> notBlankList = processInstanceOperRecordList.stream().filter(w -> CharSequenceUtil.isNotBlank(w.getTaskId())).collect(Collectors.toList());
+                List<ProcessInstanceOperRecord> notBlankList = processInstanceOperRecordList.stream()
+                        .filter(w -> CharSequenceUtil.isNotBlank(w.getTaskId())).toList();
                 Map<String, List<SimpleApproveDescDto>> operRecordMap=new HashMap<>();
                 for (ProcessInstanceOperRecord processInstanceOperRecord : notBlankList) {
                     List<SimpleApproveDescDto> simpleApproveDescDtos = operRecordMap.get(processInstanceOperRecord.getTaskId());
@@ -442,7 +443,7 @@ public class BaseServiceImpl implements IBaseService {
         List<NodeShowVo> processNodeShowDtos = NodeFormatUtil.formatProcessNodeShow(nodeDto,
                 CharSequenceUtil.equals(nodeFormatParamVo.getFrom(), "start") ? null : processInstanceId, paramMap,
                 processInstanceNodeRecordParamDtoList, selectUserNodeIdList.stream().map(SelectUserNodeConfigDto::getNodeId).collect(Collectors.toList()), flowId,
-                TenantUtil.get(), processTenantId, taskId, currentNodeIdOfTask, currentNodeUniqueIdOfTask);
+                TenantUtil.get(), processTenantId, taskId, currentMainNodeIdOfTask, currentNodeUniqueIdOfTask, currentNodeIdOfTask, currentMainNodeUniqueIdOfTask);
 
         //开始标记当前用户任务分支
         if (CharSequenceUtil.isNotBlank(nodeFormatParamVo.getTaskId())) {
@@ -453,13 +454,12 @@ public class BaseServiceImpl implements IBaseService {
                             nodeFormatParamVo.getTaskId()));
             if (CollUtil.isNotEmpty(processInstanceAssignUserRecordList)) {
                 ProcessInstanceAssignUserRecord processInstanceAssignUserRecord = processInstanceAssignUserRecordList.get(0);
-                String parentNodeUniqueId = processInstanceAssignUserRecord.getNodeUniqueId();
                 //根据节点执行id去标记节点是否默认的分支
-                Set<String> currentMatchBranchNodeUniqueIdList = new LinkedHashSet<>();
-                NodeFormatUtil.markIsCurrentBranchOfBeforeByTaskNodeExecutionId(processNodeShowDtos, parentNodeUniqueId,
-                        currentMatchBranchNodeUniqueIdList);
+                Set<String> currentMatchBranchMainNodeUniqueIdList = new LinkedHashSet<>();
+                NodeFormatUtil.markIsCurrentBranchOfBeforeByTaskNodeExecutionId(processNodeShowDtos, processInstanceAssignUserRecord.getMainNodeUniqueId(),
+                        currentMatchBranchMainNodeUniqueIdList);
                 NodeFormatUtil.markIsCurrentBranchOfAfterByTaskNodeExecutionId(processNodeShowDtos, flowId, paramMap,
-                        TenantUtil.get(), currentMatchBranchNodeUniqueIdList);
+                        TenantUtil.get(), currentMatchBranchMainNodeUniqueIdList);
             } else {
                 NodeFormatUtil.markIsCurrentBranch(processNodeShowDtos, null, TenantUtil.get(), false, null, flowId, paramMap,
                         false);
@@ -607,7 +607,7 @@ public class BaseServiceImpl implements IBaseService {
             return R.fail("流程不存在");
         }
         //当前节点数据
-        String nodeId = taskResultDto.getNodeId();
+        String nodeId = taskResultDto.getMainNodeId();
         if (CharSequenceUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
             nodeId = FlyFlowConstant.VariableKey.START_NODE;
         }
@@ -636,11 +636,23 @@ public class BaseServiceImpl implements IBaseService {
             taskOperDataResultVO.setOperList(operList);
         }
 
+        if (node instanceof GroupApproveNode groupApproveNode) {
+            List<Object> operList = groupApproveNode.getOperList();
+            taskOperDataResultVO.setOperList(operList);
+        }
+
         taskOperDataResultVO.setNode(node);
         taskOperDataResultVO.setContent(oaForms.getContent());
 
 
         if (node instanceof ApproveNode approveNode) {
+            Boolean needSignature = approveNode.getNeedSignature();
+            Boolean needApproveDesc = approveNode.getNeedApproveDesc();
+            taskOperDataResultVO.setNeedSignature(needSignature);
+            taskOperDataResultVO.setNeedApproveDesc(needApproveDesc);
+        }
+
+        if (node instanceof GroupApproveNode approveNode) {
             Boolean needSignature = approveNode.getNeedSignature();
             Boolean needApproveDesc = approveNode.getNeedApproveDesc();
             taskOperDataResultVO.setNeedSignature(needSignature);
@@ -781,7 +793,9 @@ public class BaseServiceImpl implements IBaseService {
     @Override
     public R<Object> queryVoteResult(VoteResultParamDto taskParamDto) {
 
-        Assert.isFalse(CharSequenceUtil.isBlank(taskParamDto.getNodeUniqueId()));
+        if(CharSequenceUtil.isBlank(taskParamDto.getNodeUniqueId())){
+            return R.fail("流程节点唯一ID不能为空");
+        }
 
         String processInstanceId = taskParamDto.getProcessInstanceId();
 

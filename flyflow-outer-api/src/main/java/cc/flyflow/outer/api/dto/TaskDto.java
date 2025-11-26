@@ -7,7 +7,6 @@ import lombok.Data;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 任务对象
@@ -22,12 +21,7 @@ public class TaskDto {
     @Schema(description = "流程id")
     private String flowId;
 
-    /**
-     * 参数集合
-     */
 
-    @Schema(description = "参数集合")
-    private Map<String, Object> paramMap;
     /**
      * 表单值显示
      */
@@ -72,6 +66,10 @@ public class TaskDto {
 
     @Schema(description = "节点id")
     private String nodeId;
+    /**
+     * 主业务节点id
+     */
+    private String mainNodeId;
     /**
      * 节点类型
      */

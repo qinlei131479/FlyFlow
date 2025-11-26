@@ -27,7 +27,7 @@ import java.io.PrintWriter;
 
 
 /**
- * @author Huijun Zhao
+ * @author xiaoge
  * @description
  * @date 2023-08-04 10:20
  */
@@ -90,7 +90,6 @@ public class LoginInterceptor implements WebMvcConfigurer {
                         "/js/*",
                         "*.ico",
                         "/error",
-                        "/process-instance/notifyMsgEvent",
                         "/file/show/*/*",
                         "/file/show/*",
                         "/koTime",

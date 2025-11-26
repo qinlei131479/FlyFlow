@@ -16,7 +16,7 @@ import java.util.List;
  * 菜单管理 服务类
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-06-10
  */
 public interface IMenuTemplateService extends IService<MenuTemplate> {

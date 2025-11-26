@@ -1,0 +1,46 @@
+package cc.flyflow.plugins.flowable.listeners.event_listener_impl;
+
+import cc.flyflow.plugins.flowable.listeners.EventListenerStrategy;
+import cc.flyflow.plugins.flowable.utils.BizHttpUtil;
+import cn.hutool.core.text.CharSequenceUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
+import org.flowable.common.engine.api.delegate.event.FlowableEvent;
+import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
+import org.springframework.beans.factory.InitializingBean;
+import org.springframework.stereotype.Component;
+
+/**
+ * 实体激活
+ */
+@Slf4j
+@Component
+public class EntityActivatedEventListener implements EventListenerStrategy, InitializingBean {
+    /**
+     * 处理数据
+     *
+     * @param event
+     * @return
+     */
+    @Override
+    public void handle(FlowableEvent event) {
+        org.flowable.engine.delegate.event.impl.FlowableEntityEventImpl flowableEntityEvent = (org.flowable.engine.delegate.event.impl.FlowableEntityEventImpl) event;
+        Object entity = flowableEntityEvent.getEntity();
+        if (entity instanceof ExecutionEntityImpl executionEntity) {
+            String processInstanceId = executionEntity.getProcessInstanceId();
+            String activityId = executionEntity.getActivityId();
+            if (CharSequenceUtil.isBlank(activityId)) {
+                BizHttpUtil.activeProcessInstanceId(processInstanceId, executionEntity.getTenantId());
+            }
+
+        }
+
+
+    }
+
+    @Override
+    public void afterPropertiesSet() throws Exception {
+        afterPropertiesSet(FlowableEngineEventType.ENTITY_ACTIVATED.toString());
+
+    }
+}

@@ -8,7 +8,7 @@ import com.mybatisflex.core.BaseMapper;
  * 流程发起人 Mapper 接口
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-05-30
  */
 public interface ProcessStarterMapper extends BaseMapper<ProcessStarter> {

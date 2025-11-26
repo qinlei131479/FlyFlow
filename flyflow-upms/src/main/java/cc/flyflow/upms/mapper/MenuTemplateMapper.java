@@ -8,7 +8,7 @@ import com.mybatisflex.core.BaseMapper;
  * 菜单管理 Mapper 接口
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-06-10
  */
 public interface MenuTemplateMapper extends BaseMapper<MenuTemplate> {

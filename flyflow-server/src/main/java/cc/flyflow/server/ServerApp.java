@@ -15,15 +15,15 @@ import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 @Slf4j
-@MapperScan(basePackages = {"cc.flyflow.*.mapper"})
+@MapperScan(basePackages = {"cc.flyflow.*.mapper","cc.flyflow.plugins.*.mapper"})
 @SpringBootApplication(scanBasePackages = {
         "cc.flyflow.upms",
         "cc.flyflow.server",
-        "cc.flyflow.contract",
-        "cc.flyflow.file",
-        "cc.flyflow.cert",
+        "cc.flyflow.plugins.contract",
+        "cc.flyflow.plugins.file",
+        "cc.flyflow.plugins.cert",
         "cc.flyflow.biz",
-        "cc.flyflow.flowable",
+        "cc.flyflow.plugins.flowable",
         "cc.flyflow.inner.api",
         "cc.flyflow.auth",
         "org.resrun.sdk"})

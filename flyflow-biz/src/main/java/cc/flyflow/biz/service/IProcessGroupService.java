@@ -11,7 +11,7 @@ import java.util.List;
  * 服务类
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-05-25
  */
 public interface IProcessGroupService extends IService<ProcessGroup> {

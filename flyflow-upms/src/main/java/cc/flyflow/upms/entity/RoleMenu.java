@@ -15,7 +15,7 @@ import lombok.experimental.Accessors;
  * 角色和菜单关联表
  * </p>
  *
- * @author Vincent
+ * @author xiaoge
  * @since 2023-07-06
  */
 @Schema(description = "<p> 角色和菜单关联表 </p>")

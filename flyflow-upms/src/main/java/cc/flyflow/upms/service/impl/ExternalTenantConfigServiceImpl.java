@@ -34,7 +34,7 @@ import static cc.flyflow.upms.entity.table.TenantTableDef.TENANT;
 
 /**
  * @className: ExternalTenantConfigServiceImpl
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/6/25 9:24
  * @Version: 1.0
  * @description:

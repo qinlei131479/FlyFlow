@@ -38,29 +38,29 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.UserTaskNobodyStrat
 /**
  * 节点格式化显示工具
  *
- * @author huiju
+ * @author xiaoge
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class BizNodeUtil {
-    private static boolean checkMatch(Node rootNode, String parentNodeId, String parentNodeUniqueId) {
+    private static boolean checkMatch(Node rootNode, String parentMainNodeId, String parentMainNodeUniqueId) {
 
 
         boolean b = !(Convert.toBool(rootNode.isRemarkedAtNodeShow(), false));
         if (!b) {
             return false;
         }
-        boolean sameNode = isSameNode(parentNodeId, rootNode.getId());
+        boolean sameNode = isSameNode(parentMainNodeId, rootNode.getId());
         if (!sameNode) {
             return false;
         }
-        boolean sameExecution = CharSequenceUtil.equals(rootNode.getNodeUniqueId(), parentNodeUniqueId);
+        boolean sameExecution = CharSequenceUtil.equals(rootNode.getMainNodeUniqueId(), parentMainNodeUniqueId);
 
         if (!sameExecution) {
             return false;
         }
         Node childNode = rootNode.getChildNode();
-        return !NodeUtil.isNode(childNode) || CharSequenceUtil.isBlank(childNode.getNodeUniqueId());
+        return !NodeUtil.isNode(childNode) || CharSequenceUtil.isBlank(childNode.getMainNodeUniqueId());
 
 
     }
@@ -70,16 +70,16 @@ public class BizNodeUtil {
      * 节点跳转之后处理子级
      *
      * @param rootNode              根节点  被驳回节点
-     * @param parentNodeId          上级节点id
+     * @param parentMainNodeId      上级节点id
      * @param parentExecutionId
      * @param currentNode           当前节点  要驳回的节点
      * @param revoked               是否撤回
      * @param outGatewayExecutionId 要设置下级节点的网关节点 主要是针对跨网关驳回的情况 比如 条件分支
      */
-    public static void handleChildrenAfterJump(Node rootNode, String parentNodeId, String parentNodeUniqueId,
+    public static void handleChildrenAfterJump(Node rootNode, String parentMainNodeId, String parentMainNodeUniqueId,
                                                Node currentNode, boolean revoked,
-                                               final String outGatewayNodeUniqueId,
-                                               final String outGatewayNodeId
+                                               final String outGatewayMainNodeUniqueId,
+                                               final String outGatewayMainNodeId
     ) {
         if (!NodeUtil.isNode(rootNode)) {
             return;
@@ -88,7 +88,7 @@ public class BizNodeUtil {
 
 
         //不是被标记的 （是root节点 或者节点id完全一致）
-        if (checkMatch(rootNode, parentNodeId, parentNodeUniqueId)) {
+        if (checkMatch(rootNode, parentMainNodeId, parentMainNodeUniqueId)) {
             if (revoked) {
                 //如果是撤回 则需要将c下面的所有节点标记getChildrenNodeList()
                 setChildNodeRemarkedNodeShow(rootNode);
@@ -96,7 +96,7 @@ public class BizNodeUtil {
             }
 
 
-            if (CharSequenceUtil.isNotBlank(outGatewayNodeUniqueId)) {
+            if (CharSequenceUtil.isNotBlank(outGatewayMainNodeUniqueId)) {
                 rootNode.setChildNode(null);
 
             } else {
@@ -121,13 +121,13 @@ public class BizNodeUtil {
                 for (Node branch : branchs) {
 
                     Node children = branch.getChildNode();
-                    handleChildrenAfterJump(children, parentNodeId, parentNodeUniqueId, currentNode, revoked, outGatewayNodeUniqueId, outGatewayNodeId);
+                    handleChildrenAfterJump(children, parentMainNodeId, parentMainNodeUniqueId, currentNode, revoked, outGatewayMainNodeUniqueId, outGatewayMainNodeId);
 
                 }
             }
 
             //找到网关节点 并且网关节点没有执行过
-            if (CharSequenceUtil.isNotBlank(outGatewayNodeUniqueId) && CharSequenceUtil.equals(outGatewayNodeUniqueId, gatewayNode.getNodeUniqueId()) && CharSequenceUtil.equals(outGatewayNodeId, gatewayNode.getId())) {
+            if (CharSequenceUtil.isNotBlank(outGatewayMainNodeUniqueId) && CharSequenceUtil.equals(outGatewayMainNodeUniqueId, gatewayNode.getMainNodeUniqueId()) && CharSequenceUtil.equals(outGatewayMainNodeId, gatewayNode.getId())) {
 
                 //将网关下面的所有节点标注下 不能使用了  因为网关下面的节点驳回了
                 setChildNodeRemarkedNodeShow(gatewayNode);
@@ -136,7 +136,7 @@ public class BizNodeUtil {
             }
         }
 
-        handleChildrenAfterJump(childNode, parentNodeId, parentNodeUniqueId, currentNode, revoked, outGatewayNodeUniqueId, outGatewayNodeId);
+        handleChildrenAfterJump(childNode, parentMainNodeId, parentMainNodeUniqueId, currentNode, revoked, outGatewayMainNodeUniqueId, outGatewayMainNodeId);
 
     }
 
@@ -240,9 +240,9 @@ public class BizNodeUtil {
      * 处理包容网关 删除没用执行的节点
      *
      * @param node
-     * @param gatewayNodeId
+     * @param gatewayMainNodeId
      */
-    public static void handleInclusiveGatewayAsLine(Node node, String gatewayNodeId, String nodeUniqueId,
+    public static void handleInclusiveGatewayAsLine(Node node, String gatewayMainNodeId, String mainNodeUniqueId,
                                                     List<ProcessInstanceNodeRecordParamDto> processInstanceNodeRecordParamDtoList) {
 
         if (!NodeUtil.isNode(node)) {
@@ -261,7 +261,7 @@ public class BizNodeUtil {
             }
         }
 
-        if (CharSequenceUtil.equals(node.getId(), gatewayNodeId) && CharSequenceUtil.equals(node.getNodeUniqueId(), nodeUniqueId)) {
+        if (CharSequenceUtil.equals(node.getId(), gatewayMainNodeId) && CharSequenceUtil.equals(node.getMainNodeUniqueId(), mainNodeUniqueId)) {
 
 
             //找到分支了
@@ -272,13 +272,13 @@ public class BizNodeUtil {
                     Node children = branch.getChildNode();
                     if (children != null) {
 
-                        String id = children.getId();
-                        String nodeUniqueId1 = children.getNodeUniqueId();
+                        String childrenMainNodeId = children.getId();
+                        String childrenMainNodeUniqueId = children.getMainNodeUniqueId();
 
 
                         long count = processInstanceNodeRecordParamDtoList.stream()
-                                .filter(w -> CharSequenceUtil.equals(w.getNodeId(), id))
-                                .filter(w -> CharSequenceUtil.equals(w.getNodeUniqueId(), nodeUniqueId1)).count();
+                                .filter(w -> CharSequenceUtil.equals(w.getMainNodeId(), childrenMainNodeId))
+                                .filter(w -> CharSequenceUtil.equals(w.getMainNodeUniqueId(), childrenMainNodeUniqueId)).count();
                         if (count > 0) {
 
                             branchList.add(branch);
@@ -312,13 +312,13 @@ public class BizNodeUtil {
             for (Node branch : branchList) {
                 Node children = branch.getChildNode();
 
-                handleInclusiveGatewayAsLine(children, gatewayNodeId, nodeUniqueId, processInstanceNodeRecordParamDtoList);
+                handleInclusiveGatewayAsLine(children, gatewayMainNodeId, mainNodeUniqueId, processInstanceNodeRecordParamDtoList);
 
 
             }
         }
 
-        handleInclusiveGatewayAsLine(childNode, gatewayNodeId, nodeUniqueId, processInstanceNodeRecordParamDtoList);
+        handleInclusiveGatewayAsLine(childNode, gatewayMainNodeId, mainNodeUniqueId, processInstanceNodeRecordParamDtoList);
 
     }
 
@@ -359,9 +359,9 @@ public class BizNodeUtil {
      * @param node
      * @return
      */
-    private static List<String> selectIdByType(Node node, int tp) {
+    private static List<SubProcessNode> selectSubprocessSubFlowIdByType(Node node, int tp) {
 
-        List<String> list = new ArrayList<>();
+        List<SubProcessNode> list = new ArrayList<>();
 
         if (!NodeUtil.isNode(node)) {
             return list;
@@ -374,23 +374,24 @@ public class BizNodeUtil {
 
             SubProcessNode subProcessNode = (SubProcessNode) node;
 
-            list.add(subProcessNode.getSubFlowId());
+            list.add(subProcessNode);
         }
 
-        if (NodeTypeEnum.getByValue(type).getBranch().booleanValue()) {
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
 
+            assert node instanceof GatewayNode;
             GatewayNode gatewayNode = (GatewayNode) node;
 
             //条件分支
             List<Node> branchs = gatewayNode.getConditionNodes();
             for (Node branch : branchs) {
                 Node children = branch.getChildNode();
-                List<String> strings = selectSubProcessId(children);
+                List<SubProcessNode> strings = selectSubProcessId(children);
                 list.addAll(strings);
             }
         }
 
-        List<String> next = selectSubProcessId(node.getChildNode());
+        List<SubProcessNode> next = selectSubProcessId(node.getChildNode());
         list.addAll(next);
         return list;
     }
@@ -416,8 +417,8 @@ public class BizNodeUtil {
      * @param node
      * @return
      */
-    public static List<String> selectSubProcessId(Node node) {
-        return selectIdByType(node, NodeTypeEnum.SUB_PROCESS.getValue().intValue());
+    public static List<SubProcessNode> selectSubProcessId(Node node) {
+        return selectSubprocessSubFlowIdByType(node, NodeTypeEnum.SUB_PROCESS.getValue());
     }
 
     /**
@@ -673,19 +674,19 @@ public class BizNodeUtil {
     /**
      * 找出来跳转节点之前的实际赋值的节点id  比如跳出分支 那分支实际是赋值的节点
      *
-     * @param rootNode     原始root节点
-     * @param nodeId       跳转前的节点id
-     * @param targetNodeId 跳转后的节点id
+     * @param rootNode         原始root节点
+     * @param mainNodeId       跳转前的节点id
+     * @param targetMainNodeId 跳转后的节点id
      * @return 网关的执行id
      */
-    public static ProcessInstanceNodeRecord getJumpNodeRelatedGateWayNodeInfo(Node rootNode, String nodeId, String targetNodeId,
-                                                                              String processInstanceId, String targetNodeUniqueId
+    public static ProcessInstanceNodeRecord getJumpNodeRelatedGateWayNodeInfo(Node rootNode, String mainNodeId, String targetMainNodeId,
+                                                                              String processInstanceId, String targetMainNodeUniqueId
     ) {
 
         //从当前节点向上查找所有的节点直到根节点
 
         List<Node> parentNodeUntilRoot = new ArrayList<>();
-        cc.flyflow.inner.api.utils.NodeUtil.getParentNodeUntilRoot(rootNode, nodeId, parentNodeUntilRoot, false);
+        cc.flyflow.inner.api.utils.NodeUtil.getParentNodeUntilRoot(rootNode, mainNodeId, parentNodeUntilRoot, false);
 
 
         String gatewayNodeId = null;
@@ -694,8 +695,8 @@ public class BizNodeUtil {
         //是否已经经过分支节点了
         for (Node node : parentNodeUntilRoot) {
             //找到驳回的节点了
-            if (CharSequenceUtil.equals(node.getId(), targetNodeId) || isSameNode(node.getId()
-                    , targetNodeId)) {
+            if (CharSequenceUtil.equals(node.getId(), targetMainNodeId) || isSameNode(node.getId()
+                    , targetMainNodeId)) {
                 match = true;
                 if (NodeTypeEnum.getByValue(node.getType()).getBranch().booleanValue() && Convert.toBool(node.getMarkIsBranchNode(), false).booleanValue()) {
                     //是分支
@@ -727,8 +728,8 @@ public class BizNodeUtil {
         List<ProcessInstanceNodeRecord> instanceNodeRecordList = processInstanceNodeRecordService
 
                 .list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
-                        .eq(ProcessInstanceNodeRecord::getNodeId, gatewayNodeId)
-                        .ne(ProcessInstanceNodeRecord::getNodeUniqueId, targetNodeUniqueId)
+                        .eq(ProcessInstanceNodeRecord::getMainNodeId, gatewayNodeId)
+                        .ne(ProcessInstanceNodeRecord::getMainNodeUniqueId, targetMainNodeUniqueId)
                         .orderBy(ProcessInstanceNodeRecord::getCreateTime, false));
         return instanceNodeRecordList.get(0);
 
@@ -739,27 +740,26 @@ public class BizNodeUtil {
      * 处理节点添加执行id和流程唯一id
      *
      * @param node
-     * @param nodeId
-     * @param nodeUniqueId
+     * @param mainNodeId
+     * @param mainNodeUniqueId
      */
-    public static void handleNodeAddExecutionId(Node node, String nodeId,
-                                                String nodeUniqueId) {
+    public static void handleNodeAddExecutionId(Node node, String mainNodeId,
+                                                String mainNodeUniqueId) {
 
         if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
             return;
         }
 
-        if ((!Convert.toBool(node.isRemarkedAtNodeShow(), false)) && (((CharSequenceUtil.contains(nodeId, node.getId()) && CharSequenceUtil.startWith(nodeId,
-                FlyFlowConstant.VariableKey.START_NODE)) ||
-                (CharSequenceUtil.equals(nodeId, node.getId()))) && CharSequenceUtil.isBlank(node.getNodeUniqueId()))) {
-            node.setNodeUniqueId(nodeUniqueId);
+        if ((!Convert.toBool(node.isRemarkedAtNodeShow(), false)) &&
+                (CharSequenceUtil.equals(mainNodeId, node.getId())) && CharSequenceUtil.isBlank(node.getMainNodeUniqueId())) {
+            node.setMainNodeUniqueId(mainNodeUniqueId);
             return;
         }
 
 
         Integer type = node.getType();
 
-        if (NodeTypeEnum.getByValue(type).getBranch().booleanValue()) {
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
 
             GatewayNode gatewayNode = (GatewayNode) node;
 
@@ -768,29 +768,15 @@ public class BizNodeUtil {
             if (CollUtil.isNotEmpty(branchs)) {
                 for (Node branch : branchs) {
                     Node children = branch.getChildNode();
-                    handleNodeAddExecutionId(children, nodeId, nodeUniqueId);
+                    handleNodeAddExecutionId(children, mainNodeId, mainNodeUniqueId);
                 }
             }
         }
 
-        handleNodeAddExecutionId(node.getChildNode(), nodeId, nodeUniqueId);
+        handleNodeAddExecutionId(node.getChildNode(), mainNodeId, mainNodeUniqueId);
     }
 
-    /**
-     * 根据nodeid 获取最终的nodeid列表
-     * 主要是考虑发起节点
-     *
-     * @param nodeId 节点id
-     * @return
-     */
-    public static List<String> getFinalNodeIdList(String nodeId) {
-        if (CharSequenceUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
-            return CollUtil.newArrayList(FlyFlowConstant.VariableKey.START_NODE, CharSequenceUtil.format("{}_user_task",
-                    FlyFlowConstant.VariableKey.START_NODE));
 
-        }
-        return CollUtil.newArrayList(nodeId);
-    }
 
 
     /**
@@ -864,13 +850,13 @@ public class BizNodeUtil {
         }
         log.info("添加评论下级节点：{} - {} ", childNode.getId(), childNode.getNodeName());
 
-        if (childNode.getType() != NodeTypeEnum.END.getValue().intValue() && (NodeTypeEnum.COMMENT.getValue().intValue() == childNode.getType() || CharSequenceUtil.isNotBlank(childNode.getNodeUniqueId()))) {
+        if (childNode.getType() != NodeTypeEnum.END.getValue().intValue() && (NodeTypeEnum.COMMENT.getValue().intValue() == childNode.getType() || CharSequenceUtil.isNotBlank(childNode.getMainNodeUniqueId()))) {
             addCommentNode(childNode, userId, value);
             return;
         }
 
 
-        if (CharSequenceUtil.isNotBlank(node.getNodeUniqueId()) || NodeTypeEnum.COMMENT.getValue().intValue() == node.getType() || childNode.getType() == NodeTypeEnum.END.getValue().intValue()) {
+        if (CharSequenceUtil.isNotBlank(node.getMainNodeUniqueId()) || NodeTypeEnum.COMMENT.getValue().intValue() == node.getType() || childNode.getType() == NodeTypeEnum.END.getValue().intValue()) {
             CommentNode tempNode = new CommentNode();
             tempNode.setId("N" + IdUtil.fastSimpleUUID());
             tempNode.setNodeName("评论");
@@ -1025,6 +1011,48 @@ public class BizNodeUtil {
     }
 
     /**
+     * 处理分组审批任务节点
+     *
+     * @param node
+     * @param formItemVOList
+     */
+    public static void handleGroupApproveNode(Node node, List<FormItemVO> formItemVOList) {
+        if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
+            return;
+        }
+
+        Integer type = node.getType();
+        if (type.intValue() == NodeTypeEnum.GROUP_APPROVAL.getValue()) {
+
+            GroupApproveNode groupApproveNode = (GroupApproveNode) node;
+
+            Map<String, String> formPerms = groupApproveNode.getFormPerms();
+
+            //处理权限
+            handlerPerm(formItemVOList, formPerms, FlyFlowConstant.FormPermClass.READ);
+            groupApproveNode.setFormPerms(formPerms);
+
+        }
+
+
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
+            GatewayNode gatewayNode = (GatewayNode) node;
+
+            //分支
+            List<Node> branchs = gatewayNode.getConditionNodes();
+            for (Node branch : branchs) {
+                branch.setParentId(node.getId());
+                Node children = branch.getChildNode();
+                handleGroupApproveNode(children, formItemVOList);
+            }
+
+        }
+
+        handleGroupApproveNode(node.getChildNode(), formItemVOList);
+
+    }
+
+    /**
      * 处理签署合同节点
      *
      * @param node
@@ -1147,7 +1175,7 @@ public class BizNodeUtil {
      * @param processInstanceId
      * @return
      */
-    public static NextNodeQueryVO queryNextNode(String processInstanceId, String nodeId, Date startTime) {
+    public static NextNodeQueryVO queryNextNode(String processInstanceId, String mainNodeId, Date startTime) {
 
         IProcessInstanceNodeRecordService processInstanceNodeRecordService = SpringUtil.getBean(IProcessInstanceNodeRecordService.class);
 
@@ -1163,7 +1191,7 @@ public class BizNodeUtil {
                 .list(QueryWrapper.create().eq(ProcessInstanceNodeRecord::getProcessInstanceId, processInstanceId)
                         .in(
                                 ProcessInstanceNodeRecord::getParentNodeId,
-                                getFinalNodeIdList(nodeId)
+                                mainNodeId
                         )
                         .ge(ProcessInstanceNodeRecord::getStartTime, startTime));
         if (CollUtil.isEmpty(list)) {
@@ -1172,16 +1200,16 @@ public class BizNodeUtil {
         }
         for (ProcessInstanceNodeRecord instanceNodeRecord : list) {
             Integer nodeType = instanceNodeRecord.getNodeType();
-            if (NodeTypeEnum.getByValue(nodeType).getBranch().booleanValue()) {
+            if (NodeTypeEnum.getByValue(nodeType).getBranch()) {
                 //分支
                 nodeQueryVO.setContainGateway(true);
-                nodeQueryVO.setGatewayId(list.get(0).getNodeId());
+                nodeQueryVO.setGatewayId(list.get(0).getMainNodeId());
                 nodeQueryVO.setGatewayType(nodeType);
 
                 NextNodeQueryVO nodeQueryVO1 = queryNextNode(instanceNodeRecord.getProcessInstanceId(),
-                        instanceNodeRecord.getNodeId(), instanceNodeRecord.getStartTime());
+                        instanceNodeRecord.getMainNodeId(), instanceNodeRecord.getStartTime());
                 processInstanceNodeRecordList.addAll(nodeQueryVO1.getProcessInstanceNodeRecordList());
-                if (nodeQueryVO1.getContainGateway().booleanValue()) {
+                if (nodeQueryVO1.getContainGateway()) {
                     nodeQueryVO.setContainGateway(true);
                 }
 

@@ -14,6 +14,7 @@ import cc.flyflow.biz.utils.CoreHttpUtil;
 import cc.flyflow.biz.utils.FlowUtil;
 import cc.flyflow.biz.utils.FormUtil;
 import cc.flyflow.biz.vo.ProcessVO;
+import cc.flyflow.inner.api.dto.node.SubProcessNode;
 import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.constants.YesNoEnum;
 import cc.flyflow.outer.api.dto.FlowSettingDto;
@@ -28,6 +29,7 @@ import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.text.CharSequenceUtil;
 import com.baomidou.lock.annotation.Lock4j;
 import com.mybatisflex.core.logicdelete.LogicDeleteManager;
@@ -291,6 +293,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         BizNodeUtil.handleCopyNode(node, formItemVOList);
         BizNodeUtil.handleClaimNode(node, formItemVOList);
         BizNodeUtil.handleApproveNode(node, formItemVOList);
+        BizNodeUtil.handleGroupApproveNode(node, formItemVOList);
         BizNodeUtil.handleHandleNode(node, formItemVOList);
         BizNodeUtil.handleSignContractNode(node, formItemVOList);
         BizNodeUtil.handEmptyNode(node);
@@ -310,8 +313,18 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         String flowId = r.getData();
 
         //判断是否有子流程 保存子流程
-        List<String> subProcessIdList = BizNodeUtil.selectSubProcessId(node);
-        for (String subFlowId : subProcessIdList) {
+        List<SubProcessNode> subProcessNodes = BizNodeUtil.selectSubProcessId(node);
+        for (SubProcessNode subProcessNode : subProcessNodes) {
+
+            String subFlowId = subProcessNode.getSubFlowId();
+            //检查下子流程id是否是激活的e
+            boolean exists = this.queryChain()
+                    .eq(Process::getFlowId, subFlowId)
+                    .eq(Process::getHidden, false)
+                    .eq(Process::getStop, false)
+                    .exists();
+            Assert.isTrue(exists, "子流程节点[{}]配置的子流程不存在或者已停用，请检查", subProcessNode.getNodeName());
+
             ProcessSubProcess entity = new ProcessSubProcess();
             entity.setFlowId(flowId);
             entity.setSubFlowId(subFlowId);
@@ -445,7 +458,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
             processForm.setFormType(formItemVO.getType());
             processForm.setContent(formItemVO);
             processForm.setTenantId(p.getTenantId());
-            processForm.setRequired(formItemVO.getRequired());
+
             processForm.setSortIndex(++index);
             processFormService.save(processForm);
         }

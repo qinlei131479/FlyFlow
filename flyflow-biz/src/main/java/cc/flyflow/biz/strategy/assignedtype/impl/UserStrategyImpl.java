@@ -2,7 +2,6 @@ package cc.flyflow.biz.strategy.assignedtype.impl;
 
 import cc.flyflow.biz.strategy.assignedtype.ApprovalNodeAssignedTypeStrategy;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
-import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +14,7 @@ import java.util.Map;
 /**
  * 指定成员
  *
- * @author zhj
+ * @author xiaoge
  */
 @Component
 @Slf4j
@@ -34,12 +33,12 @@ public class UserStrategyImpl implements ApprovalNodeAssignedTypeStrategy, Initi
      * @param flowId
      * @param tenantId
      * @param processTenantId
+     * @param mainNodeId
      */
     @Override
-    public List<NodeUser> handle(Node node, String processInstanceId,
-                                 Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId) {
+    public List<NodeUser> handle(SuperUserNode superUserNode, String processInstanceId,
+                                 Map<String, Object> paramMap, String flowId, String tenantId, String processTenantId, String mainNodeId) {
         //指定用户
-        SuperUserNode superUserNode = (SuperUserNode) node;
 
         List<NodeUser> nodeUserList = superUserNode.getNodeUserList();
         nodeUserList.forEach(a -> a.setTenantId(processTenantId));

@@ -30,7 +30,7 @@ spring:
       idle-timeout: 60000
       login-timeout: 5
       max-lifetime: 60000
-      maximum-pool-size: 30
+      maximum-pool-size: 50
       minimum-idle: 10
       read-only: false
       schema: flyflow  #金仓数据库 指定schema 并且 currentSchema 和database一致
@@ -109,8 +109,17 @@ api:
   http:
     baseUrl: http://127.0.0.1:33333/flyflow
 
-
-
+## rocketmq配置
+rocketmq:
+  name-server: 192.168.31.238:9876
+  producer:
+    group: aa
+    send-message-timeout: 30000
+    max-message-size: 4096
+    retry-times-when-send-failed: 5
+  consumer:
+    group: aa
+    pull-batch-size: 10
 
 
 ## 是否每个用户都是所有的权限
@@ -134,7 +143,7 @@ springdoc:
   group-configs:
     - group: 'default'
       paths-to-match: '/**'
-      packages-to-scan: cc.flyflow.web.controller
+      packages-to-scan: cc.flyflow.biz.controller
 # knife4j的增强配置，不需要增强可以不配
 knife4j:
   enable: true
@@ -175,3 +184,9 @@ office:
 seal:
   jks-path: classpath:root/root.jks
   jks-password: 123456
+
+
+# 是否开启接口加密
+request-encrypt:
+  enable: false
+  key:

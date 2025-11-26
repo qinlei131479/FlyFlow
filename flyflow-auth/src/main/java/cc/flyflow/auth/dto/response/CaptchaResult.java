@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 /**
  * 验证码响应对象
  *
- * @author haoxr
+ * @author xiaoge
  * @since 2023/03/24
  */
 

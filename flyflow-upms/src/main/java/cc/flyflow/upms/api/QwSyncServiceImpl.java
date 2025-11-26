@@ -34,7 +34,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2024/6/16 8:04
  */
@@ -140,7 +140,7 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
     public void syncUser() {
 
         //是否需要中断循环
-        boolean needBreak =false;
+        boolean needBreak = false;
 
         String cursor = null;
         while (!needBreak) {
@@ -177,7 +177,7 @@ public class QwSyncServiceImpl implements DeptSyncEventApi, RoleSyncEventApi, Us
 
 
             if (CharSequenceUtil.isBlank(cursor)) {
-                needBreak=true;
+                needBreak = true;
             }
         }
 

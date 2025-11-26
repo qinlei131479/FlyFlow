@@ -6,10 +6,11 @@ import cc.flyflow.upms.entity.Dict;
 import cc.flyflow.upms.mapper.DictMapper;
 import cc.flyflow.upms.service.ILocalDictService;
 import cc.flyflow.upms.service.ITenantClearService;
+import cc.flyflow.upms.service.SyncTenantApi;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.lang.Assert;
 import cn.hutool.core.text.CharSequenceUtil;
 import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.tenant.TenantManager;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,7 +20,7 @@ import java.util.List;
 
 @Service
 public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implements ILocalDictService,
-        ITenantClearService<Dict> {
+        ITenantClearService<Dict>, SyncTenantApi {
 
     /**
      * 字典数据项表单
@@ -154,7 +155,9 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
      */
     @Override
     public R<Object> deleteDict(List<String> valueList, String typeCode) {
-        Assert.isTrue(CollUtil.isNotEmpty(valueList), "删除数据为空");
+        if (CollUtil.isEmpty(valueList)) {
+            return R.fail("删除数据为空");
+        }
 
 
         // 删除字典数据项
@@ -178,5 +181,21 @@ public class LocalDictServiceImpl extends ServiceImpl<DictMapper, Dict> implemen
 
 
         return R.success(dictList);
+    }
+
+    @Override
+    public void syncTenantData(String tenantId) {
+        TenantManager.withoutTenantCondition(()->{
+            List<Dict> dictList = this.queryChain()
+                    .eq(Dict::getTenantId, "default")
+                    .list();
+            for (Dict dict : dictList) {
+                dict.setId(null);
+                dict.setCreateTime(null);
+                dict.setUpdateTime(null);
+                dict.setTenantId(tenantId);
+                this.save(dict);
+            }
+        });
     }
 }

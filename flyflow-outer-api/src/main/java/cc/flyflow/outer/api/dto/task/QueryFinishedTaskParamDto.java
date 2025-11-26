@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * @className: QueryFinishedTaskParamDto
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/6/29 1:22
  * @Version: 1.0
  * @description:

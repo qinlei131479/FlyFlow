@@ -3,9 +3,12 @@ package cc.flyflow.outer.api.dto.task;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * 任务完成参数对象
  *
+ * @author xiaoge
  */
 
 @Schema(description = "任务完成参数对象")
@@ -24,6 +27,10 @@ public class QueryTaskAssigneeDto {
     @Schema(description = "实例id")
     private String processInstanceId;
 
+    /**
+     * 流程实例id 批量查询
+     */
+    private List<String> processInstanceIdList;
 
     /**
      * 节点id

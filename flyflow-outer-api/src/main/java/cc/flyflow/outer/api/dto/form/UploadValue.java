@@ -9,7 +9,7 @@ import java.io.Serializable;
 /**
  * 上传的文件对象
  *
- * @author Huijun Zhao
+ * @author xiaoge
  * @description
  * @date 2023-07-28 10:36
  */

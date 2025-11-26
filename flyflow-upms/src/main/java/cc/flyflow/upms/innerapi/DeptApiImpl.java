@@ -26,7 +26,7 @@ import java.util.Map;
 
 /**
  * @className: DeptApiImpl
- * @author: zhj
+ * @author: xiaoge
  * @date: 2025/9/28 11:17
  * @Version: 1.0
  * @description:
@@ -73,8 +73,9 @@ public class DeptApiImpl implements DeptApi {
 
     /**
      * 获取指定部门下的所有部门
+     *
      * @param deptId
-     * @param maxLevel 最大层级
+     * @param maxLevel    最大层级
      * @param deptDtoList
      */
     private void loadChildDeptOfMemoryOfMaxLevel(String deptId, Integer maxLevel, List<DeptDto> deptDtoList) {
@@ -95,8 +96,9 @@ public class DeptApiImpl implements DeptApi {
 
     /**
      * 获取下级部门  指定层级
+     *
      * @param deptId
-     * @param level 指定层级
+     * @param level       指定层级
      * @param deptDtoList
      */
     private void loadChildDeptOfMemoryOfLevel(String deptId, Integer level, List<DeptDto> deptDtoList) {
@@ -116,6 +118,7 @@ public class DeptApiImpl implements DeptApi {
 
     /**
      * 加载所有下级部门
+     *
      * @param deptId
      * @param deptDtoList
      */

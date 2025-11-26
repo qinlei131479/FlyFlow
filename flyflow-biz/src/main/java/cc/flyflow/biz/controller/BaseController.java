@@ -2,6 +2,8 @@ package cc.flyflow.biz.controller;
 
 import cc.flyflow.biz.service.IBaseService;
 import cc.flyflow.biz.vo.*;
+import cc.flyflow.inner.api.annos.WebRequestDecrypt;
+import cc.flyflow.inner.api.annos.WebResponseEncrypt;
 import cc.flyflow.outer.api.dto.IndexPageStatistics;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.vote.VoteResultParamDto;
@@ -124,6 +126,8 @@ public class BaseController {
 
     @Operation(summary = "格式化流程显示", description = "格式化流程显示")
     @PostMapping("formatStartNodeShow")
+    @WebResponseEncrypt
+    @WebRequestDecrypt
     public R<NodeFormatResultVo> formatStartNodeShow(@RequestBody NodeFormatParamVo nodeFormatParamVo) {
         return baseService.formatStartNodeShow(nodeFormatParamVo);
     }
@@ -138,6 +142,7 @@ public class BaseController {
 
     @Operation(summary = "查询头部显示数据", description = "查询头部显示数据")
     @PostMapping("queryHeaderShow")
+    @WebResponseEncrypt
     public R<TaskHeaderShowResultVO> queryHeaderShow(@RequestBody QueryFormListParamVo nodeFormatParamVo) {
         return baseService.queryHeaderShow(nodeFormatParamVo);
     }
@@ -151,6 +156,7 @@ public class BaseController {
 
     @Operation(summary = "获取任务操作列表", description = "获取任务操作列表")
     @GetMapping("queryTaskOperData")
+    @WebResponseEncrypt
     public R<TaskOperDataResultVO> queryTaskOperData(String taskId) {
         return baseService.queryTaskOperData(taskId);
     }
@@ -161,7 +167,7 @@ public class BaseController {
      * @param processInstanceId
      * @return
      */
-
+    @WebResponseEncrypt
     @Operation(summary = "查询打印数据", description = "查询打印数据")
     @GetMapping("queryPrintData")
     public R<PrintDataResultVO> queryPrintData(String processInstanceId, String ccId) {

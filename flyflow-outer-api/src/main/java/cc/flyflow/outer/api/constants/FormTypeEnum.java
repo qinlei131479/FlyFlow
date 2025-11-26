@@ -39,6 +39,7 @@ public enum FormTypeEnum implements IBaseEnum<String> {
     SCORE("Score", "评分", null),
     UPLOAD_FILE("UploadFile", "文件", new ArrayList<>()),
     UPLOAD_IMAGE("UploadImage", "图片", new ArrayList<>()),
+    IMAGE_RECOGNITION("ImageRecognition", "图片识别", new ArrayList<>()),
     SINGLE_SELECT("SingleSelect", "单选", new ArrayList<>()),
     MULTI_SELECT("MultiSelect", "多选", new ArrayList<>()),
     CASCADE("Cascade", "级联", new ArrayList<>()),

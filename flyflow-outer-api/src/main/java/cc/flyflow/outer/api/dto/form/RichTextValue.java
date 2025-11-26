@@ -8,7 +8,7 @@ import java.io.Serializable;
 /**
  * 富文本
  *
- * @author Huijun Zhao
+ * @author xiaoge
  * @description
  * @date 2023-07-28 10:36
  */

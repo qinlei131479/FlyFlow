@@ -1,9 +1,9 @@
 package cc.flyflow.upms.selectorg.scope;
 
+import cc.flyflow.inner.api.dto.node.FromOtherNodeScope;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeUserTypeEnum;
-import cc.flyflow.inner.api.dto.node.FromOtherNodeScope;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.upms.dto.response.OrgDataVo;
@@ -21,7 +21,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * @author zhj
+ * @author xiaoge
  * @version 1.0
  * @date 2024/11/21 9:39
  */

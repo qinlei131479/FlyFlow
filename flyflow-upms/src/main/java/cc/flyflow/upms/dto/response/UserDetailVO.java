@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * 用户对象
  *
- * @author huiju
+ * @author xiaoge
  */
 
 @Schema(description = "用户对象")

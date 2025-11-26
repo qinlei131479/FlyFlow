@@ -21,6 +21,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
  * 平台拦截器 区分手机还是pc
+ * @author xiaoge
  */
 @Configuration
 @Slf4j
