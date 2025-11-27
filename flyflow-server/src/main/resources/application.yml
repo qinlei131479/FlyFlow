@@ -183,7 +183,9 @@ seal:
   jks-password: 123456
 
 
-# 是否开启接口加密
+# 是否开启接口加密  注意前端跟着修改.env相关文件
 request-encrypt:
+  # true 开启解密接口
   enable: false
-  key:
+  # 加密密钥:32位英文数字字符串
+  key: 580bb8fb1ba48160a29e65712d727022
