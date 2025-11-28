@@ -25,4 +25,11 @@ public interface FileApi {
      */
     String generateUserNameAvatar(String name);
 
+    /**
+     * 获取文件字节流
+     * @param key
+     * @return
+     */
+    byte[] getFile(String key);
+    byte[] getFile(String key,String s);
 }

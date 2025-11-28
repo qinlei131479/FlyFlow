@@ -20,7 +20,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
         "cc.flyflow.upms",
         "cc.flyflow.server",
         "cc.flyflow.plugins.contract",
-        "cc.flyflow.plugins.file",
         "cc.flyflow.plugins.cert",
         "cc.flyflow.biz",
         "cc.flyflow.plugins.flowable",

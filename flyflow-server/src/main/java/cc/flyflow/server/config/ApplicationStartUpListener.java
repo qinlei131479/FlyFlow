@@ -11,6 +11,8 @@ import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import cn.hutool.system.JavaRuntimeInfo;
+import cn.hutool.system.SystemUtil;
 import com.mybatisflex.core.query.QueryColumnBehavior;
 import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
@@ -65,6 +67,10 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
 
         //找到所有带有接口加解密的注解方法
 //        findEncryptMethod();
+
+        //jdk版本
+        JavaRuntimeInfo javaRuntimeInfo = SystemUtil.getJavaRuntimeInfo();
+        log.info("jdk版本：{} clas version:{}",javaRuntimeInfo.getVersion(),javaRuntimeInfo.getClassVersion());
     }
 
     public void findEncryptMethod(){
