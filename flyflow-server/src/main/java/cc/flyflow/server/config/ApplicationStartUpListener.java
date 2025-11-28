@@ -1,22 +1,35 @@
 package cc.flyflow.server.config;
 
+import cc.flyflow.inner.api.annos.WebRequestDecrypt;
+import cc.flyflow.inner.api.annos.WebResponseEncrypt;
 import cc.flyflow.inner.api.config.InnerConfig;
-import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.inner.api.dto.node.Node;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.inner.api.utils.ReflectionsCache;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.ReflectUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import com.mybatisflex.core.query.QueryColumnBehavior;
 import jakarta.annotation.Resource;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.reflections.Reflections;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationListener;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ClassUtils;
+import org.springframework.web.bind.annotation.*;
 
 import javax.sql.DataSource;
+import java.lang.reflect.Method;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 应用启动完成
@@ -50,7 +63,68 @@ public class ApplicationStartUpListener implements ApplicationListener<Applicati
         //检查是否是mysql8+
         checkIsMysql8Plus();
 
+        //找到所有带有接口加解密的注解方法
+//        findEncryptMethod();
+    }
 
+    public void findEncryptMethod(){
+        ApplicationContext applicationContext = SpringUtil.getApplicationContext();
+        Map<String, Object> controllerMap = applicationContext.getBeansWithAnnotation(RestController.class);
+
+
+        List<String> requestUrl = new ArrayList<>();
+        List<String> responseUrl = new ArrayList<>();
+
+        //先检查请求方法
+        for (Map.Entry<String, Object> entry : controllerMap.entrySet()) {
+            Object value = entry.getValue();
+
+            Class<?> userClass = ClassUtils.getUserClass(value.getClass());
+
+            RequestMapping requestMapping = userClass.getAnnotation(RequestMapping.class);
+            if (requestMapping == null) {
+                continue;
+            }
+            String baseUrl = requestMapping.value()[0].replaceAll("/","");
+
+
+            Method[] publicMethods = ReflectUtil.getPublicMethods(userClass);
+            for (Method publicMethod : publicMethods) {
+
+                GetMapping getMapping = publicMethod.getAnnotation(GetMapping.class);
+                DeleteMapping deleteMapping = publicMethod.getAnnotation(DeleteMapping.class);
+                PostMapping postMapping = publicMethod.getAnnotation(PostMapping.class);
+                PutMapping putMapping = publicMethod.getAnnotation(PutMapping.class);
+
+                String url = null;
+                if (getMapping != null) {
+                    url = getMapping.value()[0];
+                }else if (deleteMapping != null) {
+                    url = deleteMapping.value()[0];
+                } else if (postMapping != null) {
+                    url = postMapping.value()[0];
+                } else if (putMapping != null) {
+                    url =putMapping.value()[0];
+                }
+
+                WebRequestDecrypt requestDecrypt = publicMethod.getAnnotation(WebRequestDecrypt.class);
+                WebResponseEncrypt responseEncrypt = publicMethod.getAnnotation(WebResponseEncrypt.class);
+
+                if (requestDecrypt != null) {
+
+                    requestUrl.add(StrUtil.format("{}/{}",baseUrl,StrUtil.startWith(url,"/")?StrUtil.sub(url,1,url.length()):url));
+
+                }
+                if (responseEncrypt != null) {
+
+                    responseUrl.add(StrUtil.format("{}/{}",baseUrl,StrUtil.startWith(url,"/")?StrUtil.sub(url,1,url.length()):url));
+
+                }
+            }
+        }
+
+        log.info("请求参数加密的地址有：{}", JsonUtil.toJSONString(requestUrl));
+        log.info("请求返回值加密的地址有：{}", JsonUtil.toJSONString(responseUrl));
     }
 
     /**

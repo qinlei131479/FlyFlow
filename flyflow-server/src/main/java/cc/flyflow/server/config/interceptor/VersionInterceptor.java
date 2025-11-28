@@ -2,7 +2,6 @@ package cc.flyflow.server.config.interceptor;
 
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.ResultCode;
-import cc.flyflow.outer.api.exception.WebVersionLowException;
 import cn.hutool.cache.CacheUtil;
 import cn.hutool.cache.impl.TimedCache;
 import cn.hutool.core.comparator.VersionComparator;
@@ -17,7 +16,6 @@ import org.springframework.core.annotation.Order;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 
 /**
@@ -28,7 +26,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 @Slf4j
 @Order(200)
-public class VersionInterceptor implements WebMvcConfigurer {
+public class VersionInterceptor extends BaseInterceptor {
 
 
     //创建缓存，默认10秒过期
@@ -64,12 +62,13 @@ public class VersionInterceptor implements WebMvcConfigurer {
                         // 1
                         int compare = VersionComparator.INSTANCE.compare(flyflowVersion, version);
                         if (compare < 0) {
-                            throw new WebVersionLowException(ResultCode.WEB_VERSION_LOW);
+                            commonError(response, "有新版本发布了，请刷新页面重试", ResultCode.WEB_VERSION_LOW);
+                            return false;
                         }
                         return true;
                     }
                 })
-                .addPathPatterns("/process/**", "/process-instance/**", "/qw/**", "/task/**");
+                .addPathPatterns("/process/**", "/process-instance/**", "/task/**");
     }
 
 

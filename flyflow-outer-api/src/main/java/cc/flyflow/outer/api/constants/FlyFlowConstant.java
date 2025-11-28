@@ -273,9 +273,7 @@ public class FlyFlowConstant {
      */
     @NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
     public static class UserAuthType {
-        public static final String WEB = "web";
-        public static final String CUSTOM = "custom";
-        public static final String BOTH = "both";
+
         //healder的userid
         public static final String HEADER_USER_ID_KEY = "AuthUserId";
     }
@@ -285,6 +283,9 @@ public class FlyFlowConstant {
      */
     @NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
     public static class Organization {
+
+        //http租户id的key
+        public static final String HTTP_HEADER_TENANT_ID_KEY = "Flyflow-Tenant-Id";
 
         public static final String ROOT_ROLE = "ROOT";
         //默认租户id
@@ -383,9 +384,6 @@ public class FlyFlowConstant {
         public static final String PROCESS_INSTANCE_DATA_TITLE = "FlyFlowProcessInstanceDataTitle";
 
 
-        //http租户id的key
-        public static final String HTTP_HEADER_TENANT_ID_KEY = "Flyflow-Tenant-Id";
-
         //发起人主部门id的key
         public static final String START_USER_MAIN_DEPTID_KEY = "startUserMainDeptId";
         //系统编码
@@ -449,8 +447,7 @@ public class FlyFlowConstant {
 
         //节点跳转的key
         public static final String NODE_JUMP_KEY = "{}_parent_id";
-        //审批驳回跳转的key
-        public static final String APPROVE_REJECT_KEY = "{}_approve_reject_parent_id";
+
         //本地变量 从上级跳转的节点id
         public static final String NODE_JUMP_KEY_LOCAL = "local_jump_parent_id";
         //驳回之后 审批通过 自动跳回的节点
