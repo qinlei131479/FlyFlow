@@ -275,7 +275,7 @@ public class FlyFlowConstant {
     public static class UserAuthType {
 
         //healder的userid
-        public static final String HEADER_USER_ID_KEY = "AuthUserId";
+        public static final String HEADER_USER_ID_KEY = "Flyflow-Auth-User-Id";
     }
 
     /**
