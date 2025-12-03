@@ -34,20 +34,7 @@ public class StartProcessInstanceParamByRemote {
     @NotNull(message = "请传递参数")
     @Size(message = "请传递参数",min = 1)
     private Map<String, Object> paramMap = new HashMap<>();
-    /**
-     * 发起人
-     */
 
-    @Schema(description = "发起人")
-    @NotBlank(message = "请传递流程发起人")
-    private String startUserId;
-
-    /**
-     * 租户id
-     */
-    @Schema(description = "租户id")
-    @NotBlank(message = "请传递租户ID")
-    private String tenantId;
 
 
 }

@@ -73,7 +73,7 @@ public class HttpUtil {
                 //头信息，多个头信息多次调用此方法即可
                 .header(Header.USER_AGENT,
                         ThreadLocalUtil.getUserAgentStr() + " " + FlyFlowConstant.VariableKey.SYS_CODE)
-                .header(FlyFlowConstant.VariableKey.HTTP_HEADER_TENANT_ID_KEY, value)
+                .header(FlyFlowConstant.Organization.HTTP_HEADER_TENANT_ID_KEY, value)
                 //设置租户id
                 .headerMap(headerParamMap, true)
                 .body(JsonUtil.toJSONString(bodyMap))

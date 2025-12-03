@@ -3,27 +3,17 @@ package cc.flyflow.server.config.interceptor;
 import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.inner.api.utils.ThreadLocalAuthUtil;
 import cc.flyflow.inner.api.utils.UserUtil;
-import cc.flyflow.outer.api.constants.ResultCode;
 import cc.flyflow.outer.api.constants.StatusEnum;
-import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.third.UserDto;
-import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.dev33.satoken.stp.StpUtil;
-import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.log.StaticLog;
-import com.yomahub.tlog.context.TLogContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-
-import java.io.PrintWriter;
 
 
 /**
@@ -34,7 +24,7 @@ import java.io.PrintWriter;
 @Configuration
 @Slf4j
 @Order(400)
-public class LoginInterceptor implements WebMvcConfigurer {
+public class LoginInterceptor extends BaseInterceptor {
 
 
     @Override
@@ -42,9 +32,6 @@ public class LoginInterceptor implements WebMvcConfigurer {
         registry.addInterceptor(new HandlerInterceptor() {
                     @Override
                     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-
-
-                        //已登录loginid
 
 
                         //不是自定义
@@ -80,6 +67,7 @@ public class LoginInterceptor implements WebMvcConfigurer {
                         "/login/*",
                         "/qw/*",
                         "/remote/*",
+                        "/remote-biz/*",
                         "/test/*",
                         "/web/*",
                         "/css/*",
@@ -107,19 +95,6 @@ public class LoginInterceptor implements WebMvcConfigurer {
 
     }
 
-
-    @SneakyThrows
-    private void loginError(HttpServletResponse response, String msg) {
-
-        StaticLog.info("登录失败，错误原因：{}", msg);
-        response.setContentType("text/html; charset=UTF-8");
-        R<Object> fail = R.fail(CharSequenceUtil.isNotBlank(msg) ? msg : ResultCode.TOKEN_EXPIRED.getLabel());
-        fail.setCode(ResultCode.TOKEN_EXPIRED.getValue());
-        fail.setTraceId(TLogContext.getTraceId());
-        PrintWriter writer = response.getWriter();
-        writer.append(JsonUtil.toJSONString(fail));
-
-    }
 
 
 }

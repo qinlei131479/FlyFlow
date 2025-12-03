@@ -1,8 +1,8 @@
-package cc.flyflow.plugins.file.controller;
+package cc.flyflow.biz.controller;
 
-import cc.flyflow.plugins.file.dto.request.UploadBase64Dto;
-import cc.flyflow.plugins.file.service.IFileService;
+import cc.flyflow.inner.api.api.FileApi;
 import cc.flyflow.inner.api.config.log.NotWriteLogAnno;
+import cc.flyflow.inner.api.dto.file.UploadBase64ParamDto;
 import cc.flyflow.outer.api.dto.R;
 import cn.hutool.core.codec.Base64;
 import cn.hutool.core.io.FileUtil;
@@ -17,8 +17,7 @@ import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
-import org.dromara.x.file.storage.core.FileStorageService;
-import org.dromara.x.file.storage.core.platform.LocalPlusFileStorage;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -26,6 +25,7 @@ import java.io.File;
 
 /**
  * 文件控制器
+ * @author xiaoge
  */
 @Tag(name = "文件控制器", description = "文件控制器")
 @RestController
@@ -33,11 +33,10 @@ import java.io.File;
 @RequestMapping(value = {"file"})
 public class FileController {
 
-    private final FileStorageService fileStorageService;//注入实列
 
 
     @Resource
-    private IFileService fileService;
+    private FileApi fileApi;
 
 
     /**
@@ -57,7 +56,8 @@ public class FileController {
 
         String originalFilename = file.getOriginalFilename();
 
-        return fileService.save(file.getBytes(), originalFilename);
+        String url = fileApi.upload(file.getBytes(), originalFilename);
+        return R.success(url);
 
     }
 
@@ -73,14 +73,14 @@ public class FileController {
 
     @PostMapping("uploadBase64")
     @NotWriteLogAnno(exclude = false, all = true)
-    public R<String> uploadBase64(@RequestBody UploadBase64Dto file) {
+    public R<String> uploadBase64(@Validated @RequestBody UploadBase64ParamDto file) {
 
         File f = new File(CharSequenceUtil.format("/tmp/{}_{}", IdUtil.fastSimpleUUID(), file.getFileName()));
 
         try {
             Base64.decodeToFile(file.getBase64(), f);
-
-            return fileService.save(FileUtil.readBytes(f), file.getFileName());
+            String url = fileApi.upload(FileUtil.readBytes(f), file.getFileName());
+            return R.success(url);
         } finally {
             FileUtil.del(f);
         }
@@ -99,11 +99,11 @@ public class FileController {
     @GetMapping("/show/{key}")
     @NotWriteLogAnno(exclude = false, all = false, printResultLog = false, paramsExclude = "response")
     public void show(@PathVariable("key") String key, HttpServletResponse response) {
-        LocalPlusFileStorage fileStorage = fileStorageService.getFileStorage();
-        String format = CharSequenceUtil.format("{}{}", fileStorage.getStoragePath(), key);
-        boolean exist = FileUtil.exist(format);
-        if (exist) {
-            IoUtil.write(response.getOutputStream(), true, FileUtil.readBytes(format));
+
+        byte[] file = fileApi.getFile(key);
+
+        if (file!=null) {
+            IoUtil.write(response.getOutputStream(), true, file);
         }
     }
 
@@ -118,12 +118,10 @@ public class FileController {
     @GetMapping("/show/{s}/{key}")
     @NotWriteLogAnno(exclude = false, all = false, printResultLog = false, paramsExclude = "response")
     public void show(@PathVariable("key") String key, @PathVariable("s") String s, HttpServletResponse response) {
-        LocalPlusFileStorage fileStorage = fileStorageService.getFileStorage();
+        byte[] file = fileApi.getFile(key,s);
 
-        String format = CharSequenceUtil.format("{}{}/{}", fileStorage.getStoragePath(), s, key);
-        if (!FileUtil.exist(format)) {
-            return;
+        if (file!=null) {
+            IoUtil.write(response.getOutputStream(), true, file);
         }
-        IoUtil.write(response.getOutputStream(), true, FileUtil.readBytes(format));
     }
 }

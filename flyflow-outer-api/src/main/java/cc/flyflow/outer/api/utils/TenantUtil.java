@@ -33,6 +33,9 @@ public class TenantUtil {
         }
         return s;
     }
+    public static String getWithoutDefault() {
+       return THREAD_LOCAL.get();
+    }
 
     /**
      * 获取默认租户id
@@ -51,7 +54,7 @@ public class TenantUtil {
 
 
     public static <T> T setAndReverse(String tenantId, Supplier<T> supplier) {
-        String s = get();
+        String s = getWithoutDefault();
 
         try {
 
@@ -67,7 +70,7 @@ public class TenantUtil {
     }
 
     public static void setAndReverse(String tenantId, Runnable runnable) {
-        String s = get();
+        String s = getWithoutDefault();
 
         try {
             if (CharSequenceUtil.isNotBlank(tenantId)) {
