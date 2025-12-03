@@ -83,17 +83,18 @@ public class FlowableUtils {
 
 
             //节点唯一id
-            HistoricVariableInstance nodeUniqueIdVar = historyService.createHistoricVariableInstanceQuery()
+            HistoricVariableInstance mainNodeUniqueIdVar = historyService.createHistoricVariableInstanceQuery()
                     .executionId(executionId)
-                    .variableName(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID).singleResult();
-            Object nodeUniqueIdObj = nodeUniqueIdVar.getValue();
+                    .variableName(FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID).singleResult();
+            Object mainNodeUniqueIdObj = mainNodeUniqueIdVar.getValue();
 
             String taskId = historicActivityInstance.getTaskId();
             if (taskService.createTaskQuery().taskId(taskId).count() > 0) {
                 taskTypeObj = taskService.getVariableLocal(taskId, FlyFlowConstant.VariableKey.TASK_TYPE);
 
             } else {
-                HistoricVariableInstance taskTypeVar = historyService.createHistoricVariableInstanceQuery().taskId(taskId).variableName(FlyFlowConstant.VariableKey.TASK_TYPE).singleResult();
+                HistoricVariableInstance taskTypeVar = historyService.createHistoricVariableInstanceQuery().taskId(taskId)
+                        .variableName(FlyFlowConstant.VariableKey.TASK_TYPE).singleResult();
                 if (taskTypeVar != null) {
                     taskTypeObj = taskTypeVar.getValue();
                 }
@@ -109,7 +110,7 @@ public class FlowableUtils {
                 taskDto.setAssign(userId);
                 taskDto.setExecutionId(executionId);
                 taskDto.setNodeId(historicActivityInstance.getActivityId());
-                taskDto.setNodeUniqueId(Convert.toStr(nodeUniqueIdObj));
+                taskDto.setMainNodeUniqueId(Convert.toStr(mainNodeUniqueIdObj));
                 taskDto.setTaskName(historicActivityInstance.getActivityName());
                 taskDtoList.add(taskDto);
             }

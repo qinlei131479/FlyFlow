@@ -1,8 +1,5 @@
 package cc.flyflow.plugins.flowable.strategy.usernode.impl;
 
-import cc.flyflow.plugins.flowable.param.ParamDataStoreFactory;
-import cc.flyflow.plugins.flowable.strategy.usernode.NodeStrategy;
-import cc.flyflow.plugins.flowable.utils.BizHttpUtil;
 import cc.flyflow.inner.api.dto.ProcessInstanceSignContractUserRecordDto;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.SignContractNode;
@@ -13,7 +10,11 @@ import cc.flyflow.outer.api.constants.SignResultEnum;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.plugins.flowable.param.ParamDataStoreFactory;
+import cc.flyflow.plugins.flowable.strategy.usernode.NodeStrategy;
+import cc.flyflow.plugins.flowable.utils.BizHttpUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.log.StaticLog;
@@ -82,8 +83,9 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
         //节点数据
         Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
 
+        Assert.notNull(node, "节点数据不存在");
 
-        if (node != null) {
+        {
 
             SignContractNode signContractNode = (SignContractNode) node;
 
@@ -153,9 +155,6 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
             //保存签署记录
             BizHttpUtil.saveSignContractUserRecordList(processInstanceSignContractUserRecordDtoList, tenantId);
 
-        } else {
-            //默认值
-            StaticLog.error("设置执行人没有找到节点");
         }
 
 

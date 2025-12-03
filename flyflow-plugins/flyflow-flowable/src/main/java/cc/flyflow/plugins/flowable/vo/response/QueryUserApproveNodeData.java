@@ -41,5 +41,5 @@ public class QueryUserApproveNodeData {
     /**
      * 节点唯一id
      */
-    private String nodeUniqueId;
+    private String mainNodeUniqueId;
 }
