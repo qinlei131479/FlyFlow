@@ -145,11 +145,12 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
 
                     //节点唯一id
                     Object nodeUniqueIdObj = runtimeService.getVariable(executionId,FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+                    Object mainNodeUniqueIdObj = runtimeService.getVariable(executionId,FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID);
 
                     Assert.notNull(nodeUniqueIdObj,"节点唯一id不能为空");
 
                     saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, tenantId,
-                            variables, Convert.toStr(nodeUniqueIdObj), mainNodeId);
+                            variables, Convert.toStr(nodeUniqueIdObj), mainNodeId, Convert.toStr(mainNodeUniqueIdObj));
 
                 }
             }
@@ -171,7 +172,7 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
             String processTenantId = MapUtil.getStr(variables, FlyFlowConstant.VariableKey.PROCESS_TENANT_ID, tenantId);
 
             //nodeid
-            String nodeId = task.getTaskDefinitionKey();
+            String activityId = task.getTaskDefinitionKey();
 
             //实例id
             String processInstanceId = task.getProcessInstanceId();
@@ -184,7 +185,7 @@ public class EntityDeletedEventListener implements EventListenerStrategy, Initia
             processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
             processInstanceAssignUserRecordParamDto.setData(JsonUtil.toJSONString(taskService.getVariables(task.getId())));
             processInstanceAssignUserRecordParamDto.setLocalData(JsonUtil.toJSONString(taskService.getVariablesLocal(task.getId())));
-            processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
+            processInstanceAssignUserRecordParamDto.setNodeId(activityId);
             processInstanceAssignUserRecordParamDto.setUserId((assignee));
             processInstanceAssignUserRecordParamDto.setTaskId(task.getId());
             processInstanceAssignUserRecordParamDto.setNodeName(task.getName());

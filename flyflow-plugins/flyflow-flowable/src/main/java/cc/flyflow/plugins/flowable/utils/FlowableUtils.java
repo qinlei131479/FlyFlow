@@ -120,8 +120,8 @@ public class FlowableUtils {
 
     }
 
-    public static Map<String, List<ExtensionElement>> generateFlowNodeIdExtensionMap(String nodeId) {
-        ExtensionElement extensionElement = generateFlowNodeIdExtension(nodeId);
+    public static Map<String, List<ExtensionElement>> generateFlowNodeIdExtensionMap(String mainNodeId) {
+        ExtensionElement extensionElement = generateFlowNodeIdExtension(mainNodeId);
         return generateFlowExtensionMap(CollUtil.newArrayList(extensionElement));
     }
 
@@ -132,8 +132,8 @@ public class FlowableUtils {
     }
 
 
-    public static ExtensionElement generateFlowNodeIdExtension(String nodeId) {
-        return generateFlowExtension("nodeId", nodeId);
+    public static ExtensionElement generateFlowNodeIdExtension(String mainNodeId) {
+        return generateFlowExtension("nodeId", mainNodeId);
     }
 
 
@@ -197,10 +197,10 @@ public class FlowableUtils {
      * 获取节点数据
      *
      * @param processInstanceId
-     * @param nodeId
+     * @param activityId
      * @return
      */
-    public static FlowElement getFlowNode(String processInstanceId, String nodeId) {
+    public static FlowElement getFlowNode(String processInstanceId, String activityId) {
 
 
 
@@ -223,7 +223,7 @@ public class FlowableUtils {
 
         BpmnModel bpmnModel = repositoryService.getBpmnModel(definitionld);
         //传节点定义key获取当前节点
-        return bpmnModel.getFlowElement(nodeId);
+        return bpmnModel.getFlowElement(activityId);
     }
 
     /**

@@ -32,12 +32,14 @@ public class CopyServiceTask implements JavaDelegate {
     public void execute(DelegateExecution execution) {
 
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
-        String nodeId = entity.getActivityId();
+        String activityId = entity.getActivityId();
         String flowId = entity.getProcessDefinitionKey();
         String processInstanceId = entity.getProcessInstanceId();
 
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, activityId);
+
         String tenantId = execution.getTenantId();
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, tenantId);
 
 
         log.info("CopyServiceTask抄送节点执行id：{}", execution.getId());
@@ -54,7 +56,7 @@ public class CopyServiceTask implements JavaDelegate {
             Integer assignedType = copyNode.getAssignedType();
 
             List<String> userIdList = AssignUserStrategyFactory.getUserIdList(copyNode, rootUserId,
-                    variables, tenantId, assignedType, processInstanceId, flowId, nodeId);
+                    variables, tenantId, assignedType, processInstanceId, flowId, mainNodeId);
 
 
             log.info("抄送人数量：{}", userIdList.size());
@@ -65,7 +67,9 @@ public class CopyServiceTask implements JavaDelegate {
 
                 //节点唯一d
                 Object nodeUniqueIdObj = execution.getVariable(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+                Object mainNodeUniqueIdObj = execution.getVariable(FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID);
                 Assert.notBlank(Convert.toStr(nodeUniqueIdObj));
+                Assert.notBlank(Convert.toStr(mainNodeUniqueIdObj));
 
                 //发送抄送任务
                 ProcessInstanceCopyDto processInstanceCopyDto = new ProcessInstanceCopyDto();
@@ -73,12 +77,14 @@ public class CopyServiceTask implements JavaDelegate {
                 processInstanceCopyDto.setStartUserId(rootUserId);
                 processInstanceCopyDto.setFlowId(flowId);
                 processInstanceCopyDto.setProcessInstanceId(execution.getProcessInstanceId());
-                processInstanceCopyDto.setNodeId(nodeId);
+                processInstanceCopyDto.setNodeId(activityId);
+                processInstanceCopyDto.setMainNodeId(mainNodeId);
                 processInstanceCopyDto.setNodeName(node.getNodeName());
                 processInstanceCopyDto.setFormData(JsonUtil.toJSONString(variables));
                 processInstanceCopyDto.setUserIdList((userIdList));
                 processInstanceCopyDto.setTenantId(tenantId);
                 processInstanceCopyDto.setNodeUniqueId(Convert.toStr(nodeUniqueIdObj));
+                processInstanceCopyDto.setMainNodeUniqueId(Convert.toStr(mainNodeUniqueIdObj));
 
                 Map<String, String> idMap = BizHttpUtil.saveCC(processInstanceCopyDto, tenantId);
 

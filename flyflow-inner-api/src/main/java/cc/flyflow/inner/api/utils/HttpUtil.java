@@ -129,11 +129,11 @@ public class HttpUtil {
         bodyMap.put("flowId", extensionHttpRequestParams.flowId());
         bodyMap.put("parentProcessInstanceId", extensionHttpRequestParams.parentProcessInstanceId());
         bodyMap.put("processInstanceId", extensionHttpRequestParams.processInstanceId());
-        bodyMap.put("nodeId", extensionHttpRequestParams.nodeId());
+        bodyMap.put("nodeId", extensionHttpRequestParams.mainNodeId());
         bodyMap.put("processUniqueId", extensionHttpRequestParams.processUniqueId());
         bodyMap.put("nodeType", extensionHttpRequestParams.nodeType());
         bodyMap.put("isCancel", extensionHttpRequestParams.cancel());
-        bodyMap.put("nodeUniqueId", extensionHttpRequestParams.nodeUniqueId());
+        bodyMap.put("nodeUniqueId", extensionHttpRequestParams.mainNodeUniqueId());
         //http状态初始化 根据这个状态 可判断是否回滚了  然后处理业务数据
         bodyMap.put("flyflowHttpBizStatus", FlyFlowConstant.HttpRequestBizStatus.INIT);
 
@@ -200,8 +200,8 @@ public class HttpUtil {
     public static record ExtensionHttpRequestParams(HttpSetting httpSetting, Map<String, Object> paramMap,
                                                     String flowId, String processInstanceId,
                                                     Boolean cancel, Map<String, Object> extraMap, String tenantId,
-                                                    String nodeId, Integer nodeType, String processUniqueId,
+                                                    String mainNodeId, Integer nodeType, String processUniqueId,
                                                     String parentProcessInstanceId,
-                                                    String nodeUniqueId) {
+                                                    String mainNodeUniqueId) {
     }
 }

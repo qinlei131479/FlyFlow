@@ -88,8 +88,8 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         //查询父级执行id
         String parentExecutionId = ExecutionUtil.getParentExecutionId(executionId);
         //nodeid
-        String nodeId = task.getTaskDefinitionKey();
-        String mainNodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, nodeId);
+        String activityId = task.getTaskDefinitionKey();
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, activityId);
 
 
         String processDefinitionId = task.getProcessDefinitionId();
@@ -102,7 +102,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
         processInstanceAssignUserRecordParamDto.setFlowId(flowId);
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
         processInstanceAssignUserRecordParamDto.setMainNodeId(mainNodeId);
-        processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
+        processInstanceAssignUserRecordParamDto.setNodeId(activityId);
         processInstanceAssignUserRecordParamDto.setNodeUniqueId((String) runtimeService.getVariableLocal(parentExecutionId, FlyFlowConstant.VariableKey.NODE_UNIQUE_ID));
         processInstanceAssignUserRecordParamDto.setMainNodeUniqueId((String) runtimeService.getVariableLocal(parentExecutionId, FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID));
         processInstanceAssignUserRecordParamDto.setUserId((taskAssgnee));
@@ -127,8 +127,6 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
 
         Map<String, Object> variables = task.getVariables();
 
-        //节点唯一id
-        Object nodeUniqueIdObj = variables.get(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
 
         String taskId = task.getId();
         MessageDto messageDto = MessageDto.builder()
@@ -168,10 +166,14 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
                 if (enable) {
                     Dict set = Dict.create()
                             .set("userId", assignee)
-                            .set("nodeId", nodeId)
+                            .set("nodeId", mainNodeId)
                             .set("taskId", taskId);
+
+                    //节点唯一id
+                    Object mainNodeUniqueIdObj = variables.get(FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID);
+
                     String s = HttpUtil.flowExtensionHttpRequest(
-                            new HttpUtil.ExtensionHttpRequestParams(assign, variables, flowId, processInstanceId, null, set, taskTenantId, null, null, null, null, Convert.toStr(nodeUniqueIdObj)));
+                            new HttpUtil.ExtensionHttpRequestParams(assign, variables, flowId, processInstanceId, null, set, taskTenantId, null, null, null, null, Convert.toStr(mainNodeUniqueIdObj)));
                     if (CharSequenceUtil.isNotBlank(s)) {
                         R<Object> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<>(){});
 

@@ -45,12 +45,15 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
     public void execute(DelegateExecution execution) {
 
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
-        String nodeId = entity.getActivityId();
+        String activityId = entity.getActivityId();
         String flowId = entity.getProcessDefinitionKey();
         String processInstanceId = entity.getProcessInstanceId();
 
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, activityId);
+
+
         String tenantId = execution.getTenantId();
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, tenantId);
 
 
         log.info("AsyncSubProcessServiceTask节点执行id：{}", execution.getId());
@@ -152,7 +155,7 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
 
                 //子流程节点
                 paramMap.put(IS_ASYNC_SUB_PROCESS, true);
-                paramMap.put(SUB_PROCESS_PARENT_NODE_ID, nodeId);
+                paramMap.put(SUB_PROCESS_PARENT_NODE_ID, mainNodeId);
                 paramMap.put(PARENT_PROCESS_INSTANCE_ID, processInstanceId);
                 paramMap.put(SUB_PROCESS_AUTO_SKIP_ROOT_NODE, subProcessNode.getAutoSkipRootNode());
                 paramMap.put(PARENT_PROCESS_INSTANCE_NODE_UNIQUE_ID, execution.getVariable(NODE_UNIQUE_ID));
@@ -231,7 +234,7 @@ public class AsyncSubProcessServiceTask implements JavaDelegate {
                 if (FlyFlowConstant.SubProcessMultipleMode.ROLE == multipleMode.intValue()) {
                     //角色
                     MultiInstanceHandler bean = SpringUtil.getBean(MultiInstanceHandler.class);
-                    List<Object> userIdList = bean.resolveCallActivity(execution, nodeId);
+                    List<Object> userIdList = bean.resolveCallActivity(execution, mainNodeId);
                     for (Object o : userIdList) {
                         NodeUser nodeUserOri = BeanUtil.toBean(o, NodeUser.class);
                         if (subProcessNode.getStarterMode() == FlyFlowConstant.SubProcessStarterMode.MULTIPLE_FORM_SINGLE) {

@@ -70,7 +70,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
         String processInstanceId = flowableActivityEvent.getProcessInstanceId();
 
 
-        String nodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, activityId);
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, activityId);
 
         String activityName = flowableActivityEvent.getActivityName();
 
@@ -87,16 +87,18 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
 
         //节点唯一id
         Object nodeUniqueIdObj = execution.getVariableLocal(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+        Object mainNodeUniqueIdObj = execution.getVariableLocal(FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID);
 
         Assert.notNull(nodeUniqueIdObj,"节点唯一id不能为空");
+        Assert.notNull(mainNodeUniqueIdObj,"主节点唯一id不能为空");
 
 
 
         saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, tenantId,
-                variables, Convert.toStr(nodeUniqueIdObj), nodeId);
+                variables, Convert.toStr(nodeUniqueIdObj), mainNodeId, Convert.toStr(mainNodeUniqueIdObj));
 
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, tenantId);
 
 
         //判断下 如果是子流程  处理多实例子流程 子主参数传递
@@ -131,7 +133,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
                             HistoricProcessInstanceEntityImpl historicProcessInstanceEntity = (HistoricProcessInstanceEntityImpl) historicProcessInstance;
 
                             //相等说明是当前最后一个子流程实例
-                            if (CharSequenceUtil.equals(historicProcessInstanceEntity.getEndActivityId(), nodeId)) {
+                            if (CharSequenceUtil.equals(historicProcessInstanceEntity.getEndActivityId(), mainNodeId)) {
                                 continue;
                             }
 
@@ -220,7 +222,7 @@ public class MultiInstanceActivityCompletedEventListener implements EventListene
 
         //将当前节点的执行id存入到redis里
         stringRedisTemplate.opsForValue().set(CharSequenceUtil.format(FlyFlowConstant.RedisKeyClass.NODE_EXECUTION_TEMP_ID_KEY
-                , nodeId), executionId, Duration.ofMinutes(1));
+                , mainNodeId), executionId, Duration.ofMinutes(1));
 
     }
 

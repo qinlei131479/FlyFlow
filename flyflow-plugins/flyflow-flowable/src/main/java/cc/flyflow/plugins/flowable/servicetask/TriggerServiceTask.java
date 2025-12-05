@@ -1,6 +1,5 @@
 package cc.flyflow.plugins.flowable.servicetask;
 
-import cc.flyflow.plugins.flowable.param.ParamDataStoreFactory;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.TriggerNode;
 import cc.flyflow.inner.api.dto.node.config.ExceptionHandlerConfig;
@@ -12,6 +11,8 @@ import cc.flyflow.outer.api.dto.flow.HttpSetting;
 import cc.flyflow.outer.api.dto.flow.HttpSettingData;
 import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.plugins.flowable.param.ParamDataStoreFactory;
+import cc.flyflow.plugins.flowable.utils.FlowableUtils;
 import cn.hutool.core.bean.BeanPath;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.text.CharSequenceUtil;
@@ -35,7 +36,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.NODE_JU
 public class TriggerServiceTask implements JavaDelegate {
     private static void handleException(String executionId, Integer rule, String returnMsg,
 
-                                        String processInstanceId, String currentNodeId, String defaultJumpNodeId) {
+                                        String processInstanceId, String activityId, String defaultJumpNodeId,String currentMainNodeId) {
         if (rule == FlyFlowConstant.TriggerNodeExceptionRule.THORW_EXCEPTION) {
             throw new BusinessException(returnMsg);
         }
@@ -47,19 +48,19 @@ public class TriggerServiceTask implements JavaDelegate {
             String targetKey = FlyFlowConstant.VariableKey.END_NODE_ID;
             runtimeService.createChangeActivityStateBuilder()
                     .processInstanceId(processInstanceId)
-                    .moveActivityIdTo(currentNodeId, targetKey)
+                    .moveActivityIdTo(activityId, targetKey)
                     .changeState();
         }
         if (rule == FlyFlowConstant.TriggerNodeExceptionRule.JUMP_NODE) {
             //跳转节点
 
             //添加跳转变量 为了记录从哪里跳转的 也是为了画图
-            runtimeService.setVariable(executionId, CharSequenceUtil.format(NODE_JUMP_KEY, defaultJumpNodeId), currentNodeId);
+            runtimeService.setVariable(executionId, CharSequenceUtil.format(NODE_JUMP_KEY, defaultJumpNodeId), currentMainNodeId);
 
             //跳转
             runtimeService.createChangeActivityStateBuilder()
                     .processInstanceId(processInstanceId)
-                    .moveActivityIdTo(currentNodeId, defaultJumpNodeId)
+                    .moveActivityIdTo(activityId, defaultJumpNodeId)
                     .changeState();
         }
     }
@@ -68,18 +69,23 @@ public class TriggerServiceTask implements JavaDelegate {
     public void execute(DelegateExecution execution) {
 
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
-        String nodeId = entity.getActivityId();
+        String activityId = entity.getActivityId();
+
+
         String flowId = entity.getProcessDefinitionKey();
         String processInstanceId = entity.getProcessInstanceId();
 
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, activityId);
+
+
         String tenantId = entity.getTenantId();
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, tenantId);
         TriggerNode triggerNode = (TriggerNode) node;
 
 
         Map<String, Object> variables = execution.getVariables();
 //节点唯一id
-        Object nodeUniqueIdObj = variables.get(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+        Object mainNodeUniqueIdObj = variables.get(FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID);
         //判断后置事件
 
         HttpSetting backNotify = triggerNode.getHttpSetting();
@@ -88,7 +94,7 @@ public class TriggerServiceTask implements JavaDelegate {
         try {
 
             result = HttpUtil.flowExtensionHttpRequest(
-                    new HttpUtil.ExtensionHttpRequestParams(backNotify, variables, flowId, processInstanceId, null, null, tenantId, nodeId, null, FlowUtil.getBizDefineUniqueId(variables), null, Convert.toStr(nodeUniqueIdObj)));
+                    new HttpUtil.ExtensionHttpRequestParams(backNotify, variables, flowId, processInstanceId, null, null, tenantId, mainNodeId, null, FlowUtil.getBizDefineUniqueId(variables), null, Convert.toStr(mainNodeUniqueIdObj)));
 
             log.info(" 返回值:{}", result);
         } catch (Exception e) {
@@ -122,12 +128,12 @@ public class TriggerServiceTask implements JavaDelegate {
                     ExceptionHandlerConfig.NodeRule nodeRule = rules.stream().filter(w -> code != null && w.getCode() == code.intValue()).findFirst().orElse(null);
 
                     if (nodeRule != null) {
-                        handleException(execution.getId(), nodeRule.getRule(), r.getMsg(), processInstanceId, nodeId,
-                                nodeRule.getJumpNodeId());
+                        handleException(execution.getId(), nodeRule.getRule(), r.getMsg(), processInstanceId, activityId,
+                                nodeRule.getJumpNodeId(),mainNodeId);
                     } else {
                         Integer defaultRule = exceptionHandler.getDefaultRule();
-                        handleException(execution.getId(), defaultRule, r.getMsg(), processInstanceId, nodeId,
-                                exceptionHandler.getDefaultJumpNodeId());
+                        handleException(execution.getId(), defaultRule, r.getMsg(), processInstanceId, activityId,
+                                exceptionHandler.getDefaultJumpNodeId(),mainNodeId);
                     }
 
                 } else {

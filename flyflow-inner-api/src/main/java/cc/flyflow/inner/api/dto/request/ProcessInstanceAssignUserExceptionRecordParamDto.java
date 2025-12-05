@@ -1,4 +1,4 @@
-package cc.flyflow.outer.api.dto.task;
+package cc.flyflow.inner.api.dto.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;

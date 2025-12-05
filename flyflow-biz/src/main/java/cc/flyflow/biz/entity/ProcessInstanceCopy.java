@@ -119,5 +119,16 @@ public class ProcessInstanceCopy extends BaseEntity {
     @com.mybatisflex.annotation.Column("user_id_col")
     private String userId;
 
+    /**
+     * 业务节点唯一id
+     */
+    @com.mybatisflex.annotation.Column("main_node_unique_id_col")
+    private String mainNodeUniqueId;
+
+    /**
+     * 主id  即flyflow的节点id
+     */
+    @com.mybatisflex.annotation.Column("main_node_id_col")
+    private String mainNodeId;
 
 }

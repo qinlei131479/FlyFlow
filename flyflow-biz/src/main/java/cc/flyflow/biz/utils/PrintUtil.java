@@ -137,9 +137,9 @@ public class PrintUtil {
 
         if (CharSequenceUtil.startWith(field, PREFIX_OF_PRINT_TEMPLATE_APPROVE_DESC)) {
             //审批意见
-            String nodeId = CharSequenceUtil.subAfter(field, StringPool.PIPE, false);
+            String mainNodeId = CharSequenceUtil.subAfter(field, StringPool.PIPE, false);
             List<PrintDataResultVO.Approve> commentList = approveList.stream()
-                    .filter(w -> CharSequenceUtil.equals(w.getNodeId(), nodeId))
+                    .filter(w -> CharSequenceUtil.equals(w.getMainNodeId(), mainNodeId))
                     .filter(w -> CharSequenceUtil.isNotBlank(w.getComment()))
                     .collect(Collectors.toList());
             if (CollUtil.isEmpty(commentList)) {

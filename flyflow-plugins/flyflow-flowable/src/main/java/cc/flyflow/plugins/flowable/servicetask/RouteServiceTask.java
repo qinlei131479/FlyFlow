@@ -1,13 +1,14 @@
 package cc.flyflow.plugins.flowable.servicetask;
 
-import cc.flyflow.plugins.flowable.expression.condition.NodeExpressionResultStrategyFactory;
-import cc.flyflow.plugins.flowable.param.ParamDataStoreFactory;
 import cc.flyflow.inner.api.convert.MatchConditionConvert;
 import cc.flyflow.inner.api.dto.node.EmptyNode;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.RouteNode;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.plugins.flowable.expression.condition.NodeExpressionResultStrategyFactory;
+import cc.flyflow.plugins.flowable.param.ParamDataStoreFactory;
+import cc.flyflow.plugins.flowable.utils.FlowableUtils;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -37,13 +38,15 @@ public class RouteServiceTask implements JavaDelegate {
     public void execute(DelegateExecution execution) {
 
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
-        String nodeId = entity.getActivityId();
+        String activityId = entity.getActivityId();
         String flowId = entity.getProcessDefinitionKey();
         String processInstanceId = entity.getProcessInstanceId();
 
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, activityId);
+
 
         String tenantId = entity.getTenantId();
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, tenantId);
 
         RouteNode rn = (RouteNode) node;
 
@@ -66,13 +69,13 @@ public class RouteServiceTask implements JavaDelegate {
                             FlyFlowConstant.VariableKey.REJECT_TO_STARTER_NODE, true);
                 }
 
-                runtimeService.setVariable(execution.getId(), CharSequenceUtil.format(NODE_JUMP_KEY, targetKey), nodeId);
+                runtimeService.setVariable(execution.getId(), CharSequenceUtil.format(NODE_JUMP_KEY, targetKey), mainNodeId);
 
 
                 //跳转
                 runtimeService.createChangeActivityStateBuilder()
                         .processInstanceId(processInstanceId)
-                        .moveActivityIdTo(nodeId, targetKey)
+                        .moveActivityIdTo(activityId, targetKey)
                         .changeState();
                 break;
             }

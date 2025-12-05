@@ -11,36 +11,36 @@ public interface IDataStoreHandler {
      * 节点数据存储
      *
      * @param flowId   流程id
-     * @param nodeId   节点id
+     * @param mainNodeId   节点id
      * @param data     数据
      * @param tenantId
      */
-    void saveAll(String flowId, String nodeId, Object data, String tenantId);
+    void saveAll(String flowId, String mainNodeId, Object data, String tenantId);
 
     /**
      * 节点数据存储
      *
      * @param flowId
-     * @param nodeId
+     * @param mainNodeId
      * @param tenantId
      * @param data
      */
-    void saveNode(String flowId, String nodeId, String tenantId, Node data);
+    void saveNode(String flowId, String mainNodeId, String tenantId, Node data);
 
     /**
      * 获取节点数据
      *
      * @param flowId   流程id
-     * @param nodeId   节点id
+     * @param mainNodeId   节点id
      * @param tenantId
      * @return
      */
-    String get(String flowId, String nodeId, String tenantId);
+    String get(String flowId, String mainNodeId, String tenantId);
 
 
-    default Node getNode(String flowId, String nodeId, String tenantId) {
+    default Node getNode(String flowId, String mainNodeId, String tenantId) {
 
-        String text = this.get(flowId, nodeId, tenantId);
+        String text = this.get(flowId, mainNodeId, tenantId);
         return JsonUtil.parseObject(text, Node.class);
 
     }

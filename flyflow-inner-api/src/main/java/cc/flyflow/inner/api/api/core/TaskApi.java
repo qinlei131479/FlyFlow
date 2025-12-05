@@ -1,7 +1,7 @@
 package cc.flyflow.inner.api.api.core;
 
+import cc.flyflow.inner.api.dto.task.QueryTaskAssigneeDto;
 import cc.flyflow.outer.api.dto.*;
-import cc.flyflow.outer.api.dto.task.QueryTaskAssigneeDto;
 
 import java.util.List;
 import java.util.Map;

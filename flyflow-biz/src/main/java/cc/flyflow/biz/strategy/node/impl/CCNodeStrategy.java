@@ -48,7 +48,7 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
 
         if (CharSequenceUtil.isAllNotBlank(processInstanceId, node.getMainNodeUniqueId())) {
             List<NodeFormatUserVo> nodeFormatUserVos = handleDbData(processInstanceId, node.getMainNodeUniqueId(),
-                    mainNodeId, processTenantId);
+                    processTenantId);
 
             nodeFormatUserVoList.addAll(nodeFormatUserVos);
 
@@ -66,13 +66,11 @@ public class CCNodeStrategy implements NodeStrategy, InitializingBean {
         nodeVo.setNodeFormatUserCombineVo(new NodeFormatUserCombineVo(nodeFormatUserVoList,new ArrayList<>()));
     }
 
-    private List<NodeFormatUserVo> handleDbData(String processInstanceId, String nodeUniqueId,
-                                                String nodeId, String processTenantId) {
+    private List<NodeFormatUserVo> handleDbData(String processInstanceId, String mainNodeUniqueId,
+                                                String processTenantId) {
         List<ProcessInstanceCopy> list = processInstanceCopyService
-
                 .list(QueryWrapper.create().eq(ProcessInstanceCopy::getProcessInstanceId, processInstanceId)
-                        .eq(ProcessInstanceCopy::getNodeUniqueId, nodeUniqueId)
-                        .eq(ProcessInstanceCopy::getNodeId, nodeId)
+                        .eq(ProcessInstanceCopy::getMainNodeUniqueId, mainNodeUniqueId)
                         .eq(ProcessInstanceCopy::getTenantId, processTenantId)
                         .orderBy(ProcessInstanceCopy::getCreateTime, true));
 

@@ -1,20 +1,22 @@
 package cc.flyflow.plugins.flowable.servicetask;
 
-import cc.flyflow.plugins.flowable.param.ParamDataStoreFactory;
-import cc.flyflow.plugins.flowable.servicetask.ext.ManualServiceTask;
-import cc.flyflow.plugins.flowable.utils.BizHttpUtil;
 import cc.flyflow.inner.api.dto.node.ApproveNode;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.config.Refuse;
 import cc.flyflow.inner.api.dto.request.UpdateNodeApproveResultDto;
 import cc.flyflow.outer.api.constants.ApproveResultEnum;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
+import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cc.flyflow.outer.api.dto.ProcessDto;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.SelectValue;
 import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.plugins.flowable.param.ParamDataStoreFactory;
+import cc.flyflow.plugins.flowable.servicetask.ext.ManualServiceTask;
+import cc.flyflow.plugins.flowable.utils.BizHttpUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.RuntimeService;
@@ -34,17 +36,16 @@ public class ApproveServiceTask extends ManualServiceTask {
 
 
 
-    private final  String strTemplate = "{}_{}";
 
     /**
      * 执行 业务
      *
      * @param execution  执行对象
-     * @param bizNodeId  业务节点id
+     * @param mainNodeId  业务节点id
      * @param activityId 当前节点id
      */
     @Override
-    public void executeTask(DelegateExecution execution, String bizNodeId, String activityId) {
+    public void executeTask(DelegateExecution execution, String mainNodeId, String activityId) {
 
 
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
@@ -53,25 +54,25 @@ public class ApproveServiceTask extends ManualServiceTask {
         String processInstanceId = entity.getProcessInstanceId();
 
 
-        Integer result = execution.getVariable(CharSequenceUtil.format(strTemplate, bizNodeId, APPROVE_NODE_RESULT), Integer.class);
+        Integer result = execution.getVariable(CharSequenceUtil.format("{}_{}", mainNodeId, APPROVE_NODE_RESULT), Integer.class);
 
 
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, bizNodeId, execution.getTenantId());
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, execution.getTenantId());
 
 
         //判断整体流程是通过还是拒绝
         if (result != null) {
-            execution.setVariable(CharSequenceUtil.format(strTemplate, flowId, APPROVE_RESULT),
+            execution.setVariable(CharSequenceUtil.format("{}_{}", flowId, APPROVE_RESULT),
                     result);
             String mainNodeUniqueId = (String) runtimeService.getVariableLocal(execution.getId(), FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID);
 
             //每个节点的审批结果
             UpdateNodeApproveResultDto approveResultDto = new UpdateNodeApproveResultDto();
             approveResultDto.setProcessInstanceId(processInstanceId);
-            approveResultDto.setMainNodeId(bizNodeId);
-            approveResultDto.setNodeId(bizNodeId);
+            approveResultDto.setMainNodeId(mainNodeId);
+            approveResultDto.setNodeId(StrUtil.format(NodeTypeEnum.APPROVAL.getCoreNodeIdFormat(),mainNodeId));
             approveResultDto.setMainNodeUniqueId(mainNodeUniqueId);
             approveResultDto.setApproveResult(result);
             BizHttpUtil.updateNodeApproveResult(approveResultDto, execution.getTenantId());
@@ -133,11 +134,11 @@ public class ApproveServiceTask extends ManualServiceTask {
 
                 if (!CharSequenceUtil.equals(END_NODE_ID, targetKey)) {
                     //不是结束节点的时候 再添加变量
-                    runtimeService.setVariable(execution.getId(), CharSequenceUtil.format(NODE_JUMP_KEY, targetKey), bizNodeId);
+                    runtimeService.setVariable(execution.getId(), CharSequenceUtil.format(NODE_JUMP_KEY, targetKey), mainNodeId);
                     //设置自动跳回节点
                     assert refuse != null;
                     if (refuse.getJumpBack() != null && refuse.getJumpBack()) {
-                        runtimeService.setVariable(execution.getId(), CharSequenceUtil.format(REJECT_PASS_AUTO_BACK_KEY, targetKey), bizNodeId);
+                        runtimeService.setVariable(execution.getId(), CharSequenceUtil.format(REJECT_PASS_AUTO_BACK_KEY, targetKey), mainNodeId);
                     }
 
 
@@ -157,14 +158,14 @@ public class ApproveServiceTask extends ManualServiceTask {
      * 是否运行跳回
      *
      * @param execution  执行对象
-     * @param bizNodeId  业务节点id
+     * @param mainNodeId  业务节点id
      * @param activityId 当前节点id
      */
     @Override
-    public boolean allowJumBack(DelegateExecution execution, String bizNodeId, String activityId) {
+    public boolean allowJumBack(DelegateExecution execution, String mainNodeId, String activityId) {
 
-        boolean isStartNode = CharSequenceUtil.startWith(bizNodeId, START_NODE);
-        Integer result = execution.getVariable(CharSequenceUtil.format(strTemplate, bizNodeId, APPROVE_NODE_RESULT), Integer.class);
+        boolean isStartNode = CharSequenceUtil.startWith(mainNodeId, START_NODE);
+        Integer result = execution.getVariable(CharSequenceUtil.format("{}_{}", mainNodeId, APPROVE_NODE_RESULT), Integer.class);
         return  (isStartNode || (result != null && result == ApproveResultEnum.PASS.getValue().intValue()));
     }
 }

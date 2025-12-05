@@ -47,6 +47,7 @@ public class ProcessInstanceCopyDto {
 
     @Schema(description = "节点id")
     private String nodeId;
+    private String mainNodeId;
 
 
     /**
@@ -78,5 +79,6 @@ public class ProcessInstanceCopyDto {
     private String tenantId;
 
     private String nodeUniqueId;
+    private String mainNodeUniqueId;
 
 }

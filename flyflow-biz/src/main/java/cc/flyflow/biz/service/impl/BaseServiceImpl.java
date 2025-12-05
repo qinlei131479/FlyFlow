@@ -607,20 +607,19 @@ public class BaseServiceImpl implements IBaseService {
             return R.fail("流程不存在");
         }
         //当前节点数据
-        String nodeId = taskResultDto.getMainNodeId();
-        if (CharSequenceUtil.startWith(nodeId, FlyFlowConstant.VariableKey.START_NODE)) {
-            nodeId = FlyFlowConstant.VariableKey.START_NODE;
+        String mainNodeId = taskResultDto.getMainNodeId();
+        if (CharSequenceUtil.startWith(mainNodeId, FlyFlowConstant.VariableKey.START_NODE)) {
+            mainNodeId = FlyFlowConstant.VariableKey.START_NODE;
         }
         String nodeDataJson =
-                paramDataService.getParamValue(flowId, nodeId, taskResultDto.getProcessTenantId()).getData();
+                paramDataService.getParamValue(flowId, mainNodeId, taskResultDto.getProcessTenantId()).getData();
         Node node = JsonUtil.parseObject(nodeDataJson, Node.class);
 
 
-//        String process = oaForms.getProcess();
 
         TaskOperDataResultVO taskOperDataResultVO = new TaskOperDataResultVO();
         taskOperDataResultVO.setProcessInstanceId(taskResultDto.getProcessInstanceId());
-        taskOperDataResultVO.setNodeId(nodeId);
+        taskOperDataResultVO.setNodeId(mainNodeId);
         taskOperDataResultVO.setTaskExist(currentTask);
         taskOperDataResultVO.setFrontJoinTask(taskResultDto.getFrontJoinTask());
 
@@ -759,7 +758,7 @@ public class BaseServiceImpl implements IBaseService {
             approve.setComment(processInstanceOperRecord.getComment());
             approve.setOperType(processInstanceOperRecord.getOperType());
             approve.setSignUrl(processInstanceOperRecord.getSignUrl());
-            approve.setNodeId(processInstanceOperRecord.getNodeId());
+            approve.setMainNodeId(processInstanceOperRecord.getMainNodeId());
 
 
             approveList.add(approve);
@@ -793,7 +792,7 @@ public class BaseServiceImpl implements IBaseService {
     @Override
     public R<Object> queryVoteResult(VoteResultParamDto taskParamDto) {
 
-        if(CharSequenceUtil.isBlank(taskParamDto.getNodeUniqueId())){
+        if(CharSequenceUtil.isBlank(taskParamDto.getMainNodeUniqueId())){
             return R.fail("流程节点唯一ID不能为空");
         }
 
@@ -801,15 +800,17 @@ public class BaseServiceImpl implements IBaseService {
 
         com.mybatisflex.core.paginate.Page<ProcessInstanceAssignUserRecord> pageFlex =
                 processNodeRecordAssignUserService.page(new com.mybatisflex.core.paginate.Page<>(taskParamDto.getPageNum(),
-                        taskParamDto.getPageSize()), QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-                        .eq(ProcessInstanceAssignUserRecord::getNodeUniqueId, taskParamDto.getNodeUniqueId()).orderBy(ProcessInstanceAssignUserRecord::getEndTime, false));
+                        taskParamDto.getPageSize()), QueryWrapper.create()
+                        .eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
+                        .eq(ProcessInstanceAssignUserRecord::getMainNodeUniqueId, taskParamDto.getMainNodeUniqueId())
+                        .orderBy(ProcessInstanceAssignUserRecord::getEndTime, false));
 
 
         List<ProcessInstanceAssignUserRecord> records = pageFlex.getRecords();
 
         ProcessInstanceRecord byProcessInstanceId = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId);
-        String nodeId = taskParamDto.getNodeId();
-        VoteNode voteNode = (VoteNode) paramDataService.getNode(byProcessInstanceId.getFlowId(), nodeId).getData();
+        String mainNodeId = taskParamDto.getMainNodeId();
+        VoteNode voteNode = (VoteNode) paramDataService.getNode(byProcessInstanceId.getFlowId(), mainNodeId).getData();
 
         List<FormItemVO> formList = voteNode.getFormList();
 
@@ -896,12 +897,12 @@ public class BaseServiceImpl implements IBaseService {
         List<ProcessInstanceAssignUserRecord> processInstanceAssignUserRecordList = processNodeRecordAssignUserService
 
                 .list(QueryWrapper.create().eq(ProcessInstanceAssignUserRecord::getProcessInstanceId, processInstanceId)
-                        .eq(ProcessInstanceAssignUserRecord::getNodeUniqueId, taskParamDto.getNodeUniqueId()));
+                        .eq(ProcessInstanceAssignUserRecord::getMainNodeUniqueId, taskParamDto.getMainNodeUniqueId()));
 
 
         ProcessInstanceRecord byProcessInstanceId = processInstanceRecordService.getByProcessInstanceIdWithoutLargeData(processInstanceId);
-        String nodeId = taskParamDto.getNodeId();
-        VoteNode voteNode = (VoteNode) paramDataService.getNode(byProcessInstanceId.getFlowId(), nodeId).getData();
+        String mainNodeId = taskParamDto.getMainNodeId();
+        VoteNode voteNode = (VoteNode) paramDataService.getNode(byProcessInstanceId.getFlowId(), mainNodeId).getData();
 
         List<FormItemVO> formList = voteNode.getFormList();
 

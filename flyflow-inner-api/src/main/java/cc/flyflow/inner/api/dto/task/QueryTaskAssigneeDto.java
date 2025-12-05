@@ -1,4 +1,4 @@
-package cc.flyflow.outer.api.dto.task;
+package cc.flyflow.inner.api.dto.task;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -37,7 +37,7 @@ public class QueryTaskAssigneeDto {
      */
 
     @Schema(description = "节点id")
-    private String nodeId;
+    private String activityId;
 
 
     /**

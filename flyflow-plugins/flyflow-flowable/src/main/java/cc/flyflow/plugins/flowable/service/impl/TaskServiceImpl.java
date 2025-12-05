@@ -1,5 +1,6 @@
 package cc.flyflow.plugins.flowable.service.impl;
 
+import cc.flyflow.inner.api.dto.task.QueryTaskAssigneeDto;
 import cc.flyflow.plugins.flowable.cmd.AddMultiInstanceAfterCmd;
 import cc.flyflow.plugins.flowable.cmd.InjectRevokeGatewayCmd;
 import cc.flyflow.plugins.flowable.utils.ExecutionUtil;
@@ -9,7 +10,6 @@ import cc.flyflow.outer.api.constants.*;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.form.NodeUser;
 import cc.flyflow.outer.api.dto.form.UploadValue;
-import cc.flyflow.outer.api.dto.task.QueryTaskAssigneeDto;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
@@ -1151,11 +1151,11 @@ public class TaskServiceImpl implements TaskApi {
             String nodeId = taskDto.getNodeId();
 
             //要转交的人的任务
-            Task task = existList.stream()
+            boolean existUser = existList.stream()
                     .filter(w -> CharSequenceUtil.equals(w.getAssignee(), user.getId()))
-                    .filter(w -> CharSequenceUtil.equals(w.getTaskDefinitionKey(), nodeId)).findAny().orElse(null);
+                    .anyMatch(w -> CharSequenceUtil.equals(w.getTaskDefinitionKey(), nodeId));
             final String taskId = taskDto.getTaskId();
-            if (task != null) {
+            if (existUser) {
                 taskService.setVariableLocal(taskId, FlyFlowConstant.VariableKey.TASK_TYPE,
                         TaskTypeEnum.BACK_JOIN_ADMIN.getValue()
                 );
@@ -1206,8 +1206,8 @@ public class TaskServiceImpl implements TaskApi {
     public R<List<TaskDto>> queryTaskAssignee(QueryTaskAssigneeDto taskParamDto) {
 
         TaskQuery taskQuery = taskService.createTaskQuery();
-        if (CharSequenceUtil.isNotBlank(taskParamDto.getNodeId())) {
-            taskQuery = taskQuery.taskDefinitionKey(taskParamDto.getNodeId());
+        if (CharSequenceUtil.isNotBlank(taskParamDto.getActivityId())) {
+            taskQuery = taskQuery.taskDefinitionKey(taskParamDto.getActivityId());
         }
 
         if (CharSequenceUtil.isNotBlank(taskParamDto.getNodeUniqueId())) {

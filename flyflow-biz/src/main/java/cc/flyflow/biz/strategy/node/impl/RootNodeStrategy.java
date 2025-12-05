@@ -9,6 +9,7 @@ import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -30,17 +31,21 @@ public class RootNodeStrategy implements NodeStrategy, InitializingBean {
 
     @Override
     public void handleNodeShow(Map<String, Object> paramMap, String mainNodeId,
-                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId, String tenantId, String processTenantId, String currentTaskId, String currentMainNodeIdOfTask, String currentNodeUniqueIdOfTask, String currentNodeIdOfTask, String currentMainNodeUniqueIdOfTask) {
+                               String processInstanceId, Node node, NodeShowVo nodeVo, List<String> selectUserNodeIdList, String flowId,
+                               String tenantId, String processTenantId, String currentTaskId, String currentMainNodeIdOfTask, String currentNodeUniqueIdOfTask,
+                               String currentNodeIdOfTask, String currentMainNodeUniqueIdOfTask) {
         //发起节点
         if (CharSequenceUtil.isBlank(processInstanceId)) {
-            NodeFormatUserVo nodeFormatUserVo = buildUser(UserUtil.getCurrentUserId(), null);
+            NodeFormatUserVo nodeFormatUserVo = buildUser(UserUtil.getCurrentUserId(), processTenantId);
 
             ArrayList<NodeFormatUserVo> nodeFormatUserVos = CollUtil.newArrayList(nodeFormatUserVo);
             nodeVo.setNodeFormatUserCombineVo(new NodeFormatUserCombineVo(nodeFormatUserVos,new ArrayList<>()));
         } else {
 
 
-            NodeFormatUserCombineVo nodeFormatUserCombineVo = buildApproveDesc(processInstanceId, node.getMainNodeUniqueId(), node.getId(), node.getId());
+            NodeFormatUserCombineVo nodeFormatUserCombineVo = buildApproveDesc(processInstanceId, node.getMainNodeUniqueId(), node.getId(),
+                    StrUtil.format(NodeTypeEnum.ROOT.getCoreNodeIdFormat(),node.getId())
+            );
 
             nodeVo.setNodeFormatUserCombineVo(nodeFormatUserCombineVo);
 

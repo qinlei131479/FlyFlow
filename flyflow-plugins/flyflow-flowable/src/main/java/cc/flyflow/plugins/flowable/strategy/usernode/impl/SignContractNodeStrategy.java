@@ -13,6 +13,7 @@ import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.plugins.flowable.param.ParamDataStoreFactory;
 import cc.flyflow.plugins.flowable.strategy.usernode.NodeStrategy;
 import cc.flyflow.plugins.flowable.utils.BizHttpUtil;
+import cc.flyflow.plugins.flowable.utils.FlowableUtils;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.lang.Assert;
 import cn.hutool.core.text.CharSequenceUtil;
@@ -60,8 +61,11 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
 
 
         String flowId = entity.getProcessDefinitionKey();
-        String nodeId = entity.getActivityId();
+        String activityId = entity.getActivityId();
         String processInstanceId = entity.getProcessInstanceId();
+
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, activityId);
+
 
         ExecutionEntityImpl parent = entity.getParent();
 
@@ -81,7 +85,7 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
 
 
         //节点数据
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, tenantId);
 
         Assert.notNull(node, "节点数据不存在");
 
@@ -124,7 +128,8 @@ public class SignContractNodeStrategy implements NodeStrategy, InitializingBean 
                 ProcessInstanceSignContractUserRecordDto processInstanceSignContractUserRecordDto = new ProcessInstanceSignContractUserRecordDto();
                 processInstanceSignContractUserRecordDto.setFlowId(flowId);
                 processInstanceSignContractUserRecordDto.setProcessInstanceId(processInstanceId);
-                processInstanceSignContractUserRecordDto.setNodeId(nodeId);
+                processInstanceSignContractUserRecordDto.setNodeId(activityId);
+                processInstanceSignContractUserRecordDto.setMainNodeId(mainNodeId);
                 processInstanceSignContractUserRecordDto.setNodeUniqueId(nodeUniqueId);
                 processInstanceSignContractUserRecordDto.setSignResult(SignResultEnum.UNSTARTED.getValue());
                 processInstanceSignContractUserRecordDto.setSealType(sealType);

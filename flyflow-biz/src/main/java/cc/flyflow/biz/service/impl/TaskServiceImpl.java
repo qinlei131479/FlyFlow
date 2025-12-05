@@ -107,15 +107,16 @@ public class TaskServiceImpl implements ITaskService {
         TaskResultDto taskResultDto = re.getData();
 
 
-        String nodeId = taskResultDto.getNodeId();
+        String mainNodeId = taskResultDto.getMainNodeId();
         String flowId = taskResultDto.getFlowId();
-        Node node = paramDataService.getNode(flowId, nodeId).getData();
-        if (node != null) {
-            Integer type = node.getType();
-            if (type != NodeTypeEnum.APPROVAL.getValue().intValue() && type != NodeTypeEnum.ROOT.getValue().intValue()) {
-                return R.fail("非审批节点，禁止提交");
-            }
+        Node node = paramDataService.getNode(flowId, mainNodeId).getData();
+        assert node != null;
+
+        Integer type = node.getType();
+        if (type != NodeTypeEnum.APPROVAL.getValue().intValue()  && type != NodeTypeEnum.GROUP_APPROVAL.getValue().intValue()) {
+            return R.fail("非审批节点，禁止提交");
         }
+
 
 
         R<Object> r = CoreHttpUtil.completeTask(taskParamDto);
@@ -194,15 +195,16 @@ public class TaskServiceImpl implements ITaskService {
         TaskResultDto taskResultDto = re.getData();
 
 
-        String nodeId = taskResultDto.getNodeId();
+        String mainNodeId = taskResultDto.getMainNodeId();
         String flowId = taskResultDto.getFlowId();
-        Node node = paramDataService.getNode(flowId, nodeId).getData();
-        if (node != null) {
-            Integer type = node.getType();
-            if (type != NodeTypeEnum.VOTE.getValue().intValue()) {
-                return R.fail("非投票节点，禁止提交");
-            }
+        Node node = paramDataService.getNode(flowId, mainNodeId).getData();
+        assert node != null;
+
+        Integer type = node.getType();
+        if (type != NodeTypeEnum.VOTE.getValue().intValue()) {
+            return R.fail("非投票节点，禁止提交");
         }
+
 
 
         R<Object> r = CoreHttpUtil.abstainVoteTask(taskParamDto);
@@ -447,7 +449,7 @@ public class TaskServiceImpl implements ITaskService {
         List<TaskDto> taskDtoList = listR.getData();
         //过滤一下要减签的
         List<TaskDto> collect =
-                taskDtoList.stream().filter(w -> targetUserIdList.contains(w.getAssign())).collect(Collectors.toList());
+                taskDtoList.stream().filter(w -> targetUserIdList.contains(w.getAssign())).toList();
 
 
         if (collect.size() != targetUserIdList.size()) {
@@ -520,7 +522,7 @@ public class TaskServiceImpl implements ITaskService {
         if (NodeTypeEnum.GROUP_APPROVAL.getValue().intValue() == nodeType) {
             return R.fail("分组审批不支持驳回");
         }
-
+        taskParamDto.setMainNodeId(taskResultDto.getMainNodeId());
         R<Object> r = CoreHttpUtil.reject(taskParamDto);
 
         if (!r.isOk()) {
@@ -740,7 +742,7 @@ public class TaskServiceImpl implements ITaskService {
                 .set("nodeType", taskResultDto.getNodeType())
                 .set("processInstanceId", taskResultDto.getProcessInstanceId())
                 .set("flowId", taskResultDto.getFlowId())
-                .set("nodeUniqueId", taskResultDto.getNodeUniqueId())
+                .set("mainNodeUniqueId", taskResultDto.getNodeUniqueId())
                 .set("currentTask", taskResultDto.getCurrentTask());
 
         return R.success(set);

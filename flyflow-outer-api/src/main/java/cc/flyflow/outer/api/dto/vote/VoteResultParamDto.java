@@ -14,10 +14,10 @@ import lombok.Data;
 public class VoteResultParamDto extends PageQueryDto {
 
     private String processInstanceId;
-    private String nodeId;
+    private String mainNodeId;
     //是否查询完成的任务
     private boolean completed;
 
-    private String nodeUniqueId;
+    private String mainNodeUniqueId;
 
 }

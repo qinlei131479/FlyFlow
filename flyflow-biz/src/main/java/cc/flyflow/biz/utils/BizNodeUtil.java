@@ -177,9 +177,9 @@ public class BizNodeUtil {
      *
      * @param node
      * @param gatewayId
-     * @param nodeId
+     * @param mainNodeId
      */
-    public static void handleExclusiveGatewayAsLine(Node node, String gatewayId, String nodeId) {
+    public static void handleExclusiveGatewayAsLine(Node node, String gatewayId, String mainNodeId) {
 
         if (!NodeUtil.isNode(node)) {
             return;
@@ -189,7 +189,7 @@ public class BizNodeUtil {
 
         if (CharSequenceUtil.equals(node.getId(), gatewayId)) {
 
-            if (NodeTypeEnum.getByValue(node.getType()).getBranch().booleanValue()) {
+            if (NodeTypeEnum.getByValue(node.getType()).getBranch()) {
                 GatewayNode gatewayNode = (GatewayNode) node;
                 List<Node> branchs = gatewayNode.getConditionNodes();
                 //找到排他分支了
@@ -198,7 +198,7 @@ public class BizNodeUtil {
                     for (Node branch : branchs) {
                         Node children = branch.getChildNode();
 
-                        if (children != null && CharSequenceUtil.equals(children.getId(), nodeId)) {
+                        if (children != null && CharSequenceUtil.equals(children.getId(), mainNodeId)) {
                             gatewayNode.setConditionNodes(CollUtil.newArrayList(branch));
                             break;
                         }
@@ -206,7 +206,7 @@ public class BizNodeUtil {
                     }
 
                 }
-                if (CharSequenceUtil.isBlank(nodeId) && branchs.size() >= 2) {
+                if (CharSequenceUtil.isBlank(mainNodeId) && branchs.size() >= 2) {
                     //说明走的默认分支 并且分支上没有节点
                     //干掉网关
                     gatewayNode.setConditionNodes(new ArrayList<>());
@@ -216,7 +216,7 @@ public class BizNodeUtil {
 
         } else {
             Integer type = node.getType();
-            if (NodeTypeEnum.getByValue(type).getBranch().booleanValue()) {
+            if (NodeTypeEnum.getByValue(type).getBranch()) {
                 GatewayNode gatewayNode = (GatewayNode) node;
                 List<Node> branchs = gatewayNode.getConditionNodes();
 
@@ -224,7 +224,7 @@ public class BizNodeUtil {
                     //条件分支
                     for (Node branch : branchs) {
                         Node children = branch.getChildNode();
-                        handleExclusiveGatewayAsLine(children, gatewayId, nodeId);
+                        handleExclusiveGatewayAsLine(children, gatewayId, mainNodeId);
                     }
                 }
 
@@ -232,7 +232,7 @@ public class BizNodeUtil {
         }
 
 
-        handleExclusiveGatewayAsLine(childNode, gatewayId, nodeId);
+        handleExclusiveGatewayAsLine(childNode, gatewayId, mainNodeId);
 
     }
 

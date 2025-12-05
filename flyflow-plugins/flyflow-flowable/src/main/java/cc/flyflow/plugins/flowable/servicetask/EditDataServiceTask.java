@@ -1,12 +1,13 @@
 package cc.flyflow.plugins.flowable.servicetask;
 
-import cc.flyflow.plugins.flowable.param.ParamDataStoreFactory;
 import cc.flyflow.inner.api.api.core.BaseApi;
 import cc.flyflow.inner.api.dto.CheckConditionMatchDto;
 import cc.flyflow.inner.api.dto.node.EditDataNode;
 import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.utils.JsonUtil;
+import cc.flyflow.plugins.flowable.param.ParamDataStoreFactory;
+import cc.flyflow.plugins.flowable.utils.FlowableUtils;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
@@ -62,11 +63,16 @@ public class EditDataServiceTask implements JavaDelegate {
     public void execute(DelegateExecution execution) {
 
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
-        String nodeId = entity.getActivityId();
+        String activityId = entity.getActivityId();
         String flowId = entity.getProcessDefinitionKey();
 
         String tenantId = entity.getTenantId();
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        String processInstanceId = entity.getProcessInstanceId();
+
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, activityId);
+
+
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, tenantId);
         EditDataNode editDataNode = (EditDataNode) node;
 
 

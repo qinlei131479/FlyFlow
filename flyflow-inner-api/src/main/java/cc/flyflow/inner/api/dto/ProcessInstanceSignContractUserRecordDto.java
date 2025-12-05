@@ -39,6 +39,7 @@ public class ProcessInstanceSignContractUserRecordDto {
      */
     @Schema(description = "节点id")
     private String nodeId;
+    private String mainNodeId;
     /**
      * 任务id
      */
