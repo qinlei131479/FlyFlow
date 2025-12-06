@@ -1001,8 +1001,12 @@ public class ExpressionHandler {
         log.info("http表达式解析之后的数据:{}", JsonUtil.toJSONString(node));
 
         Map<String, Object> variables = execution.getVariables();
+        String currentActivityId = execution.getCurrentActivityId();
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(execution.getProcessInstanceId(), currentActivityId);
         String result = HttpUtil.flowExtensionHttpRequest(
-                new HttpUtil.ExtensionHttpRequestParams(node.getRemote(), variables, FlowableUtils.getFlowId(execution.getProcessDefinitionId(), tenantId), execution.getTenantId(), null, null, tenantId, execution.getCurrentActivityId(), MapUtil.getInt(variables, FlyFlowConstant.VariableKey.NODE_TYPE), null, null, null));
+                new HttpUtil.ExtensionHttpRequestParams(node.getRemote(), variables, FlowableUtils.getFlowId(execution.getProcessDefinitionId(), tenantId),
+                        execution.getTenantId(), null, null, tenantId,
+                        mainNodeId, MapUtil.getInt(variables, FlyFlowConstant.VariableKey.NODE_TYPE), null, null, null));
 
 
         return Convert.toBool(result, false);

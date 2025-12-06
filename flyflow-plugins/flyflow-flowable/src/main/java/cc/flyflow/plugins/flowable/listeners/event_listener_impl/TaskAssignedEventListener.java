@@ -173,7 +173,7 @@ public class TaskAssignedEventListener implements EventListenerStrategy, Initial
                     Object mainNodeUniqueIdObj = variables.get(FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID);
 
                     String s = HttpUtil.flowExtensionHttpRequest(
-                            new HttpUtil.ExtensionHttpRequestParams(assign, variables, flowId, processInstanceId, null, set, taskTenantId, null, null, null, null, Convert.toStr(mainNodeUniqueIdObj)));
+                            new HttpUtil.ExtensionHttpRequestParams(assign, variables, flowId, processInstanceId, null, set, taskTenantId, mainNodeId, null, null, null, Convert.toStr(mainNodeUniqueIdObj)));
                     if (CharSequenceUtil.isNotBlank(s)) {
                         R<Object> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<>(){});
 

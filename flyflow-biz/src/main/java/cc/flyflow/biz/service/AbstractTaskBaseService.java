@@ -125,7 +125,7 @@ public abstract class AbstractTaskBaseService {
 
             FlowSettingDto flowSettingDto = process.getSettings();
             R<Object> r = FlowUtil.frontCheck(flowId, paramMap, flowSettingDto, taskResultDto.getProcessInstanceId(),
-                    taskResultDto.getNodeId());
+                    taskResultDto.getMainNodeId());
             if (!r.isOk()) {
                 return r;
             }

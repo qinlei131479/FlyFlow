@@ -10,12 +10,15 @@ import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 public @interface NotWriteLogAnno {
+    /**
+     * 不记录入参和出参
+     * @return
+     */
+    boolean excludeAll() default false;
 
-    boolean exclude() default false;
 
-
-    //所有的字段都不记录日志
-    boolean all() default true;
+    //所有的入参字段都不记录日志
+    boolean notWritAllParam() default true;
 
     //排除记录日志的字段
     String[] paramsExclude() default {};

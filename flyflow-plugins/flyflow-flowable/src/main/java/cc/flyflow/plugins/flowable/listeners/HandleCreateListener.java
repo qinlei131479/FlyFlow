@@ -62,8 +62,7 @@ public class HandleCreateListener implements TaskListener {
 
         //所有的变量
         Map<String, Object> variables = taskService.getVariables(taskId);
-        //节点唯一id
-        Object nodeUniqueIdObj = variables.get(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+
         //任务创建了
         Listener listener = handleNode.getListener();
         if (listener != null) {
@@ -76,8 +75,10 @@ public class HandleCreateListener implements TaskListener {
                             .set("userId", assignee)
                             .set("nodeId", mainNodeId)
                             .set("taskId", taskId);
+                    //节点唯一id
+                    Object mainNodeUniqueIdObj = variables.get(FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID);
                     String s = HttpUtil.flowExtensionHttpRequest(
-                            new HttpUtil.ExtensionHttpRequestParams(create, variables, flowId, processInstanceId, null, set, tenantId, null, null, null, null, Convert.toStr(nodeUniqueIdObj)));
+                            new HttpUtil.ExtensionHttpRequestParams(create, variables, flowId, processInstanceId, null, set, tenantId, mainNodeId, null, null, null, Convert.toStr(mainNodeUniqueIdObj)));
                     if (CharSequenceUtil.isNotBlank(s)) {
                         R<Object> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<>(){});
 

@@ -104,7 +104,7 @@ public interface EventListenerStrategy {
                 HashMap<String, Object> extraMap = MapUtil.newHashMap();
                 extraMap.put("oriNodeId", oriNodeId);
                 String result = HttpUtil.flowExtensionHttpRequest(
-                        new HttpUtil.ExtensionHttpRequestParams(backNodeNotify, variables, flowId, processInstanceId, null, extraMap, tenantId, activityId, MapUtil.getInt(variables, FlyFlowConstant.VariableKey.NODE_TYPE), FlowUtil.getBizDefineUniqueId(variables), null, mainNodeUniqueId));
+                        new HttpUtil.ExtensionHttpRequestParams(backNodeNotify, variables, flowId, processInstanceId, null, extraMap, tenantId, mainNodeId, MapUtil.getInt(variables, FlyFlowConstant.VariableKey.NODE_TYPE), FlowUtil.getBizDefineUniqueId(variables), null, mainNodeUniqueId));
 
                 if (CharSequenceUtil.isNotBlank(result)) {
                     Map<String, Object> resultMap = JsonUtil.parseObject(result, new JsonUtil.TypeReference<R<Map<String, Object>>>() {
@@ -154,7 +154,7 @@ public interface EventListenerStrategy {
                 extraMap.put("oriNodeId", oriNodeId);
 
                 String result = HttpUtil.flowExtensionHttpRequest(
-                        new HttpUtil.ExtensionHttpRequestParams(frontNodeNotify, processVariables, saveNodeStartEventParam.flowId(), saveNodeStartEventParam.processInstanceId(), null, extraMap, saveNodeStartEventParam.tenantId(), saveNodeStartEventParam.activityId(), saveNodeStartEventParam.nodeType(), FlowUtil.getBizDefineUniqueId(processVariables), null, saveNodeStartEventParam.nodeUniqueId()));
+                        new HttpUtil.ExtensionHttpRequestParams(frontNodeNotify, processVariables, saveNodeStartEventParam.flowId(), saveNodeStartEventParam.processInstanceId(), null, extraMap, saveNodeStartEventParam.tenantId(), saveNodeStartEventParam.mainNodeId(), saveNodeStartEventParam.nodeType(), FlowUtil.getBizDefineUniqueId(processVariables), null, saveNodeStartEventParam.mainNodeUniqueId()));
 
                 if (CharSequenceUtil.isNotBlank(result)) {
 

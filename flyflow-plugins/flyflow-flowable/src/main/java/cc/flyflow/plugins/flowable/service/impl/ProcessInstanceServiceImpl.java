@@ -1,26 +1,30 @@
 package cc.flyflow.plugins.flowable.service.impl;
 
-import cc.flyflow.plugins.flowable.utils.FlowableUtils;
 import cc.flyflow.inner.api.api.core.ProcessInstanceApi;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.utils.TenantUtil;
+import cc.flyflow.plugins.flowable.utils.FlowableUtils;
 import cn.hutool.core.collection.CollUtil;
 import jakarta.annotation.Resource;
-import org.flowable.engine.HistoryService;
-import org.flowable.engine.RepositoryService;
-import org.flowable.engine.RuntimeService;
-import org.flowable.engine.TaskService;
+import lombok.SneakyThrows;
+import org.flowable.bpmn.model.BpmnModel;
+import org.flowable.common.engine.impl.util.IoUtil;
+import org.flowable.engine.*;
+import org.flowable.engine.history.HistoricActivityInstance;
 import org.flowable.engine.history.HistoricActivityInstanceQuery;
 import org.flowable.engine.history.HistoricProcessInstance;
 import org.flowable.engine.impl.persistence.entity.ExecutionEntityImpl;
 import org.flowable.engine.runtime.Execution;
 import org.flowable.engine.runtime.ProcessInstance;
+import org.flowable.image.impl.DefaultProcessDiagramGenerator;
 import org.flowable.task.api.TaskQuery;
 import org.flowable.variable.api.history.HistoricVariableInstance;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +39,9 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceApi {
 
     @Resource
     private RuntimeService runtimeService;
+
+    @Resource
+    private ProcessEngine processEngine;
 
     @Resource
     private TaskService taskService;
@@ -250,5 +257,64 @@ public class ProcessInstanceServiceImpl implements ProcessInstanceApi {
             return R.success(processInstanceRecordParamDto);
         }
         return R.fail("流程实例不存在");
+    }
+
+    /**
+     * 渲染图片显示
+     *
+     * @param processInstanceId 流程示例id
+     * @return
+     */
+    @SneakyThrows
+    @Override
+    public R<byte[]> renderImage(String processInstanceId) {
+        // 或者获取单个流程实例的图
+
+        String procDefId;
+        ProcessInstance processInstance = runtimeService.createProcessInstanceQuery()
+                .processInstanceId(processInstanceId)
+                .singleResult();
+        if (processInstance == null) {
+            HistoricProcessInstance historicProcessInstance = historyService.createHistoricProcessInstanceQuery().processInstanceId(processInstanceId).singleResult();
+            procDefId = historicProcessInstance.getProcessDefinitionId();
+
+        } else {
+            procDefId = processInstance.getProcessDefinitionId();
+        }
+
+        BpmnModel bpmnModel = repositoryService.getBpmnModel(procDefId);
+        DefaultProcessDiagramGenerator defaultProcessDiagramGenerator = new DefaultProcessDiagramGenerator(); // 创建默认的流程图生成器
+        String imageType = "png"; // 生成图片的类型
+        List<String> highLightedActivities = new ArrayList<>(); // 高亮节点集合
+        List<String> highLightedFlows = new ArrayList<>(); // 高亮连线集合
+        List<HistoricActivityInstance> hisActInsList = historyService.createHistoricActivityInstanceQuery()
+                .processInstanceId(processInstanceId)
+                .list(); // 查询所有历史节点信息
+        hisActInsList.forEach(historicActivityInstance -> { // 遍历
+            if("sequenceFlow".equals(historicActivityInstance.getActivityType())) {
+                // 添加高亮连线
+                highLightedFlows.add(historicActivityInstance.getActivityId());
+            } else {
+                // 添加高亮节点
+                highLightedActivities.add(historicActivityInstance.getActivityId());
+            }
+        });
+        String activityFontName = "宋体"; // 节点字体
+        String labelFontName = "微软雅黑"; // 连线标签字体
+        String annotationFontName = "宋体"; // 连线标签字体
+        ClassLoader customClassLoader = null; // 类加载器
+        double scaleFactor = 1.0d; // 比例因子，默认即可
+        boolean drawSequenceFlowNameWithNoLabelDI = true; // 不设置连线标签不会画
+        // 生成图片
+        InputStream in = defaultProcessDiagramGenerator.generateDiagram(bpmnModel, imageType, highLightedActivities
+                , highLightedFlows, activityFontName, labelFontName, annotationFontName, customClassLoader,
+                scaleFactor, drawSequenceFlowNameWithNoLabelDI); // 获取输入流
+
+        byte[] bytes = in.readAllBytes();
+        IoUtil.closeSilently(in);
+
+
+
+        return R.success(bytes);
     }
 }

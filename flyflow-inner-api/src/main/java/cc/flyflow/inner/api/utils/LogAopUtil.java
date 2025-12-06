@@ -48,7 +48,7 @@ public class LogAopUtil {
 
         Method method = methodSignature.getMethod();
         NotWriteLogAnno notWriteLogAnno = method.getAnnotation(NotWriteLogAnno.class);
-        if ((notWriteLogAnno != null && notWriteLogAnno.exclude()) || CharSequenceUtil.equals(method.getName(), "error") || CharSequenceUtil.contains(className, "kotime")) {
+        if ((notWriteLogAnno != null && notWriteLogAnno.excludeAll()) || CharSequenceUtil.equals(method.getName(), "error") || CharSequenceUtil.contains(className, "kotime")) {
             return point.proceed(args);
         }
 
@@ -64,7 +64,7 @@ public class LogAopUtil {
         String s = RandomUtil.randomString(6);
 
 
-        if (notWriteLogAnno != null && notWriteLogAnno.all()) {
+        if (notWriteLogAnno != null && notWriteLogAnno.notWritAllParam()) {
             // 不记录入参
 
         } else {

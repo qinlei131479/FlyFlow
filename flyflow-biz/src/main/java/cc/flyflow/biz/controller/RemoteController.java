@@ -1,6 +1,7 @@
 package cc.flyflow.biz.controller;
 
 import cc.flyflow.biz.service.IProcessInstanceService;
+import cc.flyflow.inner.api.api.core.ProcessInstanceApi;
 import cc.flyflow.inner.api.config.log.ApiLogAnno;
 import cc.flyflow.outer.api.dto.ProcessNotifyReceiveTaskDto;
 import cc.flyflow.outer.api.dto.R;
@@ -30,6 +31,8 @@ public class RemoteController {
     @Resource
     private IProcessInstanceService processInstanceService;
 
+    @Resource
+    private ProcessInstanceApi processInstanceApi;
 
 
 
@@ -47,5 +50,18 @@ public class RemoteController {
     public R<Object> notifyReceiveTask(@Validated @RequestBody ProcessNotifyReceiveTaskDto processNotifyReceiveTaskDto) {
         return processInstanceService.notifyReceiveTask(processNotifyReceiveTaskDto);
     }
+
+    /**
+     * 渲染流程实例图片
+     * @param processInstanceId
+     * @param response
+     */
+//    @NotWriteLogAnno(excludeAll = true)
+//    @GetMapping("renderImg")
+//    @SneakyThrows
+//    public void renderImg(String processInstanceId, HttpServletResponse response) {
+//        R<byte[]> r = processInstanceApi.renderImage(processInstanceId);
+//        IoUtil.write(response.getOutputStream(),true,r.getData());
+//    }
 
 }

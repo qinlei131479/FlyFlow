@@ -59,7 +59,7 @@ public class FlowUtil {
      * @return
      */
     public static R<Object> frontCheck(String flowId, Map<String, Object> paramMap, FlowSettingDto flowSettingDto,
-                                       String processInstanceId, String nodeId) {
+                                       String processInstanceId, String mainNodeId) {
         //前置检查
 
         if (flowSettingDto != null) {
@@ -69,7 +69,7 @@ public class FlowUtil {
                 log.info("开始调用接口前置校验：flowId--{}  paramMap---{} flowSettingDto---{}", flowId,
                         JsonUtil.toJSONString(paramMap), JsonUtil.toJSONString(flowSettingDto));
                 String result = HttpUtil.flowExtensionHttpRequest(
-                        new HttpUtil.ExtensionHttpRequestParams(frontCheck, paramMap, flowId, processInstanceId, null, null, TenantUtil.get(), nodeId, null, getBizDefineUniqueId(paramMap), null, null));
+                        new HttpUtil.ExtensionHttpRequestParams(frontCheck, paramMap, flowId, processInstanceId, null, null, TenantUtil.get(), mainNodeId, null, getBizDefineUniqueId(paramMap), null, null));
 
 
                 if (CharSequenceUtil.isNotBlank(result)) {
