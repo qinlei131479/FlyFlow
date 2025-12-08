@@ -132,6 +132,10 @@ public class UserBizServiceImpl implements IUserBizService {
         userQueryDto.setDeptIdList(userListQueryVO.getDeptIdList());
         userQueryDto.setPageNum(userListQueryVO.getPageNum());
         userQueryDto.setPageSize(userListQueryVO.getPageSize());
+        if(CollUtil.isNotEmpty(userListQueryVO.getLabelValueList())){
+            userQueryDto.setLabelKey(userListQueryVO.getLabelValueList().get(1));
+            userQueryDto.setLabelGroupKey(userListQueryVO.getLabelValueList().get(0));
+        }
         PageResultDto<UserListDto> userListDtoPageResultDto = localUserService.queryLocalList(userQueryDto);
         return R.success(userListDtoPageResultDto);
 
