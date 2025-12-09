@@ -119,7 +119,8 @@ public class TestController {
 
     @PostMapping("triggerTest")
     public R<Object> triggerTest(@RequestBody Map<String, Object> map, @RequestHeader Map<String, Object> headermap) {
-        log.info("参数值：{} 请求头：{}", JsonUtil.toJSONString(map), JsonUtil.toJSONString(headermap));
+        log.info("参数值：{} ", JsonUtil.toJSONString(map) );
+        log.info("请求头：{}", JsonUtil.toJSONString(headermap));
 
         return R.success();
     }
