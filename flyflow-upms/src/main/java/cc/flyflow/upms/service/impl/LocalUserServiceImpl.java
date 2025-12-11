@@ -21,6 +21,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.paginate.Page;
 import com.mybatisflex.core.query.QueryChain;
 import com.mybatisflex.core.query.QueryWrapper;
@@ -37,6 +38,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import static cc.flyflow.upms.entity.table.DeptUserTableDef.DEPT_USER;
+import static cc.flyflow.upms.entity.table.UserLabelTableDef.USER_LABEL;
 import static cc.flyflow.upms.entity.table.UserTableDef.USER;
 
 
@@ -383,35 +385,43 @@ public class LocalUserServiceImpl extends ServiceImpl<UserMapper, User> implemen
     /**
      * 查询本地数据库用户列表
      *
-     * @param userListQueryVO 查询参数
+     * @param userQueryDto 查询参数
      * @return
      */
     @Override
-    public PageResultDto<UserListDto> queryLocalList(UserQueryDto userListQueryVO) {
-        String queryVODeptId = userListQueryVO.getDeptId();
+    public PageResultDto<UserListDto> queryLocalList(UserQueryDto userQueryDto) {
+        String queryDeptId = userQueryDto.getDeptId();
 
-        List<String> queryVODeptIdList = userListQueryVO.getDeptIdList();
+        List<String> queryDeptIdList = userQueryDto.getDeptIdList();
 
         QueryChain<User> userQueryChain = this.queryChain().select(USER.DEFAULT_COLUMNS).from(USER.as("u"))
-                .like(User::getName, userListQueryVO.getName(), CharSequenceUtil.isNotBlank(userListQueryVO.getName()))
-                .eq(User::getStatus, userListQueryVO.getStatus(), userListQueryVO.getStatus() != null)
+                .like(User::getName, userQueryDto.getName(), CharSequenceUtil.isNotBlank(userQueryDto.getName()))
+                .eq(User::getStatus, userQueryDto.getStatus(), userQueryDto.getStatus() != null)
                 .orderBy(User::getStatus, false)
                 .orderBy(User::getCreateTime, false);
-        if (CharSequenceUtil.isNotBlank(userListQueryVO.getKeywords())) {
-            userQueryChain.and(USER.NAME.like(userListQueryVO.getKeywords()).or(USER.PHONE.like(userListQueryVO.getKeywords())));
+        if (CharSequenceUtil.isNotBlank(userQueryDto.getKeywords())) {
+            userQueryChain.and(USER.NAME.like(userQueryDto.getKeywords()).or(USER.PHONE.like(userQueryDto.getKeywords())));
         }
 
-        if (CharSequenceUtil.isNotBlank(queryVODeptId) || CollUtil.isNotEmpty(queryVODeptIdList)) {
+        if (CharSequenceUtil.isNotBlank(queryDeptId) || CollUtil.isNotEmpty(queryDeptIdList)) {
             userQueryChain.leftJoin(DEPT_USER.as("du")).on(DEPT_USER.USER_ID.eq(USER.ID));
-            if (CharSequenceUtil.isNotBlank(queryVODeptId)) {
-                userQueryChain.eq(DeptUser::getDeptId, queryVODeptId);
+            if (CharSequenceUtil.isNotBlank(queryDeptId)) {
+                userQueryChain.eq(DeptUser::getDeptId, queryDeptId);
             }
-            if (CollUtil.isNotEmpty(queryVODeptIdList)) {
-                userQueryChain.in(DeptUser::getDeptId, queryVODeptIdList);
+            if (CollUtil.isNotEmpty(queryDeptIdList)) {
+                userQueryChain.in(DeptUser::getDeptId, queryDeptIdList);
 
             }
         }
-        Page<User> pageFlex = userQueryChain.page(new Page<>(userListQueryVO.getPageNum(), userListQueryVO.getPageSize()));
+        //查询标签
+        if(!StrUtil.hasBlank(userQueryDto.getLabelKey(),userQueryDto.getLabelGroupKey())){
+            userQueryChain.leftJoin(USER_LABEL.as("ul"))
+                    .on(USER_LABEL.USER_ID.eq(USER.ID))
+                    .where(USER_LABEL.LABEL_KEY.eq(userQueryDto.getLabelKey()))
+                    .and(USER_LABEL.LABEL_GROUP_KEY.eq(userQueryDto.getLabelGroupKey()))
+            ;
+        }
+        Page<User> pageFlex = userQueryChain.page(new Page<>(userQueryDto.getPageNum(), userQueryDto.getPageSize()));
 
         List<UserListDto> userDtoList = new ArrayList<>();
         for (User user : pageFlex.getRecords()) {

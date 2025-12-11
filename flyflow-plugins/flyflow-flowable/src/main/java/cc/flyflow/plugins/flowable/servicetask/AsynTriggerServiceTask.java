@@ -36,11 +36,11 @@ public class AsynTriggerServiceTask implements JavaDelegate {
         ServiceTask currentFlowElement = (ServiceTask) entity.getCurrentFlowElement();
 
 
-        String nodeId = FlowableUtils.getNodeIdFromExtension(currentFlowElement);
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(currentFlowElement);
         String flowId = entity.getProcessDefinitionKey();
         String processInstanceId = entity.getProcessInstanceId();
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, tenantId);
 
         TriggerNode triggerNode = (TriggerNode) node;
 
@@ -60,7 +60,7 @@ public class AsynTriggerServiceTask implements JavaDelegate {
 
             result = HttpUtil.flowExtensionHttpRequest(
                     new HttpUtil.ExtensionHttpRequestParams(backNotify, variables, flowId, processInstanceId, null,
-                            Dict.create().set("triggerNodeId", StrUtil.format("{}_receive_task",nodeId)), tenantId, nodeId, node.getType(), FlowUtil.getBizDefineUniqueId(variables), null,
+                            Dict.create().set("triggerNodeId", StrUtil.format("{}_receive_task",mainNodeId)), tenantId, mainNodeId, node.getType(), FlowUtil.getBizDefineUniqueId(variables), null,
                             Convert.toStr(nodeUniqueIdObj)));
 
             log.info(" 返回值:{}", result);

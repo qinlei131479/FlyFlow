@@ -178,7 +178,7 @@ public class PrintDataResultVO {
         /**
          * 节点id
          */
-        private String nodeId;
+        private String mainNodeId;
     }
 
 }

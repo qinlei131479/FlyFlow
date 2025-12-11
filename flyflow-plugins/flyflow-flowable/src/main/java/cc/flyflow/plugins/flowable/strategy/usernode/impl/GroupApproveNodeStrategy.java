@@ -51,7 +51,7 @@ public class GroupApproveNodeStrategy implements NodeStrategy, InitializingBean 
 
         String flowId = entity.getProcessDefinitionKey();
 
-        String nodeId = FlowableUtils.getNodeIdFromExtension(entity.getProcessInstanceId(), entity.getActivityId());
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(entity.getProcessInstanceId(), entity.getActivityId());
 
         ExecutionEntityImpl parent = entity.getParent();
 
@@ -69,12 +69,12 @@ public class GroupApproveNodeStrategy implements NodeStrategy, InitializingBean 
 
 
         //节点数据
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, tenantId);
 
         Assert.notNull(node, "节点不能为空");
         GroupApproveNode groupApproveNode = (GroupApproveNode) node;
         SuperUserNode superUserNode = groupApproveNode.getGroupUserList().get(index);
-        superUserNode.setId(nodeId);
+        superUserNode.setId(mainNodeId);
         superUserNode.setNodeName(node.getNodeName());
         superUserNode.setType(node.getType());
         return handleUserIdList(execution, superUserNode, entity.getActivityId());

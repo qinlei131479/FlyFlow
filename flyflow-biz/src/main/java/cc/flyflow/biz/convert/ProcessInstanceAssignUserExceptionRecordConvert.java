@@ -1,7 +1,7 @@
 package cc.flyflow.biz.convert;
 
 import cc.flyflow.biz.entity.ProcessInstanceAssignUserExceptionRecord;
-import cc.flyflow.outer.api.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
+import cc.flyflow.inner.api.dto.request.ProcessInstanceAssignUserExceptionRecordParamDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingConstants;
 

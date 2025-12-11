@@ -50,7 +50,7 @@ public class FileController {
     @SneakyThrows
 
     @PostMapping("upload")
-    @NotWriteLogAnno(exclude = false, all = true)
+    @NotWriteLogAnno(excludeAll = false, notWritAllParam = true)
     public R<String> upload(MultipartFile file) {
 
 
@@ -72,7 +72,7 @@ public class FileController {
     @SneakyThrows
 
     @PostMapping("uploadBase64")
-    @NotWriteLogAnno(exclude = false, all = true)
+    @NotWriteLogAnno(excludeAll = false, notWritAllParam = true)
     public R<String> uploadBase64(@Validated @RequestBody UploadBase64ParamDto file) {
 
         File f = new File(CharSequenceUtil.format("/tmp/{}_{}", IdUtil.fastSimpleUUID(), file.getFileName()));
@@ -97,7 +97,7 @@ public class FileController {
     @Operation(summary = "显示文件", description = "显示文件")
     @SneakyThrows
     @GetMapping("/show/{key}")
-    @NotWriteLogAnno(exclude = false, all = false, printResultLog = false, paramsExclude = "response")
+    @NotWriteLogAnno(excludeAll = false, notWritAllParam = false, printResultLog = false, paramsExclude = "response")
     public void show(@PathVariable("key") String key, HttpServletResponse response) {
 
         byte[] file = fileApi.getFile(key);
@@ -116,7 +116,7 @@ public class FileController {
     @Operation(summary = "显示文件", description = "显示文件")
     @SneakyThrows
     @GetMapping("/show/{s}/{key}")
-    @NotWriteLogAnno(exclude = false, all = false, printResultLog = false, paramsExclude = "response")
+    @NotWriteLogAnno(excludeAll = false, notWritAllParam = false, printResultLog = false, paramsExclude = "response")
     public void show(@PathVariable("key") String key, @PathVariable("s") String s, HttpServletResponse response) {
         byte[] file = fileApi.getFile(key,s);
 

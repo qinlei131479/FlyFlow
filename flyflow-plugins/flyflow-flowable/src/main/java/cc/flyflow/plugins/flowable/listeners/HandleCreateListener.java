@@ -47,7 +47,8 @@ public class HandleCreateListener implements TaskListener {
 
         String tenantId = taskEntity.getTenantId();
 
-        String nodeId = taskEntity.getTaskDefinitionKey();
+        String activityId = taskEntity.getTaskDefinitionKey();
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, activityId);
         String processDefinitionId = taskEntity.getProcessDefinitionId();
         //流程id
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
@@ -55,14 +56,13 @@ public class HandleCreateListener implements TaskListener {
         //设置流程唯一id
         String taskId = taskEntity.getId();
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, tenantId);
 
         HandleNode handleNode = (HandleNode) node;
 
         //所有的变量
         Map<String, Object> variables = taskService.getVariables(taskId);
-        //节点唯一id
-        Object nodeUniqueIdObj = variables.get(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+
         //任务创建了
         Listener listener = handleNode.getListener();
         if (listener != null) {
@@ -73,10 +73,12 @@ public class HandleCreateListener implements TaskListener {
                     //任务通知第三方接口
                     Dict set = Dict.create()
                             .set("userId", assignee)
-                            .set("nodeId", nodeId)
+                            .set("nodeId", mainNodeId)
                             .set("taskId", taskId);
+                    //节点唯一id
+                    Object mainNodeUniqueIdObj = variables.get(FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID);
                     String s = HttpUtil.flowExtensionHttpRequest(
-                            new HttpUtil.ExtensionHttpRequestParams(create, variables, flowId, processInstanceId, null, set, tenantId, null, null, null, null, Convert.toStr(nodeUniqueIdObj)));
+                            new HttpUtil.ExtensionHttpRequestParams(create, variables, flowId, processInstanceId, null, set, tenantId, mainNodeId, null, null, null, Convert.toStr(mainNodeUniqueIdObj)));
                     if (CharSequenceUtil.isNotBlank(s)) {
                         R<Object> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<>(){});
 

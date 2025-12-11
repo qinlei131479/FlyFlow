@@ -141,12 +141,12 @@ public class MultiInstanceHandler {
      * @param execution
      * @return
      */
-    public List resolveCallActivity(DelegateExecution execution, String nodeId) {
+    public List resolveCallActivity(DelegateExecution execution, String mainNodeId) {
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
 
         String flowId = entity.getProcessDefinitionKey();
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, execution.getTenantId());
 
         SubProcessNode subProcessNode = (SubProcessNode) node;
 
@@ -276,11 +276,11 @@ public class MultiInstanceHandler {
 
         String flowId = entity.getProcessDefinitionKey();
 
-        String nodeId = FlowableUtils.getNodeIdFromExtension(execution.getProcessInstanceId(), entity.getActivityId());
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(execution.getProcessInstanceId(), entity.getActivityId());
 
 
         log.info("execution tenantId:{}", execution.getTenantId());
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, execution.getTenantId());
         SuperUserNode superUserRootNode = (SuperUserNode) node;
         Integer multipleMode = superUserRootNode.getMultipleMode();
         BigDecimal completeRate = superUserRootNode.getCompleteRate();
@@ -490,11 +490,11 @@ public class MultiInstanceHandler {
         String flowId = entity.getProcessDefinitionKey();
 
         UserTask flowNode = (UserTask) FlowableUtils.getFlowNode(execution.getProcessInstanceId(), entity.getActivityId());
-        String nodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(flowNode);
         String groupUserIndex = FlowableUtils.getValueFromExtension(flowNode,FlyFlowConstant.VariableKey.GROUP_APPROVAL_USER_INDEX,null);
 
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, execution.getTenantId());
         GroupApproveNode groupApproveNode = (GroupApproveNode) node;
 
         SuperUserNode superUserRootNode = groupApproveNode.getGroupUserList().get(Convert.toInt(groupUserIndex));
@@ -715,10 +715,10 @@ public class MultiInstanceHandler {
 
         String flowId = entity.getProcessDefinitionKey();
 
-        String nodeId = FlowableUtils.getNodeIdFromExtension(execution.getProcessInstanceId(), entity.getActivityId());
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(execution.getProcessInstanceId(), entity.getActivityId());
 
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, execution.getTenantId());
         SuperUserNode superUserRootNode = (SuperUserNode) node;
         Integer multipleMode = superUserRootNode.getMultipleMode();
         BigDecimal completeRate = superUserRootNode.getCompleteRate();
@@ -790,10 +790,10 @@ public class MultiInstanceHandler {
 
         String flowId = entity.getProcessDefinitionKey();
 
-        String nodeId = FlowableUtils.getNodeIdFromExtension(execution.getProcessInstanceId(), entity.getActivityId());
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(execution.getProcessInstanceId(), entity.getActivityId());
 
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, execution.getTenantId());
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, execution.getTenantId());
         SuperUserNode superUserRootNode = (SuperUserNode) node;
         BigDecimal completeRate = superUserRootNode.getCompleteRate();
 

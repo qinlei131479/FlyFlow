@@ -44,12 +44,12 @@ public class VoteServiceTask extends ManualServiceTask {
      * 执行 业务
      *
      * @param execution  执行对象
-     * @param nodeId  业务节点id
+     * @param mainNodeId  业务节点id
      * @param activityId 当前节点id
      */
     @SneakyThrows
     @Override
-    public void executeTask(DelegateExecution execution, String nodeId, String activityId) {
+    public void executeTask(DelegateExecution execution, String mainNodeId, String activityId) {
 
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
         String flowId = entity.getProcessDefinitionKey();
@@ -60,7 +60,7 @@ public class VoteServiceTask extends ManualServiceTask {
         {
             //处理投票结果 映射表单
             String tenantId = execution.getTenantId();
-            VoteNode voteNode = (VoteNode) ParamDataStoreFactory.getInstance().getNode(flowId, nodeId, tenantId);
+            VoteNode voteNode = (VoteNode) ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, tenantId);
             String resultMappingFormId = voteNode.getResultMappingFormId();
             if (CharSequenceUtil.isNotBlank(resultMappingFormId)) {
 
@@ -72,7 +72,7 @@ public class VoteServiceTask extends ManualServiceTask {
 
                 StringRedisTemplate stringRedisTemplate = SpringUtil.getBean(StringRedisTemplate.class);
                 //主节点的执行id
-                String mainExecutionId = stringRedisTemplate.opsForValue().get(CharSequenceUtil.format(FlyFlowConstant.RedisKeyClass.NODE_EXECUTION_TEMP_ID_KEY, nodeId));
+                String mainExecutionId = stringRedisTemplate.opsForValue().get(CharSequenceUtil.format(FlyFlowConstant.RedisKeyClass.NODE_EXECUTION_TEMP_ID_KEY, mainNodeId));
                 List<String> childExecutionIdList = ExecutionUtil.getChildExecutionIdList(mainExecutionId,
                         processInstanceId, tenantId);
 

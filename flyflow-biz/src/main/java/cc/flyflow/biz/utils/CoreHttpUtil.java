@@ -9,7 +9,6 @@ import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.process_instance.StartProcessInstanceParamOfInner;
 import cc.flyflow.outer.api.dto.*;
 import cc.flyflow.outer.api.dto.task.QueryFinishedTaskParamDto;
-import cc.flyflow.outer.api.dto.task.QueryTaskAssigneeDto;
 import cc.flyflow.outer.api.dto.third.PageResultDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cc.flyflow.outer.api.utils.TenantUtil;
@@ -53,17 +52,17 @@ public class CoreHttpUtil {
     /**
      * queryTaskAssignee
      *
-     * @param nodeId
+     * @param activityId
      * @param processInstanceId
      * @param containEmptyAssignee
      * @param nodeUniqueId
      * @param processInstanceIdList
      * @return 这里要注意  如果是抢单 则可能有任务没有执行人的情况
      */
-    public static R<List<TaskDto>> queryTaskAssignee(String nodeId, String processInstanceId,
+    public static R<List<TaskDto>> queryTaskAssignee(String activityId, String processInstanceId,
                                                      boolean containEmptyAssignee, String nodeUniqueId, List<String> processInstanceIdList) {
-        QueryTaskAssigneeDto variableQueryParamDto = new QueryTaskAssigneeDto();
-        variableQueryParamDto.setNodeId(nodeId);
+        cc.flyflow.inner.api.dto.task.QueryTaskAssigneeDto variableQueryParamDto = new cc.flyflow.inner.api.dto.task.QueryTaskAssigneeDto();
+        variableQueryParamDto.setActivityId(activityId);
         variableQueryParamDto.setProcessInstanceId(processInstanceId);
         variableQueryParamDto.setContainEmptyAssignee(containEmptyAssignee);
         variableQueryParamDto.setNodeUniqueId(nodeUniqueId);

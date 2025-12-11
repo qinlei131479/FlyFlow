@@ -1737,3 +1737,10 @@ INSERT INTO `flyflow_work_date` (`id`, `del_flag`, `create_time`, `update_time`,
 INSERT INTO `flyflow_dict` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`, `remark_col`, `status_col`, `tenant_id`, `type_code_col`, `value_col`, `sort_col`, `parent_value_col`) VALUES ('326980430541217793', 0, '2025-09-20 20:04:29.643', '2025-09-20 20:04:29.643', '公章', NULL, 1, 'default', 'SealType', 'gz', 1, NULL);
 
 INSERT INTO `flyflow_dict_type` (`id`, `del_flag`, `create_time`, `update_time`, `name_col`, `remark_col`, `code_col`, `status_col`, `tenant_id`, `data_type_col`) VALUES ('326980349133971457', 0, '2025-09-20 20:04:10.235', '2025-09-20 20:04:10.235', '印章类型', '系统默认', 'SealType', 1, 'default', 'list');
+
+
+
+
+ALTER TABLE `flyflow_process_instance_copy`
+    ADD COLUMN `main_node_id_col` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '主节点id' AFTER `node_unique_id_col`,
+ADD COLUMN `main_node_unique_id_col` varchar(255) NULL COMMENT '主节点唯一id' AFTER `main_node_id_col`;

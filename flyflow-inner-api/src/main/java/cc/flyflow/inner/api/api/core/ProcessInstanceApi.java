@@ -77,4 +77,11 @@ public interface ProcessInstanceApi {
      * @return
      */
     R<ProcessInstanceRecordParamDto> queryProcessInstanceRecord(String processInstanceId, String tenantId);
+
+    /**
+     * 渲染图片显示
+     * @param processInstanceId 流程示例id
+     * @return
+     */
+    R<byte[]> renderImage(String processInstanceId);
 }

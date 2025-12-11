@@ -31,7 +31,9 @@ public class UserQueryDto extends PageQueryDto {
      * 用户状态
      */
     private Integer status;
-
+    /**
+     * 名称
+     */
     private String name;
     /**
      * 部门id集合
@@ -49,4 +51,12 @@ public class UserQueryDto extends PageQueryDto {
      * 标签id集合
      */
     private List<List<String>> labelIdList;
+    /**
+     * 标签id
+     */
+    private String labelKey;
+    /**
+     * 标签组id
+     */
+    private String labelGroupKey;
 }

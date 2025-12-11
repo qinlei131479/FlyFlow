@@ -67,6 +67,7 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
         } else {
             //节点唯一id
             Object nodeUniqueIdObj = execution.getVariableLocal(FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
+            Object mainNodeUniqueIdObj = execution.getVariableLocal(FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID);
             //定时器
 
             if (CharSequenceUtil.equals("boundaryEvent", activityType) && StrUtil.isBlankIfStr(nodeUniqueIdObj)) {
@@ -77,7 +78,7 @@ public class ActivityCompletedEventListener implements EventListenerStrategy, In
             Assert.notNull(nodeUniqueIdObj, "节点唯一id不能为空");
 
             saveNodeEndEventContent(flowId, processInstanceId, activityId, activityName, tenantId,
-                    variables, Convert.toStr(nodeUniqueIdObj), mainNodeId);
+                    variables, Convert.toStr(nodeUniqueIdObj), mainNodeId, Convert.toStr(mainNodeUniqueIdObj));
 
 
         }

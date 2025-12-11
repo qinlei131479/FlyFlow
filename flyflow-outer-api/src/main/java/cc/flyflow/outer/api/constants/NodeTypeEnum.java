@@ -8,11 +8,11 @@ import lombok.Getter;
 @Getter
 public enum NodeTypeEnum implements IBaseEnum<Integer> {
 
-    ROOT("根节点", 0, false),
+    ROOT("根节点", 0, false,"{}_user_task"),
     END("结束", -1, false),
     MERGE_GATEWAY("聚合网关", -2, false),
 
-    APPROVAL("审批节点", 1, false),
+    APPROVAL("审批节点", 1, false,"{}"),
     GROUP_APPROVAL("分组审批", 22, false),
     CROSS_TENANT_APPROVAL("跨租户审批节点", 20, false),
     CROSS_TENANT_HANDLE("跨租户办理节点", 21, false),
@@ -42,11 +42,19 @@ public enum NodeTypeEnum implements IBaseEnum<Integer> {
     private String label;
     private Integer value;
     private Boolean branch;
+    private String coreNodeIdFormat;
 
     NodeTypeEnum(String label, Integer value, Boolean branch) {
         this.label = label;
         this.value = value;
         this.branch = branch;
+    }
+
+    NodeTypeEnum(String label, Integer value, Boolean branch, String coreNodeIdFormat) {
+        this.label = label;
+        this.value = value;
+        this.branch = branch;
+        this.coreNodeIdFormat = coreNodeIdFormat;
     }
 
     public static NodeTypeEnum getByValue(int value) {

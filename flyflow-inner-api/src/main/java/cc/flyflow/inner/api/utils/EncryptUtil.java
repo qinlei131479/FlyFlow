@@ -93,4 +93,23 @@ public class EncryptUtil {
         return StrUtil.isBlank(encryptStr) ? null : decryptByBytes(base64Decode(encryptStr));
     }
 
+
+    public static void main(String[] args) {
+        byte[] bytes = HexUtil.decodeHex("580bb8fb1ba48160a29e65712d727022");
+        SM4 sm4 = SmUtil.sm4(bytes);
+        String s = sm4.encryptBase64("{\n" +
+                "    \"processInstanceId\": \"88d469d9-d505-11f0-b15c-366f243011bd\",\n" +
+                "    \"a\": \"aadd水电费\",\n" +
+                "    \"b\": \"[{\\\"id\\\":\\\"225179802422190080\\\",\\\"name\\\":\\\"宇文荒雪\\\",\\\"type\\\":\\\"user\\\"}]\",\n" +
+                "    \"triggerNodeId\": \"flyflow_node_879378645314_receive_task\",\n" +
+                "    \"nodeType\": 11,\n" +
+                "    \"processUniqueId\": \"flyflow_flow_879083883258\",\n" +
+                "    \"nodeUniqueId\": \"eabf3f43c30e4ee1b99a290c25d336c0\",\n" +
+                "    \"flyflowHttpBizStatus\": \"init\",\n" +
+                "    \"flyflowTraceId\": \"96781150548054767919104\",\n" +
+                "    \"flowId\": \"pCnUodY1765288005166\",\n" +
+                "    \"nodeId\": \"flyflow_node_879378645314\"\n" +
+                "}");
+        System.out.println(s);
+    }
 }

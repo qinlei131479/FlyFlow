@@ -4,12 +4,12 @@ import cc.flyflow.inner.api.dto.node.Node;
 import cc.flyflow.inner.api.dto.node.config.Nobody;
 import cc.flyflow.inner.api.dto.node.config.SameAsStarter;
 import cc.flyflow.inner.api.dto.node.parent.SuperUserNode;
+import cc.flyflow.inner.api.dto.request.ProcessInstanceAssignUserExceptionRecordParamDto;
 import cc.flyflow.inner.api.utils.NodeUtil;
 import cc.flyflow.outer.api.constants.*;
 import cc.flyflow.outer.api.dto.FlowSettingDto;
 import cc.flyflow.outer.api.dto.ProcessInstanceAssignUserRecordParamDto;
 import cc.flyflow.outer.api.dto.R;
-import cc.flyflow.outer.api.dto.task.ProcessInstanceAssignUserExceptionRecordParamDto;
 import cc.flyflow.outer.api.dto.third.DeptDto;
 import cc.flyflow.outer.api.dto.third.UserDto;
 import cc.flyflow.outer.api.utils.JsonUtil;
@@ -86,7 +86,7 @@ public interface NodeStrategy {
      * @return
      */
     default void handleSameAsStarter(List<String> userIdList, String rootUserId, String flowId,
-                                     DelegateExecution execution, String mainNodeId, String nodeName, SameAsStarter sameAsStarter, String nodeId) {
+                                     DelegateExecution execution, String mainNodeId, String nodeName, SameAsStarter sameAsStarter, String activityId) {
 
 
         if (sameAsStarter != null && userIdList.contains(rootUserId)) {
@@ -107,11 +107,11 @@ public interface NodeStrategy {
                 userIdList.remove(rootUserId);
 
                 //删除了发起人 ---保存一条已失效的记录
-                saveRemovedUserToBiz(rootUserId, flowId, processInstanceId, nodeId, tenantId, tenantId, nodeUniqueId, nodeName, mainNodeId, mainNodeUniqueId);
+                saveRemovedUserToBiz(rootUserId, flowId, processInstanceId, activityId, tenantId, tenantId, nodeUniqueId, nodeName, mainNodeId, mainNodeUniqueId);
 
 
                 //记录异常日志
-                saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, nodeId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_INGORE.getValue(), "不用处理", null, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId, nodeUniqueId, mainNodeId, mainNodeUniqueId);
+                saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, activityId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_INGORE.getValue(), "不用处理", null, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId, nodeUniqueId, mainNodeId, mainNodeUniqueId);
 
 
             } else if (CharSequenceUtil.equals(FlyFlowConstant.UserTaskSameAsStarterHandler.TO_ADMIN, handler)) {
@@ -124,7 +124,7 @@ public interface NodeStrategy {
 
                 }
                 //记录异常日志
-                saveRemovedUserToBiz(rootUserId, flowId, processInstanceId, nodeId, tenantId, tenantId, nodeUniqueId, nodeName, mainNodeId, mainNodeUniqueId);
+                saveRemovedUserToBiz(rootUserId, flowId, processInstanceId, activityId, tenantId, tenantId, nodeUniqueId, nodeName, mainNodeId, mainNodeUniqueId);
 
 
                 //查询用户id
@@ -133,14 +133,14 @@ public interface NodeStrategy {
 
 
                 //记录异常日志
-                saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, nodeId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_ADMIN.getValue(), CharSequenceUtil.format("转交给流程管理员『{}』处理", userDto.getName()), adminId, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId, nodeUniqueId, mainNodeId, mainNodeUniqueId);
+                saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, activityId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_ADMIN.getValue(), CharSequenceUtil.format("转交给流程管理员『{}』处理", userDto.getName()), adminId, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId, nodeUniqueId, mainNodeId, mainNodeUniqueId);
 
             } else if (CharSequenceUtil.equals(FlyFlowConstant.UserTaskSameAsStarterHandler.TO_DEPT_LEADER, handler)) {
                 int index = userIdList.indexOf(rootUserId);
                 userIdList.remove(rootUserId);
 
                 //删除了发起人 ---保存一条已失效的记录
-                saveRemovedUserToBiz(rootUserId, flowId, processInstanceId, nodeId, tenantId, tenantId, nodeUniqueId, nodeName, mainNodeId, mainNodeUniqueId);
+                saveRemovedUserToBiz(rootUserId, flowId, processInstanceId, activityId, tenantId, tenantId, nodeUniqueId, nodeName, mainNodeId, mainNodeUniqueId);
 
 
                 //新增加的主管id
@@ -173,9 +173,9 @@ public interface NodeStrategy {
                     //找到主管了
                     Map<String, UserDto> userDtoMap = BizHttpUtil.batchQueryUserList(newAddDeptLeaderIdList, tenantId).getData();
                     String collect = userDtoMap.values().stream().map(UserDto::getName).collect(Collectors.joining(StringPool.COMMA));
-                    saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, nodeId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_DEPT_LEADER.getValue(), CharSequenceUtil.format("转交给部门主管『{}』处理", collect), null, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId, nodeUniqueId, mainNodeId, mainNodeUniqueId);
+                    saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, activityId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_DEPT_LEADER.getValue(), CharSequenceUtil.format("转交给部门主管『{}』处理", collect), null, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId, nodeUniqueId, mainNodeId, mainNodeUniqueId);
                 } else {
-                    saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, nodeId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_DEPT_LEADER.getValue(), CharSequenceUtil.format("转交给部门主管处理"), null, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId, nodeUniqueId, mainNodeId, mainNodeUniqueId);
+                    saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, activityId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_DEPT_LEADER.getValue(), CharSequenceUtil.format("转交给部门主管处理"), null, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId, nodeUniqueId, mainNodeId, mainNodeUniqueId);
                 }
 
 
@@ -184,7 +184,7 @@ public interface NodeStrategy {
                 int index = userIdList.indexOf(rootUserId);
                 userIdList.remove(rootUserId);
                 //删除了发起人 ---保存一条已失效的记录
-                saveRemovedUserToBiz(rootUserId, flowId, processInstanceId, nodeId, tenantId, tenantId, nodeUniqueId, nodeName, mainNodeId, mainNodeUniqueId);
+                saveRemovedUserToBiz(rootUserId, flowId, processInstanceId, activityId, tenantId, tenantId, nodeUniqueId, nodeName, mainNodeId, mainNodeUniqueId);
 
                 //去获取直属领导
 
@@ -202,11 +202,11 @@ public interface NodeStrategy {
                     UserDto parentUserDto = BizHttpUtil.queryUserInfo(parentId, tenantId);
 
 
-                    saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, nodeId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_PARENT.getValue(), CharSequenceUtil.format("转交给直属领导『{}』处理", parentUserDto.getName()), parentId, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId, nodeUniqueId, mainNodeId, mainNodeUniqueId);
+                    saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, activityId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_PARENT.getValue(), CharSequenceUtil.format("转交给直属领导『{}』处理", parentUserDto.getName()), parentId, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId, nodeUniqueId, mainNodeId, mainNodeUniqueId);
 
 
                 } else {
-                    saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, nodeId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_PARENT.getValue(), CharSequenceUtil.format("未查询到直属领导，不处理"), parentId, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId, nodeUniqueId, mainNodeId, mainNodeUniqueId);
+                    saveAssignUserExceptionRecord(rootUserId, flowId, processInstanceId, activityId, tenantId, ApproveAssignUserExceptionTypeEnum.SAME_AS_STATER_PARENT.getValue(), CharSequenceUtil.format("未查询到直属领导，不处理"), parentId, ApproveAssignUserExceptionBizTypeEnum.SAME_AS_STATER.getValue(), tenantId, nodeUniqueId, mainNodeId, mainNodeUniqueId);
 
                 }
 
@@ -224,10 +224,10 @@ public interface NodeStrategy {
      * @param execution
      * @param mainNodeId
      * @param nodeName
-     * @param nodeId
+     * @param activityId
      */
     default void handleSameAtFlow(List<String> userIdList, String flowId,
-                                  DelegateExecution execution, String mainNodeId, String nodeName, String nodeId) {
+                                  DelegateExecution execution, String mainNodeId, String nodeName, String activityId) {
 
         String processTenantId = execution.getTenantId();
 
@@ -317,10 +317,10 @@ public interface NodeStrategy {
             if (CollUtil.isNotEmpty(existUserIdList)) {
                 for (String s : existUserIdList) {
                     //删除了发起人 ---保存一条已失效的记录
-                    saveRemovedUserToBiz(s, flowId, processInstanceId, nodeId, processTenantId, processTenantId, nodeUniqueId, nodeName, mainNodeId, mainNodeUniqueId);
+                    saveRemovedUserToBiz(s, flowId, processInstanceId, activityId, processTenantId, processTenantId, nodeUniqueId, nodeName, mainNodeId, mainNodeUniqueId);
 
                     //记录异常日志
-                    saveAssignUserExceptionRecord(s, flowId, processInstanceId, nodeId, processTenantId, ApproveAssignUserExceptionTypeEnum.APPROVE_DISTINCT_IGNORE.getValue(), CharSequenceUtil.format("在本流程已审批过，跳过本次审批"), null, ApproveAssignUserExceptionBizTypeEnum.DISTINCE_APPROVE.getValue(), processTenantId, nodeUniqueId, mainNodeId, mainNodeUniqueId);
+                    saveAssignUserExceptionRecord(s, flowId, processInstanceId, activityId, processTenantId, ApproveAssignUserExceptionTypeEnum.APPROVE_DISTINCT_IGNORE.getValue(), CharSequenceUtil.format("在本流程已审批过，跳过本次审批"), null, ApproveAssignUserExceptionBizTypeEnum.DISTINCE_APPROVE.getValue(), processTenantId, nodeUniqueId, mainNodeId, mainNodeUniqueId);
 
                 }
                 userIdList.removeAll(existUserIdList);
@@ -563,13 +563,13 @@ public interface NodeStrategy {
         return userIdList;
     }
 
-    default void saveRemovedUserToBiz(String userId, String flowId, String processInstanceId, String nodeId,
+    default void saveRemovedUserToBiz(String userId, String flowId, String processInstanceId, String activityId,
                                       String tenantId, String processTenantId, String nodeUniqueId, String nodeName, String mainNodeId, String mainNodeUniqueId) {
         ProcessInstanceAssignUserRecordParamDto processInstanceAssignUserRecordParamDto = new ProcessInstanceAssignUserRecordParamDto();
         processInstanceAssignUserRecordParamDto.setFlowId(flowId);
         processInstanceAssignUserRecordParamDto.setProcessInstanceId(processInstanceId);
 
-        processInstanceAssignUserRecordParamDto.setNodeId(nodeId);
+        processInstanceAssignUserRecordParamDto.setNodeId(activityId);
         processInstanceAssignUserRecordParamDto.setNodeUniqueId(nodeUniqueId);
         processInstanceAssignUserRecordParamDto.setUserId(userId);
         processInstanceAssignUserRecordParamDto.setTaskId(null);
@@ -586,7 +586,7 @@ public interface NodeStrategy {
 
     default void saveAssignUserExceptionRecord(String userId, String flowId,
                                                String processInstanceId,
-                                               String nodeId,
+                                               String activityId,
                                                String processTenantId, int type,
                                                String content, String targetUserId,
                                                int bizType, String tenantId, String nodeUniqueId, String mainNodeId, String mainNodeUniqueId) {
@@ -594,7 +594,7 @@ public interface NodeStrategy {
         ProcessInstanceAssignUserExceptionRecordParamDto processInstanceAssignUserExceptionRecordParamDto = new ProcessInstanceAssignUserExceptionRecordParamDto();
         processInstanceAssignUserExceptionRecordParamDto.setFlowId(flowId);
         processInstanceAssignUserExceptionRecordParamDto.setProcessInstanceId(processInstanceId);
-        processInstanceAssignUserExceptionRecordParamDto.setNodeId(nodeId);
+        processInstanceAssignUserExceptionRecordParamDto.setNodeId(activityId);
         processInstanceAssignUserExceptionRecordParamDto.setUserId(userId);
         processInstanceAssignUserExceptionRecordParamDto.setTaskId(null);
         processInstanceAssignUserExceptionRecordParamDto.setTenantId(tenantId);

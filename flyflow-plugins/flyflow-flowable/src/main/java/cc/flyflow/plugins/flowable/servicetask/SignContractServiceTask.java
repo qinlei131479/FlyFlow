@@ -19,11 +19,11 @@ public class SignContractServiceTask extends ManualServiceTask {
      * 执行 业务
      *
      * @param execution  执行对象
-     * @param bizNodeId  业务节点id
+     * @param mainNodeId  业务节点id
      * @param activityId 当前节点id
      */
     @Override
-    public void executeTask(DelegateExecution execution, String bizNodeId, String activityId) {
+    public void executeTask(DelegateExecution execution, String mainNodeId, String activityId) {
 
         ExecutionEntityImpl entity = (ExecutionEntityImpl) execution;
 
@@ -39,7 +39,7 @@ public class SignContractServiceTask extends ManualServiceTask {
         SignContractFinishedParam param = new SignContractFinishedParam();
         param.setProcessInstanceId(processInstanceId);
         param.setFlowId(flowId);
-        param.setNodeId(bizNodeId);
+        param.setNodeId(mainNodeId);
 
         BizHttpUtil.signContractFinishedEvent(param, tenantId);
     }

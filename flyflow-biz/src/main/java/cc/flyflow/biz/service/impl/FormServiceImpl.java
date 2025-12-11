@@ -668,14 +668,15 @@ public class FormServiceImpl implements IFormService {
         //获取流程实例中最新的变量
         Map<String, Object> variableMap = CoreHttpUtil.queryProcessInstanceVariables(processInstanceId).getData();
 
-        String nodeId = processCopy.getNodeId();
+        String mainNodeId = processCopy.getNodeId();
 
 
-        String data = paramDataService.getParamValue(flowId, nodeId, TenantUtil.get()).getData();
+        String data = paramDataService.getParamValue(flowId, mainNodeId, TenantUtil.get()).getData();
         Node node = JsonUtil.parseObject(data, Node.class);
 
         CopyNode copyNode = (CopyNode) node;
 
+        assert copyNode != null;
         Map<String, String> formPerms = copyNode.getFormPerms();
 
 

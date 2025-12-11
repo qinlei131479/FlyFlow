@@ -1,5 +1,6 @@
 package cc.flyflow.plugins.flowable.servicetask.ext;
 
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.plugins.flowable.utils.FlowableUtils;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -30,19 +31,21 @@ public abstract class ManualServiceTask implements JavaDelegate {
 
 
         ServiceTask currentFlowElement = (ServiceTask) entity.getCurrentFlowElement();
-
-
-        String nodeId = FlowableUtils.getNodeIdFromExtension(currentFlowElement);
-
-        executeTask(execution, nodeId, nodeIdAtServiceTask);
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
+
+
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(currentFlowElement);
+        String mainNodeUniqueId = (String) runtimeService.getVariableLocal(execution.getId(), FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID);
+
+        executeTask(execution, mainNodeId, nodeIdAtServiceTask);
         //审批通过自动跳转节点
-        String autoJumpBackNodeId = execution.getVariable(CharSequenceUtil.format(REJECT_PASS_AUTO_BACK_KEY, nodeId), String.class);
-        //删除自动跳回节点
-        execution.removeVariable(CharSequenceUtil.format(REJECT_PASS_AUTO_BACK_KEY, nodeId));
+        String autoJumpBackNodeId = execution.getVariable(CharSequenceUtil.format(REJECT_PASS_AUTO_BACK_KEY, mainNodeUniqueId), String.class);
+
         //审批通过  跳回到原节点
-        if (CharSequenceUtil.isNotBlank(autoJumpBackNodeId) && allowJumBack(execution, nodeId, nodeIdAtServiceTask)) {
-            execution.setVariable(CharSequenceUtil.format(NODE_JUMP_KEY, autoJumpBackNodeId), nodeId);
+        if (CharSequenceUtil.isNotBlank(autoJumpBackNodeId) && allowJumBack(execution, mainNodeId, nodeIdAtServiceTask)) {
+            execution.setVariable(CharSequenceUtil.format(NODE_JUMP_KEY, autoJumpBackNodeId), mainNodeId);
+            //删除自动跳回节点
+            execution.removeVariable(CharSequenceUtil.format(REJECT_PASS_AUTO_BACK_KEY, mainNodeUniqueId));
             runtimeService.createChangeActivityStateBuilder()
                     .processInstanceId(processInstanceId)
                     .moveActivityIdTo(nodeIdAtServiceTask, autoJumpBackNodeId)
@@ -56,19 +59,19 @@ public abstract class ManualServiceTask implements JavaDelegate {
      * 执行 业务
      *
      * @param execution  执行对象
-     * @param bizNodeId  业务节点id
+     * @param mainNodeId  业务节点id
      * @param activityId 当前节点id
      */
-    public abstract void executeTask(DelegateExecution execution, String bizNodeId, String activityId);
+    public abstract void executeTask(DelegateExecution execution, String mainNodeId, String activityId);
 
     /**
      * 是否运行跳回
      *
      * @param execution  执行对象
-     * @param bizNodeId  业务节点id
+     * @param mainNodeId  业务节点id
      * @param activityId 当前节点id
      */
-    public boolean allowJumBack(DelegateExecution execution, String bizNodeId, String activityId) {
+    public boolean allowJumBack(DelegateExecution execution, String mainNodeId, String activityId) {
         return true;
     }
 }

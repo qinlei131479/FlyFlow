@@ -158,7 +158,7 @@ public class SignContractServiceImpl implements ISignContractService {
      */
     @SneakyThrows
     @Transactional
-    @Lock4j(name = "signContract", keys = "#p0.nodeUniqueId", expire = 30000, acquireTimeout = 60000)
+    @Lock4j(name = "signContract", keys = "#p0.mainNodeUniqueId", expire = 30000, acquireTimeout = 60000)
     @Override
     public R<Object> sign(SignContractDto signContractDto) {
         String taskId = signContractDto.getTaskId();

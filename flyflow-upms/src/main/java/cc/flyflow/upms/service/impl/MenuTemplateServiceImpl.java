@@ -3,6 +3,7 @@ package cc.flyflow.upms.service.impl;
 
 import cc.flyflow.inner.api.api.upms.UserApi;
 import cc.flyflow.inner.api.config.RolePermissionConfigVO;
+import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.inner.api.utils.UserUtil;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.StatusEnum;
@@ -300,11 +301,12 @@ public class MenuTemplateServiceImpl extends ServiceImpl<MenuTemplateMapper, Men
                     .where(MENU_TEMPLATE.TYPE.ne(MenuTypeEnum.BUTTON.getValue()))
 
                     .orderBy(MENU_TEMPLATE.SORT, true);
-            if (!rolePermissionConfigVO.getAllPermission().booleanValue()) {
+            if (!rolePermissionConfigVO.getAllPermission()) {
                 //不是所有的
 
+                List<String> roleIdList = ApiStrategyFactory.getStrategy().loadRoleIdListByUserId(UserUtil.getCurrentUserId());
 
-                List<String> roleIdList = userApi.loadRoleIdListByUserId(UserUtil.getCurrentUserId());
+//                List<String> roleIdList = userApi.loadRoleIdListByUserId(UserUtil.getCurrentUserId());
                 if (CollUtil.isEmpty(roleIdList)) {
                     return R.success(new ArrayList<>());
                 }

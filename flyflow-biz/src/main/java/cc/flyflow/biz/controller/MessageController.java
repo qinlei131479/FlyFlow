@@ -30,7 +30,7 @@ public class MessageController {
      */
 
     @Operation(summary = "获取未读数量", description = "获取未读数量")
-    @NotWriteLogAnno(printResultLog = false, exclude = true)
+    @NotWriteLogAnno(printResultLog = false, excludeAll = true)
     @SneakyThrows
     @GetMapping("/unreadNum")
     public R<Object> queryUnreadNum(Long lastTime) {
@@ -42,7 +42,7 @@ public class MessageController {
      */
 
     @Operation(summary = "获取未读数据", description = "获取未读数据")
-    @NotWriteLogAnno(printResultLog = false, exclude = true)
+    @NotWriteLogAnno(printResultLog = false, excludeAll = true)
     @SneakyThrows
     @GetMapping("/unreadData")
     public R<Object> queryUnreadData(String lastId) {

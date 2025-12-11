@@ -33,11 +33,11 @@ public class GroupApproveUserTaskServiceTask extends ManualServiceTask {
      * 执行 业务
      *
      * @param execution  执行对象
-     * @param bizNodeId  业务节点id
+     * @param mainNodeId  业务节点id
      * @param activityId 当前节点id
      */
     @Override
-    public void executeTask(DelegateExecution execution, String bizNodeId, String activityId) {
+    public void executeTask(DelegateExecution execution, String mainNodeId, String activityId) {
         RuntimeService runtimeService = SpringUtil.getBean(RuntimeService.class);
 
 
@@ -46,21 +46,21 @@ public class GroupApproveUserTaskServiceTask extends ManualServiceTask {
         String processInstanceId = entity.getProcessInstanceId();
 
         String uIndex = FlowableUtils.getValueFromExtension(execution.getCurrentFlowElement(), FlyFlowConstant.VariableKey.GROUP_APPROVAL_USER_INDEX, null);
-        Integer result = execution.getVariable(CharSequenceUtil.format("{}_{}_{}", bizNodeId, APPROVE_NODE_RESULT, uIndex), Integer.class);
+        Integer result = execution.getVariable(CharSequenceUtil.format("{}_{}_{}", mainNodeId, APPROVE_NODE_RESULT, uIndex), Integer.class);
 
         if (result != null) {
             String mainNodeUniqueId = (String) runtimeService.getVariableLocal(execution.getId(), FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID);
 
 
 
-            GroupApproveNode approveNode = (GroupApproveNode) ParamDataStoreFactory.getInstance().getNode(flowId, bizNodeId, execution.getTenantId());
+            GroupApproveNode approveNode = (GroupApproveNode) ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, execution.getTenantId());
 
             List<SuperUserNode> groupUserList = approveNode.getGroupUserList();
             SuperUserNode superUserNode = groupUserList.get(Convert.toInt(uIndex));
             //每个节点的审批结果
             UpdateNodeApproveResultDto approveResultDto = new UpdateNodeApproveResultDto();
             approveResultDto.setProcessInstanceId(processInstanceId);
-            approveResultDto.setMainNodeId(bizNodeId);
+            approveResultDto.setMainNodeId(mainNodeId);
             approveResultDto.setNodeId(superUserNode.getId());
             approveResultDto.setMainNodeUniqueId(mainNodeUniqueId);
             approveResultDto.setApproveResult(result);
@@ -76,11 +76,11 @@ public class GroupApproveUserTaskServiceTask extends ManualServiceTask {
      * 是否运行跳回
      *
      * @param execution  执行对象
-     * @param bizNodeId  业务节点id
+     * @param mainNodeId  业务节点id
      * @param activityId 当前节点id
      */
     @Override
-    public boolean allowJumBack(DelegateExecution execution, String bizNodeId, String activityId) {
+    public boolean allowJumBack(DelegateExecution execution, String mainNodeId, String activityId) {
         return false;
     }
 }

@@ -28,7 +28,7 @@ public class ProcessInstanceSignContractUserRecordServiceImpl extends ServiceImp
      * @param signContractTaskParam
      * @return
      */
-    @Lock4j(name = "saveSignContractTaskDataAndReturnSealType", keys = "#p0.nodeUniqueId", expire = 30000, acquireTimeout = 60000)
+    @Lock4j(name = "saveSignContractTaskDataAndReturnSealType", keys = "#p0.mainNodeUniqueId", expire = 30000, acquireTimeout = 60000)
     @Override
     public R<String> saveSignContractTaskDataAndReturnSealType(SignContractTaskParam signContractTaskParam) {
         ProcessInstanceSignContractUserRecord one = this.queryChain()

@@ -111,7 +111,11 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
         Object nodeUniqueIdObj = runtimeService.getVariable(task.getExecutionId(),
                 FlyFlowConstant.VariableKey.NODE_UNIQUE_ID);
 
+        Object mainNodeUniqueIdObj = runtimeService.getVariable(task.getExecutionId(),
+                FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID);
+
         processInstanceAssignUserRecordParamDto.setNodeUniqueId(Convert.toStr(nodeUniqueIdObj));
+        processInstanceAssignUserRecordParamDto.setMainNodeUniqueId(Convert.toStr(mainNodeUniqueIdObj));
         BizHttpUtil.taskCompletedEvent(processInstanceAssignUserRecordParamDto, tenantId);
 
 
@@ -139,7 +143,7 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
                 if (enable) {
                     Dict set = Dict.create()
                             .set("userId", assignee)
-                            .set("nodeId", taskDefinitionKey)
+                            .set("nodeId", mainNodeId)
                             .set("taskType", taskType)
                             //是否自动完成
                             .set("autoComplete", processInstanceAssignUserRecordParamDto.getAuto())
@@ -148,8 +152,8 @@ public class TaskCompletedEventListener implements EventListenerStrategy, Initia
                             .set("taskId", task.getId());
                     String s = HttpUtil.flowExtensionHttpRequest(
                             new HttpUtil.ExtensionHttpRequestParams(complete, variables, flowId, processInstanceId,
-                                    null, set, tenantId, null, null, null,
-                                    null, Convert.toStr(nodeUniqueIdObj)));
+                                    null, set, tenantId, mainNodeId, null, null,
+                                    null, Convert.toStr(mainNodeUniqueIdObj)));
                     if (CharSequenceUtil.isNotBlank(s)) {
                         R<Object> r = JsonUtil.parseObject(s, new JsonUtil.TypeReference<>(){});
                         assert r != null;
