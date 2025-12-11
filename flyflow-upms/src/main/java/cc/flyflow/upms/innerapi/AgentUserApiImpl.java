@@ -5,14 +5,13 @@ import cc.flyflow.outer.api.constants.StatusEnum;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cc.flyflow.upms.entity.AgentUser;
 import cc.flyflow.upms.service.ILocalAgentUserService;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
 import org.springframework.stereotype.Component;
 
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -33,6 +32,14 @@ public class AgentUserApiImpl implements AgentUserApi {
      */
     @Override
     public Map<String, String> queryAgentUserMap(Set<String> userIdSet, String tenantId) {
+        return queryAgentUserMapOfInner(userIdSet, tenantId, 0);
+    }
+
+    private Map<String, String> queryAgentUserMapOfInner(Set<String> userIdSet, String tenantId, int level) {
+        if (level > 10) {
+            //防止死循环
+            return new HashMap<>();
+        }
         ILocalAgentUserService localAgentUserService = SpringUtil.getBean(ILocalAgentUserService.class);
         return TenantUtil.setAndReverse(CharSequenceUtil.blankToDefault(tenantId, TenantUtil.get()), () -> {
             List<AgentUser> list = localAgentUserService.queryChain()
@@ -41,8 +48,26 @@ public class AgentUserApiImpl implements AgentUserApi {
                     .lt(AgentUser::getStartDate, new Date())
                     .ge(AgentUser::getEndDate, new Date())
                     .list();
+            if (list.isEmpty()) {
+                return new HashMap<>();
+            }
 
-            return list.stream().collect(Collectors.toMap(AgentUser::getUserId, AgentUser::getTargetUserId));
+            Map<String, String> agentMap = list.stream().collect(Collectors.toMap(AgentUser::getUserId, AgentUser::getTargetUserId));
+            Collection<String> values = agentMap.values();
+            //递归找到最终的代理人
+            Map<String, String> childAgentUser = queryAgentUserMapOfInner(CollUtil.newHashSet(values), tenantId, level + 1);
+
+            for (Map.Entry<String, String> entry : agentMap.entrySet()) {
+                String key = entry.getKey();
+                String value = entry.getValue();
+                String s = childAgentUser.get(value);
+                if (StrUtil.isNotBlank(s)) {
+                    agentMap.put(key, s);
+                }
+            }
+            return agentMap;
         });
     }
+
+
 }
