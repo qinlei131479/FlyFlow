@@ -22,6 +22,7 @@ import cc.flyflow.outer.api.dto.node.SelectUserNodeConfigDto;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.extra.spring.SpringUtil;
@@ -956,6 +957,48 @@ public class BizNodeUtil {
         }
 
         handleClaimNode(node.getChildNode(), formItemVOList);
+    }
+
+    /**
+     * 处理路由节点
+     *
+     * @param node
+     */
+    public static void handleRouteNode(Node node, final Node rootNode) {
+
+        if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
+            return;
+        }
+
+        Integer type = node.getType();
+        if (type.intValue() == NodeTypeEnum.ROUTE.getValue()) {
+
+            RouteNode routeNode = (RouteNode) node;
+
+            List<EmptyNode> list = routeNode.getList();
+            for (EmptyNode emptyNode : list) {
+                String nodeId = emptyNode.getNodeId();
+                //检查下节点id是否存在
+                Node nodeById = NodeUtil.getNodeById(rootNode, nodeId);
+                Assert.notNull(nodeById, "路由节点[{}]配置的节点[{}]不存在",routeNode.getNodeName(),nodeId);
+            }
+        }
+
+
+        if (NodeTypeEnum.getByValue(type).getBranch()) {
+            GatewayNode gatewayNode = (GatewayNode) node;
+
+            //分支
+            List<Node> branchs = gatewayNode.getConditionNodes();
+            for (Node branch : branchs) {
+                branch.setParentId(node.getId());
+                Node children = branch.getChildNode();
+                handleRouteNode(children, rootNode);
+            }
+
+        }
+
+        handleRouteNode(node.getChildNode(), rootNode);
     }
 
     /**
