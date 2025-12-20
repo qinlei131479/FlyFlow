@@ -11,6 +11,7 @@ import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.bpmn.model.FlowElement;
+import org.flowable.bpmn.model.StartEvent;
 import org.flowable.common.engine.api.delegate.event.FlowableEngineEventType;
 import org.flowable.common.engine.api.delegate.event.FlowableEvent;
 import org.flowable.engine.delegate.DelegateExecution;
@@ -79,14 +80,28 @@ public class ActivityStartedEventListener implements EventListenerStrategy, Init
             //是否是flyflow的开始节点
             String mainNodeUniqueId = null;
             String isStartNode = FlowableUtils.getValueFromExtension(flowNode, FlyFlowConstant.VariableKey.IS_NODE_START_KEY, null);
+
+
             //判断是否是root节点
-            if (StrUtil.equals(activityId, "root_start")) {
+            if (flowNode instanceof StartEvent) {
+                //说明主流程或者子流程执行了 那就生成唯一id
                 mainNodeUniqueId = IdUtil.fastSimpleUUID();
                 //存储
                 execution.setVariable(StrUtil.format("{}_{}", MAIN_NODE_UNIQUE_ID, currentNodeId), mainNodeUniqueId);
                 //存储临时变量  告知已经设置了节点唯一id了
-                execution.setTransientVariable("setRootMainNodeUniqueId",true);
-            } else  if (Convert.toBool(isStartNode, false)) {
+                execution.setTransientVariable("setRootMainNodeUniqueId", true);
+            } else if (StrUtil.equals(activityId, FlyFlowConstant.VariableKey.START_NODE)) {
+                Object setRootMainNodeUniqueId = execution.getTransientVariable("setRootMainNodeUniqueId");
+                if (setRootMainNodeUniqueId == null) {
+                    mainNodeUniqueId = IdUtil.fastSimpleUUID();
+                    //存储
+                    execution.setVariable(StrUtil.format("{}_{}", MAIN_NODE_UNIQUE_ID, currentNodeId), mainNodeUniqueId);
+                } else {
+                    execution.removeTransientVariable("setRootMainNodeUniqueId");
+                    mainNodeUniqueId = Convert.toStr(execution.getVariable(StrUtil.format("{}_{}", MAIN_NODE_UNIQUE_ID, currentNodeId)));
+                }
+
+            } else if (Convert.toBool(isStartNode, false)) {
                 mainNodeUniqueId = IdUtil.fastSimpleUUID();
                 //存储
                 execution.setVariable(StrUtil.format("{}_{}", MAIN_NODE_UNIQUE_ID, currentNodeId), mainNodeUniqueId);

@@ -40,6 +40,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.*;
 
 /**
  * 节点策略
+ * @author xiaoge
  */
 public interface NodeStrategy {
 
