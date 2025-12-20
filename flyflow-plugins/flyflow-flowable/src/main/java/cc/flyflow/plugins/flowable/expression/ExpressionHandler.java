@@ -1033,6 +1033,8 @@ public class ExpressionHandler {
      */
     public Object callActivityVariables(String key, DelegateExecution execution, int flag,
                                         String param1) {
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(execution.getProcessInstanceId(), execution.getCurrentActivityId());
+
         if (flag == 8) {
             //主流程向子流程传递节点id
             return param1;
@@ -1067,9 +1069,11 @@ public class ExpressionHandler {
                 String processDefinitionId = execution.getProcessDefinitionId();
                 String flowId = FlowableUtils.getFlowId(processDefinitionId, execution.getTenantId());
 
+
+
                 //发起人为空
                 SubProcessNode subProcessNode = (SubProcessNode) ParamDataStoreFactory.getInstance().getNode(flowId,
-                        execution.getCurrentActivityId(),
+                        mainNodeId,
                         execution.getTenantId());
 
                 Integer starterModeEmptyMode = subProcessNode.getStarterModeEmptyMode();
@@ -1113,7 +1117,7 @@ public class ExpressionHandler {
 
                 //发起人为空
                 SubProcessNode subProcessNode = (SubProcessNode) ParamDataStoreFactory.getInstance().getNode(flowId,
-                        execution.getCurrentActivityId(),
+                        mainNodeId,
                         execution.getTenantId());
 
                 Integer starterModeEmptyMode = subProcessNode.getStarterModeEmptyMode();

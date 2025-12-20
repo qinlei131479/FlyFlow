@@ -46,7 +46,9 @@ public class ClaimNodeStrategy implements NodeStrategy, InitializingBean {
         String processInstanceId = execution.getProcessInstanceId();
         String flowId = FlowableUtils.getFlowId(processDefinitionId, tenantId);
 
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, currentActivityId, tenantId);
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(processInstanceId, currentActivityId);
+
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, tenantId);
         SuperUserNode claimNode = (SuperUserNode) node;
         Map<String, Object> variables = execution.getVariables();
 
@@ -57,7 +59,7 @@ public class ClaimNodeStrategy implements NodeStrategy, InitializingBean {
         Integer assignedType = claimNode.getAssignedType();
 
         List<String> userIdList = AssignUserStrategyFactory.getUserIdList(claimNode, rootUserId,
-                variables, tenantId, assignedType, processInstanceId, flowId, currentActivityId);
+                variables, tenantId, assignedType, processInstanceId, flowId, mainNodeId);
 
         if (CollUtil.isEmpty(userIdList)) {
             //抢单人没有 直接指派
