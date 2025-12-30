@@ -5,6 +5,7 @@ import cc.flyflow.plugins.flowable.utils.ExecutionUtil;
 import cc.flyflow.inner.api.dto.request.contract.SignContractTaskParam;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.extra.spring.SpringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.flowable.engine.RuntimeService;
@@ -39,12 +40,15 @@ public class SignContractCreateListener implements TaskListener {
         String parentExecutionId = ExecutionUtil.getParentExecutionId(delegateTask.getExecutionId());
         //节点唯一id
         String nodeUniqueId = Convert.toStr(runtimeService.getVariableLocal(parentExecutionId, FlyFlowConstant.VariableKey.NODE_UNIQUE_ID));
+        String mainNodeUniqueId = Convert.toStr(runtimeService.getVariableLocal(parentExecutionId, FlyFlowConstant.VariableKey.MAIN_NODE_UNIQUE_ID));
+        Assert.notBlank(mainNodeUniqueId,"主节点唯一id不能为空");
         //记录合同执行人 并返回盖章类型
         SignContractTaskParam signContractTaskParam = new SignContractTaskParam();
         signContractTaskParam.setTaskId(taskEntity.getId());
         signContractTaskParam.setUserId(assignee);
         signContractTaskParam.setProcessInstanceId(processInstanceId);
         signContractTaskParam.setNodeUniqueId(nodeUniqueId);
+        signContractTaskParam.setMainNodeUniqueId(mainNodeUniqueId);
 
         String i = BizHttpUtil.saveSignContractTaskDataAndReturnSealType(signContractTaskParam, tenantId);
         //设置签署印章类型

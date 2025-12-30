@@ -42,5 +42,9 @@ public class SignContractTaskParam {
     @Schema(description = "节点唯一id")
     private String nodeUniqueId;
 
+    /**
+     * 主节点唯一id
+     */
+    private String mainNodeUniqueId;
 
 }
