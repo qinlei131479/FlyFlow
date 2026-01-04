@@ -525,7 +525,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             } else {
                 Process process = processService.getByFlowIdContainDeleted(flowId);
                 if (process == null) {
-                    log.error("修改变量时未查询到流程定义信息：{}",flowId);
+                    log.error("修改变量时未查询到流程定义信息：{}", flowId);
                     return R.success();
                 }
                 formItemVOList = process.getFormItems();
@@ -544,7 +544,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
             FormItemVO formItemVO = formItemVOList.stream()
                     .filter(w -> w.getId().equals(processInstanceVariableDto.getVariableName())).findFirst().orElse(null);
             //说明业务上没有这个字段
-            if (formItemVO==null) {
+            if (formItemVO == null) {
                 return R.success();
             }
 
@@ -737,7 +737,7 @@ public class ProcessInstanceServiceImpl implements IProcessInstanceService {
                 } else if (s.intValue() != ProcessInstanceNodeRecordStatusEnum.JXZ.getValue()) {
                     nodeStatuMap.put(mainNodeId, status);
                 }
-                if (processInstanceNodeRecord.getNodeType() == NodeTypeEnum.GROUP_APPROVAL.getValue().intValue()) {
+                if (processInstanceNodeRecord.getNodeType() != null && processInstanceNodeRecord.getNodeType() == NodeTypeEnum.GROUP_APPROVAL.getValue().intValue()) {
                     //分组审批
                     List<ProcessInstanceNodeRecord> list = processNodeRecordList.stream().filter(w -> StrUtil.equalsAny(w.getMainNodeUniqueId(), processInstanceNodeRecord.getMainNodeUniqueId())).toList();
 
