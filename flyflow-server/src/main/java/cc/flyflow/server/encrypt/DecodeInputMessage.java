@@ -1,6 +1,8 @@
 package cc.flyflow.server.encrypt;
 
 import cc.flyflow.inner.api.utils.EncryptUtil;
+import cc.flyflow.outer.api.dto.R;
+import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -34,8 +36,9 @@ public class DecodeInputMessage implements HttpInputMessage {
             // 2、从inputStreamReader 得到aes 加密的内容
             String encodeAesContent =
                     new BufferedReader(new InputStreamReader(httpInputMessage.getBody())).lines().collect(Collectors.joining(System.lineSeparator()));
-            encodeAesContent=StrUtil.subBetween(encodeAesContent, "\"", "\"");
-            String s = EncryptUtil.decrypt(encodeAesContent);
+//            encodeAesContent=StrUtil.subBetween(encodeAesContent, "\"", "\"");
+            R r = JsonUtil.parseObject(encodeAesContent, R.class);
+            String s = EncryptUtil.decrypt(r.getData().toString());
 
 
             // 3、AES通过密钥CBC解码

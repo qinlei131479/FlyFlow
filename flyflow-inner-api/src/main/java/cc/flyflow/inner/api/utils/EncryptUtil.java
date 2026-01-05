@@ -22,14 +22,14 @@ public class EncryptUtil {
 
 
     /**
-     * base 64 decode
+     * 字符串转字节流
      *
-     * @param base64Code 待解码的base 64 code
+     * @param str 待解码的code
      * @return 解码后的byte[]
      * @
      */
-    public static byte[] base64Decode(String base64Code) {
-        return StrUtil.isBlank(base64Code) ? null : cn.hutool.core.codec.Base64.decode(base64Code);
+    public static byte[] decodeStrToByte(String str) {
+        return StrUtil.isBlank(str) ? null : HexUtil.decodeHex(str);
     }
 
 
@@ -47,7 +47,7 @@ public class EncryptUtil {
         Assert.notBlank(property, "请配置密钥");
         byte[] bytes = HexUtil.decodeHex(property);
         SM4 sm4 = SmUtil.sm4(bytes);
-        return sm4.encryptBase64(content);
+        return sm4.encryptHex(content);
 
     }
 
@@ -83,33 +83,24 @@ public class EncryptUtil {
 
 
     /**
-     * 将base 64 code AES解密
+     * 将 code AES解密
      *
      * @param encryptStr 待解密的base 64 code
      * @return 解密后的string
      * @
      */
     public static String decrypt(String encryptStr) {
-        return StrUtil.isBlank(encryptStr) ? null : decryptByBytes(base64Decode(encryptStr));
+        return StrUtil.isBlank(encryptStr) ? null : decryptByBytes(decodeStrToByte(encryptStr));
     }
 
 
     public static void main(String[] args) {
         byte[] bytes = HexUtil.decodeHex("580bb8fb1ba48160a29e65712d727022");
         SM4 sm4 = SmUtil.sm4(bytes);
-        String s = sm4.encryptBase64("{\n" +
-                "    \"processInstanceId\": \"88d469d9-d505-11f0-b15c-366f243011bd\",\n" +
-                "    \"a\": \"aadd水电费\",\n" +
-                "    \"b\": \"[{\\\"id\\\":\\\"225179802422190080\\\",\\\"name\\\":\\\"宇文荒雪\\\",\\\"type\\\":\\\"user\\\"}]\",\n" +
-                "    \"triggerNodeId\": \"flyflow_node_879378645314_receive_task\",\n" +
-                "    \"nodeType\": 11,\n" +
-                "    \"processUniqueId\": \"flyflow_flow_879083883258\",\n" +
-                "    \"nodeUniqueId\": \"eabf3f43c30e4ee1b99a290c25d336c0\",\n" +
-                "    \"flyflowHttpBizStatus\": \"init\",\n" +
-                "    \"flyflowTraceId\": \"96781150548054767919104\",\n" +
-                "    \"flowId\": \"pCnUodY1765288005166\",\n" +
-                "    \"nodeId\": \"flyflow_node_879378645314\"\n" +
-                "}");
+        String s = sm4.encryptHex("打撒分公司的噶是的发烧");
         System.out.println(s);
+        System.out.println(s.length());
+        //d6eb6be3aef0addd3b4b31ce2747dd9959b7edb3fe84a193cba0d15f7bcb824bef00952eadcf0dc03156b69565d8f121
+        //1utr467wrd07SzHOJ0fdmVm37bP+hKGTy6DRX3vLgkvvAJUurc8NwDFWtpVl2PEh
     }
 }
