@@ -63,7 +63,7 @@ public class ReportStrategyFactory {
     public static void createDbTable(List<FormItemVO> formItemVOList, String processName, String uniqueId) {
         String key = SpringUtil.getProperty("report.enable");
         Boolean bool = Convert.toBool(key, true);
-        if (!bool.booleanValue()) {
+        if (!bool) {
             return;
         }
 
@@ -81,7 +81,7 @@ public class ReportStrategyFactory {
     public static void updateDbTable(List<FormItemVO> formItemVOList, String processName, String uniqueId) {
         String key = SpringUtil.getProperty("report.enable");
         Boolean bool = Convert.toBool(key, true);
-        if (!bool.booleanValue()) {
+        if (!bool) {
             return;
         }
         getStrategy().updateDbTable(formItemVOList, processName, uniqueId);
@@ -149,7 +149,7 @@ public class ReportStrategyFactory {
 
         String enable = SpringUtil.getProperty("report.enable");
         Boolean bool = Convert.toBool(enable, true);
-        if (!bool.booleanValue()) {
+        if (!bool) {
             return R.success(new PageResultDto<>(0L, new ArrayList<>()));
         }
         R<PageResultDto<Map<String, Object>>> pageResultDtoR = getStrategy().queryDataList(param, process, pageNum, pageSize);
