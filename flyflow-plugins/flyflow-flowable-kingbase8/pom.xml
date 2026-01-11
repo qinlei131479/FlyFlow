@@ -36,9 +36,13 @@
         <scope>provided</scope>
 
     </dependency>
+<!--    <dependency>-->
+<!--        <groupId>cn.com.kingbase</groupId>-->
+<!--        <artifactId>kingbase8</artifactId>-->
+<!--    </dependency>-->
     <dependency>
         <groupId>cn.com.kingbase</groupId>
-        <artifactId>kingbase8</artifactId>
+        <artifactId>kingbase9</artifactId>
     </dependency>
     <dependency>
         <artifactId>mybatis</artifactId>

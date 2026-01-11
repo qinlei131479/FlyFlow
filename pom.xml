@@ -253,6 +253,11 @@
                 <artifactId>kingbase8</artifactId>
                 <version>8.6.0</version>
             </dependency>
+            <dependency>
+                <groupId>cn.com.kingbase</groupId>
+                <artifactId>kingbase9</artifactId>
+                <version>1.0.0</version>
+            </dependency>
 
             <dependency>
                 <groupId>org.postgresql</groupId>

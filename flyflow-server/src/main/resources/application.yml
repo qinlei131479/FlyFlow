@@ -18,7 +18,7 @@ spring:
   application:
     name: FlyFlow
   datasource:
-    url: jdbc:kingbase8://192.168.31.86:54321/flyflow?currentSchema=flyflow
+    url: jdbc:kingbase8://127.0.0.1:54322/flyflow?currentSchema=flyflow
     driver-class-name: com.kingbase8.Driver
     ##数据库账号
     username: root
