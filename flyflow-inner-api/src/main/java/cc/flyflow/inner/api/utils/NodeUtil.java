@@ -1,12 +1,11 @@
 package cc.flyflow.inner.api.utils;
 
+import cc.flyflow.inner.api.dto.node.*;
 import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.NodeTypeEnum;
-import cc.flyflow.inner.api.dto.node.EndNode;
-import cc.flyflow.inner.api.dto.node.GatewayNode;
-import cc.flyflow.inner.api.dto.node.Node;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.StrUtil;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +18,41 @@ import java.util.List;
 @Slf4j
 @NoArgsConstructor(force = true, access = AccessLevel.PRIVATE)
 public class NodeUtil {
+    /**
+     * 获取节点根据id
+     * @param node
+     * @param nodeId
+     * @return
+     */
+    public static Node getNodeById(Node node, String nodeId) {
+        if (!cc.flyflow.inner.api.utils.NodeUtil.isNode(node)) {
+            return null;
+        }
+
+        if(StrUtil.equals(node.getId(),nodeId)){
+            return node;
+        }
+
+        Integer type = node.getType();
+
+
+        if (NodeTypeEnum.getByValue(type).getBranch().booleanValue()) {
+            GatewayNode gatewayNode = (GatewayNode) node;
+
+            //分支
+            List<Node> branchs = gatewayNode.getConditionNodes();
+            for (Node branch : branchs) {
+
+                Node nodeById = getNodeById(branch, nodeId);
+                if (nodeById != null) {
+                    return nodeById;
+                }
+            }
+
+        }
+
+       return getNodeById(node.getChildNode(), nodeId);
+    }
 
     /**
      * 查询所有的上级节点列表

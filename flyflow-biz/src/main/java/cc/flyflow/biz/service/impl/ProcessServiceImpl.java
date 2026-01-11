@@ -292,6 +292,7 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         //处理抄送节点表单权限
         BizNodeUtil.handleCopyNode(node, formItemVOList);
         BizNodeUtil.handleClaimNode(node, formItemVOList);
+        BizNodeUtil.handleRouteNode(node, node);
         BizNodeUtil.handleApproveNode(node, formItemVOList);
         BizNodeUtil.handleGroupApproveNode(node, formItemVOList);
         BizNodeUtil.handleHandleNode(node, formItemVOList);

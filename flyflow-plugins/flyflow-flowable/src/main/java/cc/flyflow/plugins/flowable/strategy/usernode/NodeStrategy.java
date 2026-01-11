@@ -40,6 +40,7 @@ import static cc.flyflow.outer.api.constants.FlyFlowConstant.VariableKey.*;
 
 /**
  * 节点策略
+ * @author xiaoge
  */
 public interface NodeStrategy {
 
@@ -360,9 +361,10 @@ public interface NodeStrategy {
             }
         }
 
+        String mainNodeId = FlowableUtils.getNodeIdFromExtension(execution.getProcessInstanceId(), activityId);
 
         //节点数据
-        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, activityId, tenantId);
+        Node node = ParamDataStoreFactory.getInstance().getNode(flowId, mainNodeId, tenantId);
 
         Assert.notNull(node, "节点不能为空");
         SuperUserNode superUserNode = (SuperUserNode) node;

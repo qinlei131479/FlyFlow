@@ -36,6 +36,9 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * @author xiaoge
+ */
 @Component
 @Slf4j
 @ConditionalOnProperty(name = "report.store", havingValue = "mysql", matchIfMissing = false)

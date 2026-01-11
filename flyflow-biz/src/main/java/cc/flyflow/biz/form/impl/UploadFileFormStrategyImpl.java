@@ -1,13 +1,16 @@
 package cc.flyflow.biz.form.impl;
 
 import cc.flyflow.biz.form.FormStrategy;
+import cc.flyflow.outer.api.constants.FlyFlowConstant;
 import cc.flyflow.outer.api.constants.FormTypeEnum;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cc.flyflow.outer.api.dto.form.UploadValue;
 import cc.flyflow.outer.api.utils.JsonUtil;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.lang.Dict;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.StrUtil;
 import org.anyline.metadata.Column;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.stereotype.Component;
@@ -62,6 +65,37 @@ public class UploadFileFormStrategyImpl implements InitializingBean, FormStrateg
 
 
         return true;
+    }
+
+    /**
+     * 任务列表：待办任务 我的发起等 显示表单列表
+     *
+     * @param formItemVO        表单项目
+     * @param s                 表单值 字符串格式
+     * @param formValueShowList
+     * @param permMap           表单权限集合
+     * @return
+     */
+    @Override
+    public void buildTaskListFormShow(FormItemVO formItemVO, String s, List<Dict> formValueShowList, Map<String, String> permMap) {
+        if (CharSequenceUtil.isBlank(s)) {
+            formValueShowList.add(Dict.create().set("key", formItemVO.getName()).set("label", ""));
+            return;
+        }
+        String perm = permMap.get(formItemVO.getId());
+        if (CharSequenceUtil.isBlank(perm) || FlyFlowConstant.FormPermClass.HIDE.equals(perm)) {
+            return;
+        }
+
+        List<UploadValue> uploadValueList = BeanUtil.copyToList(JsonUtil.toList(s), UploadValue.class);
+
+        if (CollUtil.isEmpty(uploadValueList)) {
+            formValueShowList.add(Dict.create().set("key", formItemVO.getName()).set("label", ""));
+
+            return;
+        }
+
+        formValueShowList.add(Dict.create().set("key", formItemVO.getName()).set("label", StrUtil.format("{}个文件",uploadValueList.size())));
     }
 
     /**
