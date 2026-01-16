@@ -567,12 +567,12 @@ public class CoreHttpUtil {
     /**
      * 根据节点唯一id查询任务id
      * @param processInstanceId
-     * @param nodeUniqueId
+     * @param mainNodeUniqueId
      * @return
      */
-    public static R<List<String>> getTaskIdByNodeUniqueId(String processInstanceId, String nodeUniqueId) {
+    public static R<List<String>> getTaskIdByMainNodeUniqueId(String processInstanceId, String mainNodeUniqueId) {
         TaskApi bean = SpringUtil.getBean(TaskApi.class);
-        return bean.getTaskIdByNodeUniqueId(processInstanceId, nodeUniqueId);
+        return bean.getTaskIdByMainNodeUniqueId(processInstanceId, mainNodeUniqueId);
     }
 
 

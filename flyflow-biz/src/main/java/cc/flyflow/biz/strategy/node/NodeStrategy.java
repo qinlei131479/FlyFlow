@@ -104,7 +104,7 @@ public interface NodeStrategy {
      * @param mainNodeId
      * @param nodeId
      * @param mainNodeUniqueId
-     * @param nodeUniqueId
+     * @param currentNodeUniqueIdOfTask
      */
     default void handleUserNode(SuperUserNode superUserNode, NodeShowVo nodeShowVo, List<String> selectUserNodeIdList,
                                 Map<String, Object> paramMap,
@@ -116,7 +116,7 @@ public interface NodeStrategy {
                                 String mainNodeId,
                                 String nodeId,
                                 String mainNodeUniqueId,
-                                String nodeUniqueId) {
+                                String currentNodeUniqueIdOfTask) {
 
         nodeShowVo.setSelectUser(false);
 
@@ -152,7 +152,7 @@ public interface NodeStrategy {
             //当前是抢单节点 没有办理人
             List<NodeFormatUserVo> formatUserVoList = buildNoExecutionNodeInfo(superUserNode, paramMap, processInstanceId, flowId, tenantId, processTenantId, mainNodeId);
             //先查询出子级的执行id
-            List<String> taskIdList = CoreHttpUtil.getTaskIdByNodeUniqueId(processInstanceId, nodeUniqueId).getData();
+            List<String> taskIdList = CoreHttpUtil.getTaskIdByMainNodeUniqueId(processInstanceId,  mainNodeUniqueId).getData();
 
             //构建评论信息
             List<ProcessFormatNodeApproveDescVo> approveDescList = new ArrayList<>();
