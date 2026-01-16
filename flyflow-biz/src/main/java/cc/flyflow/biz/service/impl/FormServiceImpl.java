@@ -388,6 +388,8 @@ public class FormServiceImpl implements IFormService {
                 .set("flowId", flowId)
                 .set("processName", process.getName())
                 .set("processRemark", process.getRemark())
+                .set("formType", process.getFormType())
+                .set("step2OutFormAddr", process.getStep2OutFormAddr())
                 .set("taskId", taskId)
                 .set("dynamicFormRelatedFormIdList", dynamicFormRelatedFormIdList)
                 .set("processInstanceId", processInstanceId)

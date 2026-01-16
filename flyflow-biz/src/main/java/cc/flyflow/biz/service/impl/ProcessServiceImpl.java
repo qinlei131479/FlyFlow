@@ -404,6 +404,8 @@ public class ProcessServiceImpl extends ServiceImpl<ProcessMapper, Process> impl
         p.setFormItemsPc(formItemVOPcList);
         p.setContent(node);
         p.setRemark(processVO.getRemark());
+        p.setFormType(processVO.getFormType());
+        p.setStep2OutFormAddr(processVO.getStep2OutFormAddr());
         p.setSort(0);
         p.setHidden(false);
         p.setStop(true);

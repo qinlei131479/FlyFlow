@@ -66,6 +66,11 @@ public class Process extends BaseEntity {
     @NotBlank(groups = {ValidGroup.Crud.Create.class}, message = "表单头像不能为空_col")
     @com.mybatisflex.annotation.Column("logo_col")
     private String logo;
+    /**
+     *  表单类型 1 设计表单 2外部表单
+     */
+    @com.mybatisflex.annotation.Column("form_type_col")
+    private Integer formType;
 
     /**
      * 设置项
@@ -124,7 +129,11 @@ public class Process extends BaseEntity {
     @Schema(hidden = true)
     @com.mybatisflex.annotation.Column("sort_col")
     private Integer sort;
-
+    /**
+     * c
+     */
+    @com.mybatisflex.annotation.Column("step2_out_form_addr_col")
+    private String step2OutFormAddr;
     /**
      * 0 正常 1=隐藏
      */
