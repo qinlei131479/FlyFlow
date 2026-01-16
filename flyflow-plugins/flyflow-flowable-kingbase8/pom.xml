@@ -9,7 +9,7 @@
         <version>V3.0.1</version>
         <relativePath>../../pom.xml</relativePath>
     </parent>
-
+    <groupId>cc.flyflow.flowable.kingbase</groupId>
     <artifactId>flyflow-flowable-kingbase8</artifactId>
 
     <properties>

@@ -15,7 +15,6 @@
         <module>flyflow-inner-api</module>
         <module>flyflow-auth</module>
         <module>flyflow-upms</module>
-        <module>flyflow-plugins/flyflow-flowable-kingbase8</module>
     </modules>
 
     <properties>
@@ -107,7 +106,7 @@
                 <version>V3.0.1</version>
             </dependency>
             <dependency>
-                <groupId>cc.flyflow</groupId>
+                <groupId>cc.flyflow.flowable.kingbase</groupId>
                 <artifactId>flyflow-flowable-kingbase8</artifactId>
                 <version>V3.0.1</version>
             </dependency>

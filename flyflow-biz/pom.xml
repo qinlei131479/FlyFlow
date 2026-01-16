@@ -65,15 +65,15 @@
         </dependency>
 
 
-<!--        <dependency>-->
-<!--            <groupId>org.anyline</groupId>-->
-<!--            <artifactId>anyline-data-jdbc-dm</artifactId>-->
-<!--        </dependency>-->
-
         <dependency>
             <groupId>org.anyline</groupId>
-            <artifactId>anyline-data-jdbc-kingbase</artifactId>
+            <artifactId>anyline-data-jdbc-dm</artifactId>
         </dependency>
+
+<!--        <dependency>-->
+<!--            <groupId>org.anyline</groupId>-->
+<!--            <artifactId>anyline-data-jdbc-kingbase</artifactId>-->
+<!--        </dependency>-->
         <!--        飞书对接-->
         <!--        <dependency>-->
         <!--            <groupId>cc.flyflow</groupId>-->
