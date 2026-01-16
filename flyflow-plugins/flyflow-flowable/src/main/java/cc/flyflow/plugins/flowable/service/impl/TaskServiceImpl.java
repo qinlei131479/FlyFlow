@@ -1271,14 +1271,15 @@ public class TaskServiceImpl implements TaskApi {
      * 根据节点唯一id查询任务id集合
      *
      * @param processInstanceId
-     * @param nodeUniqueId
+     * @param mainNodeUniqueId
      * @return
      */
     @Override
-    public R<List<String>> getTaskIdByNodeUniqueId(String processInstanceId, String nodeUniqueId) {
+    public R<List<String>> getTaskIdByMainNodeUniqueId(String processInstanceId, String mainNodeUniqueId) {
+        Assert.notBlank(mainNodeUniqueId,"节点唯一id不能为空");
         List<Task> list = taskService.createTaskQuery()
                 .processInstanceId(processInstanceId)
-                .taskVariableValueEquals(NODE_UNIQUE_ID, nodeUniqueId)
+                .taskVariableValueEquals(MAIN_NODE_UNIQUE_ID, mainNodeUniqueId)
                 .list();
         List<String> taskIdList = list.stream().map(TaskInfo::getId).toList();
         return R.success(taskIdList);

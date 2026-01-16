@@ -190,9 +190,9 @@ public interface TaskApi {
     /**
      * 根据节点唯一id查询任务id集合
      * @param processInstanceId
-     * @param nodeUniqueId
+     * @param mainNodeUniqueId
      * @return
      */
-    R<List<String>> getTaskIdByNodeUniqueId(String processInstanceId, String nodeUniqueId);
+    R<List<String>> getTaskIdByMainNodeUniqueId(String processInstanceId, String mainNodeUniqueId);
 
 }
