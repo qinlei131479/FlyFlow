@@ -39,7 +39,11 @@ public class TestController {
 
         String parentId = MapUtil.getStr(map, "parentId");
 
-        Dict c1 = Dict.create().set("key", "0101").set("label", "青岛市").set("leaf", true);
+        Dict c11 = Dict.create().set("key", "010101").set("label", "胶州市").set("leaf", true);
+        Dict c12 = Dict.create().set("key", "010102").set("label", "平度市").set("leaf", true);
+
+
+        Dict c1 = Dict.create().set("key", "0101").set("label", "青岛市").set("leaf", false);
         Dict c2 = Dict.create().set("key", "0102").set("label", "济南市").set("leaf", true);
 
 
@@ -49,7 +53,17 @@ public class TestController {
             return R.success(CollUtil.newArrayList(p1));
         }
 
-        return R.success(CollUtil.newArrayList(c1, c2));
+        if(MapUtil.getStr(map,"parentId").equals("0101")){
+            return R.success(CollUtil.newArrayList(c11, c12));
+        }
+
+        if(MapUtil.getStr(map,"parentId").equals("01")){
+            return R.success(CollUtil.newArrayList(c1, c2));
+
+        }
+
+        return R.success(CollUtil.newArrayList());
+
     }
 
     @PostMapping("queryAsyncCascadeOptionsList1")

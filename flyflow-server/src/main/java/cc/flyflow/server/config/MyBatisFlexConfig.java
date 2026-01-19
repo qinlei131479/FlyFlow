@@ -48,6 +48,7 @@ public class MyBatisFlexConfig implements MyBatisFlexCustomizer {
         properties.put("Oracle", "oracle");
         properties.put("MySQL", "mysql");
         properties.put("PostgreSQL", "postgres");
+        properties.put("Microsoft SQL Server", "mssql");
         properties.setProperty("DM DBMS", "dm");
         databaseIdProvider.setProperties(properties);
         return databaseIdProvider;
