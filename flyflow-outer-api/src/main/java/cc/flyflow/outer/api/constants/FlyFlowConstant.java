@@ -124,6 +124,9 @@ public class FlyFlowConstant {
         //节点的执行id 临时存储key
         public static final String NODE_EXECUTION_TEMP_ID_KEY = "FLYFLOW:node_execution_TEMP_id_temp:{}";
 
+        //数据库对象缓存
+        public static final String DB_CACHE = "FLYFLOW:DbCache:{}";
+
         //流程变量更新表单key
         public static final String FLOW_VARIABLE_EVENT_FORM_ITEM_KEY = "FLYFLOW:flowVariableEvent:formItem:{}";
         //流程变量更新了 存储flowId和uniqueId的关系

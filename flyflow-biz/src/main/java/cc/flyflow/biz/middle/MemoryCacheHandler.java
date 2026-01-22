@@ -5,10 +5,13 @@ import cn.hutool.cache.CacheUtil;
 import cn.hutool.cache.impl.TimedCache;
 import org.springframework.stereotype.Component;
 
+/**
+ * 内存缓存
+ */
 @Component
-public class CacheHandler implements CacheApi {
+public class MemoryCacheHandler implements CacheApi {
 
-    private TimedCache<String, Object> timedCache = CacheUtil.newTimedCache(10000);
+    private final TimedCache<String, Object> timedCache = CacheUtil.newTimedCache(10000);
 
     @Override
     public void put(String key, Object value) {
