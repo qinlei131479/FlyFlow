@@ -1,10 +1,15 @@
 package cc.flyflow.inner.api.strategy;
 
 
+import cc.flyflow.inner.api.api.CacheApi;
 import cc.flyflow.inner.api.api.upms.*;
 import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.third.*;
+import cc.flyflow.outer.api.utils.TenantUtil;
+import cn.hutool.cache.CacheUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import cn.hutool.log.StaticLog;
 
 import java.util.List;
 import java.util.Map;
@@ -238,9 +243,20 @@ public interface ApiStrategy {
      */
     default UserDto getUser(String userId, String tenantId) {
 
+        CacheApi cacheApi = SpringUtil.getBean(CacheApi.class);
+
+        //放在缓存里 线程相关的
+        String cacheKey = StrUtil.format("user_cache_{}_{}_{}", userId, StrUtil.blankToDefault(tenantId, TenantUtil.get()),Thread.currentThread().getId());
+        Object o = cacheApi.get(cacheKey);
+        if (o != null) {
+            return (UserDto) o;
+        }
+
         UserApi bean = SpringUtil.getBean(UserApi.class);
 
-        return bean.getUser(userId, tenantId);
+        UserDto userDto = bean.getUser(userId, tenantId);
+        cacheApi.put(cacheKey,userDto);
+        return userDto;
 
 
     }
