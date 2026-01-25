@@ -1,4 +1,4 @@
-package cc.flyflow.outer.api.dto.processinstance;
+package cc.flyflow.inner.api.dto;
 
 import lombok.Data;
 
