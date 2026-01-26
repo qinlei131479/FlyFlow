@@ -4,6 +4,7 @@ import cc.flyflow.inner.api.strategy.ApiStrategyFactory;
 import cc.flyflow.inner.api.utils.ThreadLocalAuthUtil;
 import cc.flyflow.outer.api.constants.StatusEnum;
 import cc.flyflow.outer.api.dto.third.UserDto;
+import cc.flyflow.outer.api.exception.BusinessException;
 import cc.flyflow.outer.api.utils.TenantUtil;
 import cc.flyflow.outer.api.utils.ThreadLocalUtil;
 import cn.hutool.core.lang.Assert;
@@ -45,6 +46,10 @@ public class RemoteBizInterceptor extends BaseInterceptor {
 
                 String currentUserId = request.getHeader(HEADER_USER_ID_KEY);
                 Assert.notBlank(currentUserId,"请传递登录人ID");
+
+                if(true){
+                    throw new BusinessException("请在此处添加安全校验");
+                }
 
 
                 UserDto userDto = ApiStrategyFactory.getStrategy().getUser(currentUserId, null);
