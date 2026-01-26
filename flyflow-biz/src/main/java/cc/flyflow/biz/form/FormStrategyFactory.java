@@ -4,11 +4,13 @@ import cc.flyflow.outer.api.dto.R;
 import cc.flyflow.outer.api.dto.form.FormItemVO;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import com.mybatisflex.core.row.Row;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.anyline.metadata.Column;
+import org.anyline.metadata.Index;
 import org.anyline.metadata.MasterTable;
 import org.anyline.metadata.Table;
 
@@ -82,6 +84,25 @@ public class FormStrategyFactory {
                 table.addColumn(column);
             }
         }
+        //添加索引
+        Index idx_process_instance_id = new Index(StrUtil.format("idx_process_instance_id_{}_{}", RandomUtil.randomString(5),System.currentTimeMillis()));
+        idx_process_instance_id.addColumn("process_instance_id");
+        table.add(idx_process_instance_id);
+
+        //添加索引
+        Index idx_flow_id = new Index(StrUtil.format("idx_flow_id_{}_{}", RandomUtil.randomString(5),System.currentTimeMillis()));
+        idx_flow_id.addColumn("flow_id");
+        table.add(idx_flow_id);
+
+        //添加索引
+        Index idx_result = new Index(StrUtil.format("idx_result_{}_{}", RandomUtil.randomString(5),System.currentTimeMillis()));
+        idx_result.addColumn("result");
+        table.add(idx_result);
+
+        //添加索引
+        Index idx_user_id = new Index(StrUtil.format("idx_user_id_{}_{}", RandomUtil.randomString(5),System.currentTimeMillis()));
+        idx_user_id.addColumn("user_id");
+        table.add(idx_user_id);
 
 
         return table;
